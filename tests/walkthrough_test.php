@@ -252,6 +252,24 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->check_current_mark(2.5);
     }
 
+    public function test_clinical_case(): void {
+        $this->start('deferredfeedback', [], 1, 'clinical');
+        $this->render();
+        $this->assertStringContainsString('34-year-old with fever', $this->currentoutput);
+        $this->assertStringContainsString('costs 10% of the marks if it is not needed', $this->currentoutput);
+        $this->process_submission(['answer' => '{"case": {"diagnosis": "d9"}}']);
+        $this->check_current_state(\question_state::$todo);
+        $this->process_submission(['answer' => '{"case": {"diagnosis": "d2"}}']);
+        $this->check_current_state(\question_state::$complete);
+        $this->render();
+        $this->assertMatchesRegularExpression('/<option value="d2" selected>/', $this->currentoutput);
+        $this->finish();
+        $this->check_current_mark(7.5);
+        $this->render();
+        $this->assertStringContainsString('Missing tests (1)', $this->currentoutput);
+        $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
     public function test_labels_are_escaped(): void {
         $definition = \qtype_unibio_test_helper::plasmid();
         $definition['features'][0]['label'] = '"><i>x</i>';

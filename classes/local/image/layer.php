@@ -71,6 +71,22 @@ final class layer {
     }
 
     /**
+     * The image in the result of a test, which has a number of its own.
+     *
+     * @param string $id Id of the test.
+     * @param int $number Number.
+     * @param string $name Name of the test.
+     * @param array $entry Checked entry of the definition with "reveal_image" and perhaps "image_alt".
+     * @return self
+     */
+    public static function of_result(string $id, int $number, string $name, array $entry): self {
+        return new self(
+            ['layer_id' => $id, 'label' => $name, 'alt' => $entry['image_alt'] ?? '', 'filename' => $entry['reveal_image']],
+            $number
+        );
+    }
+
+    /**
      * Name of the file in the address of the image.
      *
      * @return string

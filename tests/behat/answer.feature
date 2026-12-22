@@ -27,6 +27,7 @@ Feature: Answer a molecular genetics question
       | Test questions   | unibio | My gel     | gel      |
       | Test questions   | unibio | My enzyme  | kinetics |
       | Test questions   | unibio | My test    | elisa    |
+      | Test questions   | unibio | My patient | clinical |
 
   Scenario: Save an answer and get credit for a carried error
     When I am on the "Short gene" "core_question > preview" page logged in as "teacher"
@@ -264,6 +265,63 @@ Feature: Answer a molecular genetics question
     And I press "Submit and finish"
     Then the state of "Find the concentrations." question is shown as "Correct"
     And "Patient 2 (Absorbance: 1.983): 125" "qtype_unibio > Item" should exist
+
+  Scenario: Order tests for a patient and choose a diagnosis
+    When I am on the "My patient" "core_question > preview" page logged in as "teacher"
+    Then I should see "34-year-old with fever every 48 hours."
+    And I should not see "No findings."
+    And the page should meet accessibility standards
+    # This test is free, so there is no question.
+    When I press "Order Chest X-ray"
+    Then I should see "No findings."
+    And "Order Chest X-ray" "button" should not exist
+    When I press "Order HIV ELISA"
+    Then I should see "it costs 10% of the marks" in the "Order this test?" "dialogue"
+    When I click on "Cancel" "button" in the "Order this test?" "dialogue"
+    Then I should not see "Negative, optical density"
+    When I press "Order thick blood smear"
+    And I click on "Order" "button" in the "Order this test?" "dialogue"
+    Then I should see "Enlarged erythrocytes with fine dots."
+    And "//img[@alt = 'Rings in large cells'][contains(@src, '/layer3.png')]" "xpath_element" should exist
+    And the focused element is "[data-qtubio-test='a3'] [data-qtubio-result]" "css_element"
+    And the page should meet accessibility standards
+    And "Order thick blood smear" "button" should not exist
+    When I set the field "Diagnosis" to "Plasmodium vivax"
+    And I press "Submit and finish"
+    Then the state of "Find the cause of the fever." question is shown as "Correct"
+    And I should see "Not ordered"
+    And the page should meet accessibility standards
+
+  Scenario: Orders in a quiz count although the page was not saved
+    Given the following "users" exist:
+      | username |
+      | student  |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+    And the following "activities" exist:
+      | activity | name         | course | idnumber |
+      | quiz     | Fever clinic | C1     | quiz1    |
+    And quiz "Fever clinic" contains the following questions:
+      | question   | page |
+      | My patient | 1    |
+    When I am on the "Fever clinic" "mod_quiz > View" page logged in as "student"
+    And I press "Attempt quiz"
+    And I press "Order thick blood smear"
+    And I click on "Order" "button" in the "Order this test?" "dialogue"
+    Then I should see "Enlarged erythrocytes with fine dots."
+    When I reload the page
+    Then I should see "Enlarged erythrocytes with fine dots."
+    And "//img[@alt = 'Rings in large cells'][contains(@src, '/layer3.png')]" "xpath_element" should exist
+    And "Order thick blood smear" "button" should not exist
+    And "Order HIV ELISA" "button" should exist
+    When I set the field "Diagnosis" to "Plasmodium vivax"
+    And I press "Finish attempt ..."
+    And I press "Submit all and finish"
+    And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
+    Then the state of "Find the cause of the fever." question is shown as "Correct"
+    And I should see "Enlarged erythrocytes with fine dots."
+    And I should not see "Negative, optical density"
 
   Scenario: Create a question from the example and get told about mistakes
     When I am on the "Course 1" "core_question > course question bank" page logged in as "teacher"

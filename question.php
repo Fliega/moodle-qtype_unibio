@@ -17,8 +17,11 @@
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\json;
+use qtype_unibio\local\mode\image_mode;
 use qtype_unibio\local\mode\mode;
+use qtype_unibio\local\mode\order_mode;
 use qtype_unibio\local\mode\registry;
+use qtype_unibio\local\order_desk;
 use qtype_unibio\local\part;
 
 defined('MOODLE_INTERNAL') || die();
@@ -68,6 +71,9 @@ class qtype_unibio_question extends question_graded_automatically {
     /** @var array Entries of the definition replaced in this attempt. */
     protected array $variant = [];
 
+    /** @var string[] What the student ordered in this attempt, as recorded by the server. */
+    protected array $orders = [];
+
     #[\Override]
     public function get_num_variants() {
         return $this->rules === null ? 1 : self::VARIANTS;
@@ -76,6 +82,7 @@ class qtype_unibio_question extends question_graded_automatically {
     #[\Override]
     public function start_attempt(question_attempt_step $step, $variant) {
         $this->variant = [];
+        $this->orders = [];
         if ($this->rules !== null) {
             // Without the question id, the variants stay the same in the next version of the question.
             $rng = new deterministic_rng(crc32('unibio_' . $variant));
@@ -87,6 +94,7 @@ class qtype_unibio_question extends question_graded_automatically {
     #[\Override]
     public function apply_attempt_state(question_attempt_step $step) {
         $this->variant = json::decode($step->get_qt_var('_variant')) ?? [];
+        $this->orders = order_desk::orders($step, array_keys($this->get_results($this->get_definition())));
     }
 
     #[\Override]
@@ -101,6 +109,7 @@ class qtype_unibio_question extends question_graded_automatically {
         $sametask = $this->biomode === $otherversion->biomode
             && json::decode($this->rules) === json::decode($otherversion->rules)
             && $this->get_mode()->student_view($definition) === $otherversion->get_mode()->student_view($otherdefinition)
+            && $this->get_results($definition) === $otherversion->get_results($otherdefinition)
             && image_files::hashes($this, $definition) === image_files::hashes($otherversion, $otherdefinition);
         return $sametask ? null : get_string('regradetaskchanged', 'qtype_unibio');
     }
@@ -117,7 +126,15 @@ class qtype_unibio_question extends question_graded_automatically {
 
     #[\Override]
     public function get_correct_response() {
-        return ['answer' => json::encode($this->get_mode()->correct_answer($this->get_definition()))];
+        // A response cannot order anything, so this alone may not earn full marks.
+        $answer = $this->get_mode()->correct_answer($this->get_definition());
+        return ['answer' => json::encode(array_diff_key($answer, [order_mode::ORDERS => 0]))];
+    }
+
+    #[\Override]
+    public function get_right_answer_summary() {
+        $definition = $this->get_definition();
+        return $this->get_mode()->summarise($definition, $this->get_mode()->correct_answer($definition));
     }
 
     #[\Override]
@@ -165,7 +182,9 @@ class qtype_unibio_question extends question_graded_automatically {
             return $this->check_hint_file_access($qa, $options, $args);
         }
         if ($component === image_files::COMPONENT && $filearea === image_files::AREA) {
-            return (int)$args[0] === (int)$this->id;
+            $mode = $this->get_mode();
+            $shown = $mode instanceof image_mode ? $mode->layers($this->get_definition(), $this->get_answer([])) : [];
+            return (int)$args[0] === (int)$this->id && in_array($args[1] ?? null, array_column($shown, 'filename'), true);
         }
         return parent::check_file_access($qa, $options, $component, $filearea, $args, $forcedownload);
     }
@@ -190,14 +209,26 @@ class qtype_unibio_question extends question_graded_automatically {
     }
 
     /**
-     * The clean answer in a response.
+     * The clean answer in a response, with what the student ordered.
      *
      * @param array $response Response.
-     * @return array Empty if nothing was answered.
+     * @return array Empty if nothing was answered or ordered.
      */
     public function get_answer(array $response): array {
         $answer = json::decode($response['answer'] ?? null, json::MAX_ANSWER) ?? [];
-        return $this->get_mode()->clean_answer($this->get_definition(), $answer);
+        $answer = $this->get_mode()->clean_answer($this->get_definition(), $answer);
+        return $this->orders ? [order_mode::ORDERS => $this->orders] + $answer : $answer;
+    }
+
+    /**
+     * Results students can order.
+     *
+     * @param array $definition Definition.
+     * @return array<string, string> Results by id; none if the mode has no orders.
+     */
+    private function get_results(array $definition): array {
+        $mode = $this->get_mode();
+        return $mode instanceof order_mode ? $mode->results($definition) : [];
     }
 
     /**

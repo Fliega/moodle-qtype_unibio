@@ -1,0 +1,104 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_unibio/clinical
+
+    A patient, tests to order, and the diagnosis. The script orders tests and adds their results; those that were ordered before
+    come from the server.
+
+    Context variables required for this template:
+    * uniqid - Id of the wrapper.
+    * vignette - Description of the patient.
+    * tests - List with id, name, price (text), cost (percent for the question before ordering, or null) and result (null, or text
+      and image; image is null, or url and alt).
+    * ordered - Ids of the ordered tests, separated by spaces.
+    * diagnoses - List with id, name and selected.
+    * usageid, slot - Where the question is, for ordering.
+    * mode - Name of the mode.
+    * view - JSON for the script.
+    * readonly - Whether the question can no longer be answered.
+    * inputname - Name of the hidden field.
+    * answer - Saved response, empty if there is none.
+    * error - Message about an incomplete response, empty if there is none.
+
+    Example context (json):
+    {
+        "uniqid": "question-1-1-unibio",
+        "vignette": "34-year-old with fever every 48 hours after travel.",
+        "tests": [
+            {"id": "a1", "name": "HIV ELISA", "price": "costs 10% of the marks if it is not needed", "cost": "10", "result": null},
+            {
+                "id": "a2", "name": "Thick blood smear", "price": "free", "cost": null,
+                "result": {"text": "Enlarged erythrocytes with fine dots.", "image": null}
+            }
+        ],
+        "ordered": "a2",
+        "diagnoses": [{"id": "d1", "name": "Plasmodium vivax", "selected": true}],
+        "usageid": 1,
+        "slot": 1,
+        "mode": "clinical",
+        "view": "{}",
+        "readonly": false,
+        "inputname": "q1:1_answer",
+        "answer": "{}",
+        "error": ""
+    }
+}}
+<div class="qtubio-task" id="{{uniqid}}" data-qtubio-mode="{{mode}}" data-qtubio-response="case" data-qtubio-view="{{view}}"
+    data-qtubio-usage="{{usageid}}" data-qtubio-slot="{{slot}}">
+    <p class="qtubio-text">{{vignette}}</p>
+    <p class="mb-1"><strong id="{{uniqid}}-tests">{{#str}}tests, qtype_unibio{{/str}}</strong></p>
+    {{^readonly}}
+        <p class="small mb-1">{{#str}}testshelp, qtype_unibio{{/str}}</p>
+        <p class="small mb-1" data-qtubio-fallback>{{#str}}testswait, qtype_unibio{{/str}}</p>
+    {{/readonly}}
+    <ul class="qtubio-tests" aria-labelledby="{{uniqid}}-tests">
+        {{#tests}}
+            <li data-qtubio-test="{{id}}">
+                <div>{{name}} <span class="small">({{price}})</span></div>
+                {{^result}}
+                    {{#readonly}}<div class="small">{{#str}}testnotordered, qtype_unibio{{/str}}</div>{{/readonly}}
+                    {{^readonly}}
+                        <button type="button" class="btn btn-secondary btn-sm" data-qtubio-order data-qtubio-cost="{{cost}}"
+                            data-qtubio-workspace hidden>{{#str}}ordertest, qtype_unibio, {{name}}{{/str}}</button>
+                    {{/readonly}}
+                {{/result}}
+                <div class="qtubio-result" tabindex="-1" data-qtubio-result{{^result}} hidden{{/result}}>
+                    {{#result}}
+                        <p class="qtubio-text mb-1">{{text}}</p>
+                        {{#image}}<img class="img-fluid" src="{{url}}" alt="{{alt}}">{{/image}}
+                    {{/result}}
+                </div>
+            </li>
+        {{/tests}}
+    </ul>
+    <div class="mb-2">
+        <label for="{{uniqid}}-diagnosis">{{#str}}diagnosis, qtype_unibio{{/str}}</label>
+        <select class="form-select custom-select qtubio-label" id="{{uniqid}}-diagnosis" data-qtubio-field="diagnosis"
+            {{#readonly}}disabled{{/readonly}}>
+            <option value="">{{#str}}choosedots{{/str}}</option>
+            {{#diagnoses}}
+                <option value="{{id}}"{{#selected}} selected{{/selected}}>{{name}}</option>
+            {{/diagnoses}}
+        </select>
+    </div>
+    {{^readonly}}
+        <input type="hidden" value="{{ordered}}" data-qtubio-field="ordered">
+        <input type="hidden" name="{{inputname}}" value="{{answer}}" data-qtubio-answer>
+    {{/readonly}}
+    {{#error}}<div class="validationerror">{{error}}</div>{{/error}}
+</div>

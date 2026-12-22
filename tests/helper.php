@@ -28,7 +28,7 @@ use qtype_unibio\local\starter;
 class qtype_unibio_test_helper extends question_test_helper {
     #[\Override]
     public function get_test_questions() {
-        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree', 'gel', 'kinetics', 'elisa'];
+        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree', 'gel', 'kinetics', 'elisa', 'clinical'];
     }
 
     /**
@@ -167,6 +167,53 @@ class qtype_unibio_test_helper extends question_test_helper {
         $data->questiontext['text'] = 'Find the concentrations.';
         $data->definition = json::encode(self::elisa(), true);
         return $data;
+    }
+
+    /**
+     * Form data of a question with a patient.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_clinical(): stdClass {
+        $data = $this->get_unibio_question_form_data_plasmid();
+        $data->name = 'Fever';
+        $data->questiontext['text'] = 'Find the cause of the fever.';
+        $data->definition = json::encode(self::clinical(), true);
+        $data->images = self::image_draft(['vivax_ring.png' => [300, 200], 'elisa_negative.png' => [200, 100]]);
+        return $data;
+    }
+
+    /**
+     * Definition of a clinical case. In alphabetical order: chest X-ray a1, HIV ELISA a2, blood smear a3; falciparum d1, vivax d2.
+     *
+     * @return array
+     */
+    public static function clinical(): array {
+        return [
+            'mode' => 'clinical',
+            'patient_vignette' => "34-year-old with fever every 48 hours.\nReturned from a journey last week.",
+            'available_assays' => [
+                [
+                    'assay_id' => 'thick_blood_smear',
+                    'cost_points' => 0.05,
+                    'reveal_text' => 'Enlarged erythrocytes with fine dots.',
+                    'reveal_image' => 'vivax_ring.png',
+                    'image_alt' => 'Rings in large cells',
+                ],
+                [
+                    'assay_id' => 'elisa_hiv',
+                    'label' => 'HIV ELISA',
+                    'cost_points' => 0.1,
+                    'reveal_text' => 'Negative, optical density < 0.08.',
+                    'reveal_image' => 'elisa_negative.png',
+                ],
+                ['assay_id' => 'xray', 'label' => 'Chest X-ray', 'reveal_text' => 'No findings.'],
+            ],
+            'diagnosis_options' => ['Plasmodium vivax', 'Plasmodium falciparum', 'Trypanosoma brucei'],
+            'expected_diagnosis' => 'Plasmodium vivax',
+            'required_assays' => ['thick_blood_smear'],
+            'diagnosis_weight' => 3,
+        ];
     }
 
     /**

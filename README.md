@@ -7,8 +7,8 @@
 A Moodle question type for biology tasks, graded on the server with partial credit. It needs no other services and makes
 no calls to other sites, so it also works in Safe Exam Browser.
 
-**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images, pathways, trees, gels and enzyme
-kinetics. Do not use it in real exams yet.
+**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images, pathways, trees, gels, enzyme
+kinetics and clinical cases. Do not use it in real exams yet.
 
 ## What it does
 
@@ -20,6 +20,7 @@ kinetics. Do not use it in real exams yet.
 - **Trees:** students build a cladogram and put traits on its branches. Turned branches make no difference.
 - **Gels:** students put the bands of a digest into lanes next to a ladder, on a logarithmic scale.
 - **Kinetics:** students find Vmax and Km from measured points, or read concentrations off the standard curve of an ELISA.
+- **Clinical cases:** students order tests for a patient, read the results and choose a diagnosis. Needless tests can cost marks.
 - **Partial credit:** each step is compared by edit distance, so one wrong or missing base costs little.
 - **Errors carried forward:** if set, a student who makes a mistake in the mRNA but translates that mRNA correctly gets
   full marks for the translation.
@@ -286,6 +287,47 @@ than twice the tolerance apart; enter fragments that run together as one band. S
 
 A sample is refused where the standard curve is too flat to read it.
 
+## Definition of a clinical case
+
+```json
+{
+    "mode": "clinical",
+    "patient_vignette": "34-year-old with fever every 48 hours after a journey.",
+    "available_assays": [
+        {
+            "assay_id": "thick_blood_smear",
+            "cost_points": 0.05,
+            "reveal_text": "Enlarged infected erythrocytes with fine dots.",
+            "reveal_image": "smear.png",
+            "image_alt": "Erythrocytes, some with a ring inside"
+        },
+        {"assay_id": "elisa_hiv", "label": "HIV ELISA", "cost_points": 0.1, "reveal_text": "Negative, optical density below 0.08."}
+    ],
+    "required_assays": ["thick_blood_smear"],
+    "diagnosis_options": ["Plasmodium vivax", "Plasmodium falciparum", "Trypanosoma brucei"],
+    "expected_diagnosis": "Plasmodium vivax",
+    "diagnosis_weight": 3
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `patient_vignette` | Description of the patient as plain text, up to 5000 characters |
+| `available_assays` | 1 to 20 tests students can order |
+| `assay_id`, `label` | Name of the test; students see the `label`, or the `assay_id` with spaces if there is none |
+| `cost_points` | Share of the marks the test costs if it is not needed, from 0 to 1; 0 if missing. Students see it before they order |
+| `reveal_text` | Result as plain text, up to 2000 characters |
+| `reveal_image`, `image_alt` | Name of an uploaded image for the result, and its text alternative; optional. Up to 6 images per question |
+| `required_assays` | The `assay_id` of each test the diagnosis needs; these cost nothing. Optional |
+| `weight` | Share of the grade for ordering a required test; 1 if missing |
+| `diagnosis_options` | 2 to 20 diagnoses to choose from |
+| `expected_diagnosis` | The right one |
+| `diagnosis_weight` | Share of the grade for the diagnosis; 1 if missing |
+
+Tests and diagnoses are shown in alphabetical order. The server records an order before it sends the result, so an order counts even
+if the student closes the page, and it cannot be undone. Give tests that are not needed a cost: free ones can all be ordered
+without a loss. Give the required ones a cost too, or their price tells students which they are.
+
 ## Grading
 
 The score of a step is 1 minus the edit distance between the right sequence and the student's, divided by the longer of
@@ -307,7 +349,10 @@ trait is right if its branch leads to exactly the right taxa in the student's ow
 On a gel, each band is right if it is close enough to a band that belongs there. Every other band costs the deduction, and so does a
 second one at the same place. In kinetics tasks, each number is right or wrong, and wrong ones cost nothing extra.
 
-The feedback counts missing labels, connections, groups, taxa, traits and bands but does not name them. The review draws the
+In a clinical case, the diagnosis and each required test are parts of the grade. A test that is not needed costs its `cost_points`,
+whatever *Deduction for wrong additions* says. Orders without a diagnosis are graded too.
+
+The feedback counts missing labels, connections, groups, taxa, traits, bands and tests but does not name them. The review draws the
 right areas on the images if the right answer may be shown.
 
 The minimum of 0.6 for mRNA is there because two unrelated strands of four bases still agree in about half of their
@@ -327,7 +372,8 @@ Requires Moodle 4.5 LTS or later and PHP 8.1 or later.
 ## Privacy
 
 Answers are stored by the question engine of Moodle, which also exports and deletes them. The plugin itself only
-remembers the settings a teacher used last.
+remembers the settings a teacher used last. Tests ordered in a clinical case are stored with the attempt in the question
+engine, and each order is an entry in the Moodle log.
 
 ## Limitations
 
@@ -337,6 +383,9 @@ remembers the settings a teacher used last.
 - Phones store some photos turned on their side. Turn and save them in an image editor before you measure positions.
 - Placing labels on images needs sight. The keyboard and the fields work with positions in pixels.
 - Gels show positions only, not the brightness of bands. Points of kinetics tasks follow the curve exactly, without scatter.
+- Clinical cases need JavaScript and a connection to order tests. *Fill in correct responses* in the preview sets the diagnosis but
+  orders nothing.
+- With several tries, regrading a clinical case applies all orders to every try, so a grade can change.
 - No introns, reverse strands or other genetic codes.
 - The Moodle app is not supported.
 

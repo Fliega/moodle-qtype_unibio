@@ -135,6 +135,11 @@ final class pathway_mode implements image_mode {
     }
 
     #[\Override]
+    public function layers(array $definition, ?array $answer = null): array {
+        return layer::all($definition);
+    }
+
+    #[\Override]
     public function image_points(array $definition): array {
         $points = array_map(static fn(array $node): array => [$node['x'], $node['y']], $definition['entities']);
         return array_map(static fn(): array => $points, layer::all($definition));

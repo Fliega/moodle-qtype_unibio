@@ -74,7 +74,7 @@ final class image_files {
         $files = self::draft_files($draftid);
         $points = $mode->image_points($definition);
         $problems = [];
-        foreach (layer::all($definition) as $id => $layer) {
+        foreach ($mode->layers($definition) as $id => $layer) {
             $file = $files[$layer->filename] ?? null;
             $problems[] = $file === null
                 ? get_string('error:imagemissing', 'qtype_unibio', $layer->filename)
@@ -124,7 +124,7 @@ final class image_files {
         global $DB;
         $text = $DB->get_field('qtype_unibio_options', 'definition', ['questionid' => $questionid]);
         $definition = json::decode($text ?: null) ?? [];
-        foreach (self::mode($definition) === null ? [] : layer::all($definition) as $layer) {
+        foreach (self::mode($definition)?->layers($definition) ?? [] as $layer) {
             if ($layer->public_filename() === $publicname) {
                 return $layer->filename;
             }
@@ -140,11 +140,8 @@ final class image_files {
      * @return string[] Hashes in the order of the layers; empty for a missing file.
      */
     public static function hashes(\question_definition $question, array $definition): array {
-        if (self::mode($definition) === null) {
-            return [];
-        }
         $hashes = [];
-        foreach (layer::all($definition) as $layer) {
+        foreach (self::mode($definition)?->layers($definition) ?? [] as $layer) {
             $file = get_file_storage()->get_file(
                 $question->contextid,
                 self::COMPONENT,

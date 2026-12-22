@@ -2,6 +2,16 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 0.6.0
+
+No database changes. There is a web service, `qtype_unibio_order_result`, for use by the question itself.
+
+- Responses to clinical cases are JSON such as `{"case": {"diagnosis": "d2", "ordered": "a1 a3"}}`. `ordered` only shows that
+  something changed. What counts are the orders in the metadata of the question attempt, `unibio_a1` with the time as its value.
+- `get_answer()` of a question adds the recorded orders as `orders`. Modes with orders implement `order_mode`.
+- `image_mode` has a new method `layers()`, which returns the images of a task, or those a student may see with an answer.
+- `check_file_access()` allows only the images that `layers()` returns for the attempt.
+
 ## 0.5.0
 
 No database changes.

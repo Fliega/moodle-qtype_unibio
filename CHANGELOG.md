@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- New mode `clinical`: students order tests for a patient, read the results and choose a diagnosis.
+- The server sends a result only after it has recorded the order. Results and their images are not in the page before.
+- Tests that are not needed can cost a share of the marks. Tests the diagnosis needs earn marks.
+- Each order is an entry in the Moodle log.
+
 ## 0.5.0
 
 - New mode `gel`: students put bands into lanes next to a ladder. Fragments move by the logarithm of their size.

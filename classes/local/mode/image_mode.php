@@ -18,10 +18,10 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\mode;
 
+use qtype_unibio\local\image\layer;
+
 /**
- * A mode whose tasks can show uploaded images, listed as z_stack_layers in the definition.
- *
- * The student view has the images in the entry "layers", in the order of the definition. The renderer adds their addresses.
+ * A mode whose tasks can show uploaded images. The renderer adds their addresses to the data of the template.
  *
  * @package    qtype_unibio
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
@@ -29,6 +29,15 @@ namespace qtype_unibio\local\mode;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface image_mode extends mode {
+    /**
+     * Images of a task.
+     *
+     * @param array $definition Definition.
+     * @param array|null $answer Clean answer, to get only the images its author may see; null for all of them.
+     * @return array<string, layer> Images by id.
+     */
+    public function layers(array $definition, ?array $answer = null): array;
+
     /**
      * Points of a definition that must lie on its images.
      *

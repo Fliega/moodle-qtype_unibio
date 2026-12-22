@@ -23,6 +23,7 @@ use qtype_unibio\local\anatomy\anatomy_task;
 use qtype_unibio\local\anatomy\pin;
 use qtype_unibio\local\anatomy\structure;
 use qtype_unibio\local\deterministic_rng;
+use qtype_unibio\local\image\layer;
 use qtype_unibio\local\part;
 
 /**
@@ -155,6 +156,11 @@ final class anatomy_mode implements image_mode {
             'task' => get_string('labelstoplace', 'qtype_unibio', ['count' => $view['count'], 'all' => count($labels)]),
             'hint' => get_string($several ? 'hint:pins' : 'hint:pin', 'qtype_unibio'),
         ];
+    }
+
+    #[\Override]
+    public function layers(array $definition, ?array $answer = null): array {
+        return layer::all($definition);
     }
 
     #[\Override]

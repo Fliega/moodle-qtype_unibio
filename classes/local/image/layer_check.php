@@ -30,7 +30,7 @@ use qtype_unibio\local\label;
  */
 final class layer_check {
     /** @var int Longest text alternative in characters. */
-    private const MAX_ALT = 500;
+    public const MAX_ALT = 500;
 
     /**
      * Problems in the layers.
@@ -70,13 +70,22 @@ final class layer_check {
         if (!label::is_valid($id) || in_array($id, $ids, true)) {
             return get_string('error:layerid', 'qtype_unibio', label::MAX_LENGTH);
         }
-        $filename = $layer['filename'] ?? null;
-        if (!is_string($filename) || $filename === '' || clean_param($filename, PARAM_FILE) !== $filename) {
+        if (!self::is_filename($layer['filename'] ?? null)) {
             return get_string('error:layerfilename', 'qtype_unibio');
         }
         $alt = $layer['alt'] ?? '';
         $valid = label::is_valid($layer['label'] ?? $id) && is_string($alt) && \core_text::strlen($alt) <= self::MAX_ALT;
         $limits = ['label' => label::MAX_LENGTH, 'alt' => self::MAX_ALT];
         return $valid ? null : get_string('error:layertexts', 'qtype_unibio', $limits);
+    }
+
+    /**
+     * Whether a value can be the name of an uploaded file.
+     *
+     * @param mixed $value Value.
+     * @return bool
+     */
+    public static function is_filename(mixed $value): bool {
+        return is_string($value) && $value !== '' && clean_param($value, PARAM_FILE) === $value;
     }
 }

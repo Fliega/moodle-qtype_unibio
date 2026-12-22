@@ -36,6 +36,7 @@ final class registry {
         'tree' => tree_mode::class,
         'gel' => gel_mode::class,
         'kinetics' => kinetics_mode::class,
+        'clinical' => clinical_mode::class,
     ];
 
     /**
