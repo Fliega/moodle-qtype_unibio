@@ -28,7 +28,7 @@ use qtype_unibio\local\starter;
 class qtype_unibio_test_helper extends question_test_helper {
     #[\Override]
     public function get_test_questions() {
-        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree', 'gel', 'kinetics', 'elisa', 'clinical', 'protected'];
+        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree', 'gel', 'kinetics', 'elisa', 'clinical', 'protected', 'logged'];
     }
 
     /**
@@ -49,6 +49,17 @@ class qtype_unibio_test_helper extends question_test_helper {
             'cascadegrading' => 1,
             'hint' => [['text' => 'RNA has U instead of T.', 'format' => FORMAT_HTML]],
         ];
+    }
+
+    /**
+     * Form data of the gene question with an interaction log.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_logged(): stdClass {
+        $data = $this->get_unibio_question_form_data_gene();
+        $data->interactionlog = 1;
+        return $data;
     }
 
     /**

@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\image;
 
+use qtype_unibio\local\attempt_access;
+
 /**
  * The code of an attempt in watermarks, for example 1042-3-7FA: question usage, slot and three letters against typing errors.
  *
@@ -61,46 +63,7 @@ final class attempt_code {
      *     attempt or the current user may not know about it.
      */
     public static function find(string $code): ?array {
-        global $DB;
         $place = self::read($code);
-        if ($place === null) {
-            return null;
-        }
-        $sql = "SELECT qas.id, qas.userid, qas.timecreated, qu.contextid, q.name
-                  FROM {question_usages} qu
-                  JOIN {question_attempts} qa ON qa.questionusageid = qu.id
-                  JOIN {question_attempt_steps} qas ON qas.questionattemptid = qa.id AND qas.sequencenumber = 0
-                  JOIN {question} q ON q.id = qa.questionid
-                 WHERE qu.id = ? AND qa.slot = ? AND q.qtype = ?";
-        $record = $DB->get_record_sql($sql, [...$place, 'unibio']);
-        $context = $record ? \context::instance_by_id((int)$record->contextid, IGNORE_MISSING) : false;
-        $user = $record ? \core_user::get_user((int)$record->userid) : false;
-        if (!$context || !$user || !self::is_visible($context, (int)$user->id)) {
-            return null;
-        }
-        return [
-            'user' => $user,
-            'question' => $record->name,
-            'context' => $context,
-            'time' => (int)$record->timecreated,
-        ];
-    }
-
-    /**
-     * Whether the current user may know about an attempt.
-     *
-     * @param \context $context Context of the activity.
-     * @param int $userid User who made the attempt.
-     * @return bool
-     */
-    private static function is_visible(\context $context, int $userid): bool {
-        if (!has_capability('moodle/grade:viewall', $context)) {
-            return false;
-        }
-        if (!$context instanceof \context_module) {
-            return true;
-        }
-        [$course, $cm] = get_course_and_cm_from_cmid($context->instanceid);
-        return can_access_course($course) && $cm->uservisible && groups_user_groups_visible($course, $userid, $cm);
+        return $place === null ? null : attempt_access::find(...$place);
     }
 }

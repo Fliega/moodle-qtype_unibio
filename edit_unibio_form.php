@@ -57,6 +57,10 @@ class qtype_unibio_edit_form extends question_edit_form {
         $mform->addHelpButton('negativepenalty', 'negativepenalty', 'qtype_unibio');
         $mform->setDefault('negativepenalty', self::DEFAULT_PENALTY);
 
+        $mform->addElement('selectyesno', 'interactionlog', get_string('interactionlog', 'qtype_unibio'));
+        $mform->addHelpButton('interactionlog', 'interactionlog', 'qtype_unibio');
+        $mform->setDefault('interactionlog', $this->get_default_value('interactionlog', 0));
+
         $this->add_interactive_settings();
     }
 
@@ -102,7 +106,7 @@ class qtype_unibio_edit_form extends question_edit_form {
     protected function data_preprocessing($question) {
         $question = parent::data_preprocessing($question);
         $question = $this->data_preprocessing_hints($question);
-        foreach (['definition', 'rules', 'cascadegrading', 'negativepenalty', 'obfuscateimage'] as $field) {
+        foreach (['definition', 'rules', 'cascadegrading', 'negativepenalty', 'obfuscateimage', 'interactionlog'] as $field) {
             if (isset($question->options->$field)) {
                 $question->$field = $question->options->$field;
             }

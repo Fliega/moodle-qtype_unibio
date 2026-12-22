@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_unibio/attempt_details
+
+    Who made an attempt, where and when.
+
+    Context variables required for this template:
+    * user, userurl - Name and profile of the user.
+    * activity, activityurl - Name and address of the activity.
+    * question - Name of the question as HTML.
+    * time - When the attempt started.
+
+    Example context (json):
+    {
+        "user": "Ada Example",
+        "userurl": "https://example.com/user/profile.php?id=5",
+        "activity": "Quiz: Histology",
+        "activityurl": "https://example.com/mod/quiz/view.php?id=7",
+        "question": "Kidney",
+        "time": "Tuesday, 22 December 2026, 1:30 PM"
+    }
+}}
+<dl>
+    <dt>{{#str}}user{{/str}}</dt>
+    <dd><a href="{{userurl}}">{{user}}</a></dd>
+    <dt>{{#str}}activity{{/str}}</dt>
+    <dd><a href="{{activityurl}}">{{activity}}</a></dd>
+    <dt>{{#str}}question{{/str}}</dt>
+    <dd>{{{question}}}</dd>
+    <dt>{{#str}}trace_start, qtype_unibio{{/str}}</dt>
+    <dd>{{time}}</dd>
+</dl>

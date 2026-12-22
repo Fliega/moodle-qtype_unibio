@@ -420,3 +420,7 @@
         overflow: auto;
     }
 }
+
+.qtubio-log td {
+    overflow-wrap: anywhere;
+}

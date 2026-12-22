@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+- Answers that did not reach the server, for example after a lost connection, are restored when the question is opened again in
+  the same tab. The student gets a message.
+- *Interaction log*: if a question has one, each change to the answer is recorded with its time, and students are told so. People
+  who may see the grades find the log when they review the attempt. It shows the answer after each step.
+- Site settings to switch logs off and to choose how long they are kept (180 days unless changed).
+- Logs are part of the privacy export and are deleted with the data of a user.
+
 ## 0.8.0
 
 - Students get a new copy of each image, without the data stored in the uploaded file.

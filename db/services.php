@@ -26,6 +26,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
+    'qtype_unibio_log_actions' => [
+        'classname' => \qtype_unibio\external\log_actions::class,
+        'description' => 'Stores what a student did in a question.',
+        'type' => 'write',
+        'ajax' => true,
+    ],
     'qtype_unibio_order_result' => [
         'classname' => \qtype_unibio\external\order_result::class,
         'description' => 'Orders a test in a clinical case and returns its result.',

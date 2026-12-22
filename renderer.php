@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\attempt_access;
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\editor\schema;
 use qtype_unibio\local\editor\template_library;
@@ -22,6 +23,8 @@ use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\image\layer;
 use qtype_unibio\local\image\shown_image;
 use qtype_unibio\local\json;
+use qtype_unibio\local\log\interaction_log;
+use qtype_unibio\local\log\replay;
 use qtype_unibio\local\mode\image_mode;
 use qtype_unibio\local\mode\mode;
 use qtype_unibio\local\mode\order_mode;
@@ -37,6 +40,9 @@ use qtype_unibio\local\order_desk;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_unibio_renderer extends qtype_renderer {
+    /** @var int Entries on a page of the interaction log. */
+    private const LOG_PAGE = 100;
+
     #[\Override]
     public function formulation_and_controls(question_attempt $qa, question_display_options $options) {
         /** @var qtype_unibio_question $question */
@@ -72,7 +78,102 @@ class qtype_unibio_renderer extends qtype_renderer {
         }
         $this->page->requires->js_call_amd('qtype_unibio/student_player', 'init', [$id]);
         return html_writer::div($question->format_questiontext($qa), 'qtext')
-            . $this->render_from_template('qtype_unibio/' . $question->biomode, $data);
+            . $this->render_from_template('qtype_unibio/' . $question->biomode, $data)
+            . $this->attempt_data($qa, $id, (bool)$options->readonly);
+    }
+
+    /**
+     * What the script needs to restore and log answers, and the link to the log.
+     *
+     * @param question_attempt $qa Attempt.
+     * @param string $id Id of the wrapper of the task.
+     * @param bool $readonly Whether the question can no longer be answered.
+     * @return string HTML; empty if the attempt is not stored.
+     */
+    private function attempt_data(question_attempt $qa, string $id, bool $readonly): string {
+        global $USER;
+        $attemptid = (int)$qa->get_database_id();
+        if (!$attemptid) {
+            return '';
+        }
+        $place = ['usageid' => (int)$qa->get_usage_id(), 'slot' => (int)$qa->get_slot()];
+        $logged = $qa->get_question()->interactionlog;
+        $writes = $logged && !$readonly && interaction_log::is_enabled();
+        if ($writes) {
+            interaction_log::open($qa);
+        }
+        $reads = $logged && $readonly && interaction_log::exists($attemptid) && attempt_access::find(...$place);
+        return $this->render_from_template('qtype_unibio/attempt', $place + [
+            'uniqid' => $id,
+            'userid' => (int)$USER->id,
+            'saved' => (string)$qa->get_last_qt_var('answer'),
+            'readonly' => $readonly,
+            'log' => $writes,
+            'logurl' => $reads ? $this->log_url(...$place)->out(false) : null,
+        ]);
+    }
+
+    /**
+     * Address of the interaction log of an attempt.
+     *
+     * @param int $usageid Id of the question usage.
+     * @param int $slot Slot of the question.
+     * @return moodle_url
+     */
+    private function log_url(int $usageid, int $slot): moodle_url {
+        return new moodle_url('/question/type/unibio/log.php', ['usageid' => $usageid, 'slot' => $slot]);
+    }
+
+    /**
+     * The interaction log of an attempt.
+     *
+     * @param question_attempt $qa Attempt.
+     * @param array $attempt Result of {@see attempt_access::find()}.
+     * @param replay $replay Log.
+     * @param int $page Page, from 0.
+     * @return string HTML.
+     */
+    public function log(question_attempt $qa, array $attempt, replay $replay, int $page): string {
+        /** @var qtype_unibio_question $question */
+        $question = $qa->get_question();
+        $format = get_string('strftimedatetimeaccurate', 'langconfig');
+        $entries = [];
+        foreach (array_slice($replay->entries, $page * self::LOG_PAGE, self::LOG_PAGE) as $entry) {
+            $entries[] = [
+                'time' => userdate($entry['time'], $format),
+                'received' => userdate($entry['received'], $format),
+                'action' => get_string('log:' . $entry['kind'], 'qtype_unibio'),
+                'field' => $entry['field'],
+                'value' => $entry['value'],
+                'answer' => $entry['answer'] === null ? null : ['text' => $question->summarise_logged($entry['answer'])],
+            ];
+        }
+        $url = $this->log_url((int)$qa->get_usage_id(), (int)$qa->get_slot());
+        return $this->render_from_template('qtype_unibio/log', [
+            'attempt' => $this->attempt_details($attempt),
+            'entries' => $entries,
+            'hasentries' => (bool)$entries,
+            'missing' => $replay->missing,
+            'paging' => $this->output->paging_bar(count($replay->entries), $page, self::LOG_PAGE, $url),
+        ]);
+    }
+
+    /**
+     * Who made an attempt, where and when.
+     *
+     * @param array $attempt Result of {@see attempt_access::find()}.
+     * @return array Data for the template qtype_unibio/attempt_details.
+     */
+    private function attempt_details(array $attempt): array {
+        $context = $attempt['context'];
+        return [
+            'user' => fullname($attempt['user'], has_capability('moodle/site:viewfullnames', $context)),
+            'userurl' => (new moodle_url('/user/profile.php', ['id' => $attempt['user']->id]))->out(false),
+            'activity' => $context->get_context_name(false),
+            'activityurl' => $context->get_url()->out(false),
+            'question' => format_string($attempt['question'], true, ['context' => $context]),
+            'time' => userdate($attempt['time']),
+        ];
     }
 
     /**
@@ -185,18 +286,7 @@ class qtype_unibio_renderer extends qtype_renderer {
      * @return string HTML.
      */
     public function trace(string $code, ?array $attempt): string {
-        $found = null;
-        if ($attempt !== null) {
-            $context = $attempt['context'];
-            $found = [
-                'user' => fullname($attempt['user'], has_capability('moodle/site:viewfullnames', $context)),
-                'userurl' => (new moodle_url('/user/profile.php', ['id' => $attempt['user']->id]))->out(false),
-                'activity' => $context->get_context_name(false),
-                'activityurl' => $context->get_url()->out(false),
-                'question' => format_string($attempt['question'], true, ['context' => $context]),
-                'time' => userdate($attempt['time']),
-            ];
-        }
+        $found = $attempt === null ? null : $this->attempt_details($attempt);
         return $this->render_from_template('qtype_unibio/trace', [
             'url' => $this->page->url->out(false),
             'code' => $code,

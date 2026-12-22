@@ -29,6 +29,7 @@ Feature: Answer a molecular genetics question
       | Test questions   | unibio | My test    | elisa    |
       | Test questions   | unibio | My patient | clinical |
       | Test questions   | unibio | My slide   | protected |
+      | Test questions   | unibio | My record  | logged    |
 
   Scenario: Save an answer and get credit for a carried error
     When I am on the "Short gene" "core_question > preview" page logged in as "teacher"
@@ -378,6 +379,53 @@ Feature: Answer a molecular genetics question
     Then the state of "Find the cause of the fever." question is shown as "Correct"
     And I should see "Enlarged erythrocytes with fine dots."
     And I should not see "Negative, optical density"
+
+  Scenario: Answers that were not saved come back, and the log shows what happened
+    Given the following "users" exist:
+      | username |
+      | student  |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+    And the following "activities" exist:
+      | activity | name     | course | idnumber |
+      | quiz     | Genetics | C1     | quiz1    |
+    And quiz "Genetics" contains the following questions:
+      | question   | page |
+      | My record  | 1    |
+      | My plasmid | 2    |
+      | My patient | 2    |
+    When I am on the "Genetics" "mod_quiz > View" page logged in as "student"
+    And I press "Attempt quiz"
+    Then I should see "Your steps in this question are recorded"
+    And I should not see "They were restored from this browser"
+    When I set the field "mRNA (5′ to 3′)" to "augccg"
+    # The quiz has not saved anything yet.
+    And I reload the page
+    Then I should see "They were restored from this browser"
+    And the field "mRNA (5′ to 3′)" matches value "augccg"
+    And "mRNA (5′ to 3′), position 6 of 18: G" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+    # What the server has is not restored again, also after coming back.
+    When I press "Next page"
+    Then I should not see "Your steps in this question are recorded"
+    When I press "Previous page"
+    Then the field "mRNA (5′ to 3′)" matches value "AUGCCG"
+    And I should not see "They were restored from this browser"
+    When I press "Next page"
+    And I press "Finish attempt ..."
+    And I press "Submit all and finish"
+    And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
+    Then I should not see "Interaction log"
+    When I am on the "Genetics" "mod_quiz > Grades report" page logged in as "teacher"
+    And I click on "Review attempt" "link"
+    And I click on "Interaction log" "link"
+    Then I should see "Question opened"
+    And I should see "Unsaved answer restored"
+    And I should see "mrna_strand: augccg"
+    And I should see "mRNA (5′ to 3′): AUGCCG"
+    And I should not see "never arrived"
+    And the page should meet accessibility standards
 
   Scenario: Create a question from the example and get told about mistakes
     When I am on the "Course 1" "core_question > course question bank" page logged in as "teacher"

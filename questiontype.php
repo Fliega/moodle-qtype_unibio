@@ -45,6 +45,7 @@ class qtype_unibio extends question_type {
         'negativepenalty' => 0,
         'obfuscateimage' => 1,
         'watermark' => null,
+        'interactionlog' => 0,
     ];
 
     #[\Override]
@@ -55,7 +56,7 @@ class qtype_unibio extends question_type {
     #[\Override]
     public function save_defaults_for_new_questions(stdClass $fromform): void {
         parent::save_defaults_for_new_questions($fromform);
-        foreach (['cascadegrading', 'obfuscateimage'] as $field) {
+        foreach (['cascadegrading', 'obfuscateimage', 'interactionlog'] as $field) {
             if (isset($fromform->$field)) {
                 $this->set_default_value($field, (string)$fromform->$field);
             }

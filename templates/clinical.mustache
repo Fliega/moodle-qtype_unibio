@@ -97,7 +97,7 @@
         </select>
     </div>
     {{^readonly}}
-        <input type="hidden" value="{{ordered}}" data-qtubio-field="ordered">
+        <input type="hidden" value="{{ordered}}" data-qtubio-field="ordered" data-qtubio-server>
         <input type="hidden" name="{{inputname}}" value="{{answer}}" data-qtubio-answer>
     {{/readonly}}
     {{#error}}<div class="validationerror">{{error}}</div>{{/error}}

@@ -17,11 +17,34 @@
         <FIELD NAME="negativepenalty" TYPE="number" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" DECIMALS="5" COMMENT="Deducted for each wrong item a student adds"/>
         <FIELD NAME="obfuscateimage" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Whether images are slightly tilted, differently in each attempt"/>
         <FIELD NAME="watermark" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="What the watermark on images contains, separated by commas"/>
+        <FIELD NAME="interactionlog" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether the steps of students are logged"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
         <KEY NAME="questionid" TYPE="foreign-unique" FIELDS="questionid" REFTABLE="question" REFFIELDS="id"/>
       </KEYS>
+    </TABLE>
+    <TABLE NAME="qtype_unibio_telemetry" COMMENT="What students did in a question, as reported by their browsers.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="questionattemptid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Context of the activity, also after the attempt was deleted"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="page" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Random name of the page view"/>
+        <FIELD NAME="batch" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Number of the batch in the page view, from 1"/>
+        <FIELD NAME="clockoffset" TYPE="int" LENGTH="15" NOTNULL="true" SEQUENCE="false" COMMENT="Milliseconds to add to the times of the browser"/>
+        <FIELD NAME="actions" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="JSON list of actions, each with time, kind, field and value"/>
+        <FIELD NAME="timereceived" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contextid" TYPE="foreign" FIELDS="contextid" REFTABLE="context" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="attemptpagebatch" UNIQUE="true" FIELDS="questionattemptid, page, batch"/>
+        <INDEX NAME="timereceived" UNIQUE="false" FIELDS="timereceived"/>
+      </INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>

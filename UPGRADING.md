@@ -2,6 +2,20 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 0.9.0
+
+One new column, `interactionlog`, in `qtype_unibio_options`, and a new table, `qtype_unibio_telemetry`. Existing questions have no
+log until you choose it in the question. There is a new daily task, `delete_logs`, and a web service, `qtype_unibio_log_actions`, for
+use by the question itself.
+
+- A record of the table is a batch of actions from one page view. `local\log\replay` puts them in order. The unique index on attempt,
+  page view and number makes it safe to send a batch twice.
+- The table refers to `question_attempts`, whose ids survive a regrade. Moodle does not tell question types about deleted attempts,
+  so the task deletes their logs.
+- `templates/attempt.mustache` follows every task and holds the data for `recovery.js` and `interaction_log.js`. Both keep their data
+  in the session storage of the tab, see `tab_storage.js`.
+- A form field that only the server may fill needs `data-qtubio-server`, so that it is not restored.
+
 ## 0.8.0
 
 One new column, `watermark`, in `qtype_unibio_options`. `obfuscateimage` now has an effect: its default was 1, so the images of

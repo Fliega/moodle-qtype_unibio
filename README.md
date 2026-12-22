@@ -28,6 +28,8 @@ kinetics and clinical cases. Do not use it in real exams yet.
 - **Checked answer keys:** a question cannot be saved with an expected sequence that does not follow from the template.
 - **No answers in the page:** the browser gets the task and the tiles to choose from, but not which one is right.
 - **Protected images:** students get a copy without hidden data, slightly tilted if wanted, with an optional watermark.
+- **Safe against lost connections:** answers that did not reach the server come back when the page is opened again.
+- **Interaction log:** if you choose it, each step of a student is recorded for questions about a grade.
 - **Visual editor:** teachers fill in fields, drag areas on the image and see the student view while they work.
 - **Templates:** 51 tasks to start from, 31 of them with a drawing, from the animal cell to the nephron.
 - **Accessible:** everything in a drawing can be done with the keyboard or in ordinary form fields, and is announced to
@@ -397,6 +399,22 @@ the question and the time. Codes change when a course is restored from a backup.
 
 Neither setting can prevent photos of the screen, and a watermark can be removed with some effort.
 
+## Lost connections and the interaction log
+
+Each change is kept in the browser tab at once. If the page is opened again in the same tab before the quiz has saved the answer,
+the question restores it and says so. If the answer was changed in another tab or on another device in the meantime, the saved
+one counts. The kept answer is gone when the tab or the browser is closed, and other users of the same tab do not see it. After the
+end of an attempt nothing is restored.
+
+With **Interaction log** (off for new questions), the question also records each change with its time, when the page was opened,
+when an answer was restored, and when the browser lost its connection. Students see a note about it. When reviewing an attempt,
+people who may see the grades of the activity find the link *Interaction log* below the question. The page shows the answer after
+each step and when the server received the entry.
+
+The log is what the browser reported. It can help with questions about a grade, but it proves nothing. Under *Site administration >
+Plugins > Question types > Biology*, logs can be switched off for the whole site, and you choose how long they are kept (180 days
+unless changed).
+
 ## Installation
 
 1. Copy the plugin to `question/type/unibio` (Moodle 5.1 and later: `public/question/type/unibio`), or upload the ZIP file
@@ -410,6 +428,10 @@ Requires Moodle 4.5 LTS or later and PHP 8.1 or later.
 Answers are stored by the question engine of Moodle, which also exports and deletes them. The plugin itself only
 remembers the settings a teacher used last. Tests ordered in a clinical case are stored with the attempt in the question
 engine, and each order is an entry in the Moodle log.
+
+If a question has an interaction log, the plugin stores what the student did in it and when, with the user, the attempt and the time
+of receipt. These data are part of the privacy export, are deleted with the data of the user, and are deleted by a daily task when
+they are too old or the attempt is gone. Answers that are not saved yet are kept in the session storage of the browser tab.
 
 A watermark can show the name, username, ID number or email address of the person who looks at an image, if the teacher chooses
 this. The image is drawn for each request and not stored.
@@ -429,6 +451,8 @@ this. The image is drawn for each request and not stored.
 - Clinical cases need JavaScript and a connection to order tests. *Fill in correct responses* in the preview sets the diagnosis but
   orders nothing.
 - With several tries, regrading a clinical case applies all orders to every try, so a grade can change.
+- Interaction logs are not part of course backups. One attempt at a question can have up to 1000 batches, normally one for each
+  minute with changes.
 - No introns, reverse strands or other genetic codes.
 - The Moodle app is not supported.
 

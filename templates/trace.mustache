@@ -51,16 +51,7 @@
 </form>
 <div role="status">
     {{#found}}
-        <dl>
-            <dt>{{#str}}user{{/str}}</dt>
-            <dd><a href="{{userurl}}">{{user}}</a></dd>
-            <dt>{{#str}}activity{{/str}}</dt>
-            <dd><a href="{{activityurl}}">{{activity}}</a></dd>
-            <dt>{{#str}}question{{/str}}</dt>
-            <dd>{{{question}}}</dd>
-            <dt>{{#str}}trace_start, qtype_unibio{{/str}}</dt>
-            <dd>{{time}}</dd>
-        </dl>
+        {{> qtype_unibio/attempt_details }}
     {{/found}}
     {{#nothing}}<p>{{#str}}trace_nothing, qtype_unibio{{/str}}</p>{{/nothing}}
 </div>

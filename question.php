@@ -72,6 +72,9 @@ class qtype_unibio_question extends question_graded_automatically {
     /** @var string|null What the watermark on images contains, separated by commas. */
     public ?string $watermark = null;
 
+    /** @var bool Whether the steps of students are logged. */
+    public bool $interactionlog = false;
+
     /** @var array Entries of the definition replaced in this attempt. */
     protected array $variant = [];
 
@@ -227,6 +230,20 @@ class qtype_unibio_question extends question_graded_automatically {
         $answer = json::decode($response['answer'] ?? null, json::MAX_ANSWER) ?? [];
         $answer = $this->get_mode()->clean_answer($this->get_definition(), $answer);
         return $this->orders ? [order_mode::ORDERS => $this->orders] + $answer : $answer;
+    }
+
+    /**
+     * An answer from the interaction log as plain text.
+     *
+     * @param array $answer Answer as the browser sent it.
+     * @return string
+     */
+    public function summarise_logged(array $answer): string {
+        $definition = $this->get_definition();
+        $clean = $this->get_mode()->clean_answer($definition, $answer);
+        // The log says which tests the student had ordered by then.
+        $ordered = array_filter(explode(' ', $clean['case']['ordered'] ?? ''));
+        return $this->get_mode()->summarise($definition, $ordered ? [order_mode::ORDERS => $ordered] + $clean : $clean);
     }
 
     /**
