@@ -106,7 +106,8 @@ Feature: Answer a molecular genetics question
     When I click on "Glass 2" "button"
     And I click on "Proximal tubule" "button" in the "Labels" "qtype_unibio > Group"
     And I click on "2" "qtype_unibio > Picture"
-    Then the field "Proximal tubule" matches value "2: 300, 200"
+    # Browsers round the middle of this image differently, by one pixel.
+    Then "//*[starts-with(@aria-label, 'Proximal tubule: image Glass 2, 300 from the left')]" "xpath_element" should exist
     When I set the field "Proximal tubule" to "2: 520, 320"
     And I set the field "Bowman's capsule" to "2: 160, 100"
     Then "Bowman's capsule: image Glass 2, 160 from the left, 100 from the top" "qtype_unibio > Item" should exist
@@ -417,8 +418,7 @@ Feature: Answer a molecular genetics question
     And I press "Submit all and finish"
     And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
     Then I should not see "Interaction log"
-    When I am on the "Genetics" "mod_quiz > Grades report" page logged in as "teacher"
-    And I click on "Review attempt" "link"
+    When I am on the "Genetics > student > Attempt 1" "mod_quiz > Attempt review" page logged in as "teacher"
     And I click on "Interaction log" "link"
     Then I should see "Question opened"
     And I should see "Unsaved answer restored"

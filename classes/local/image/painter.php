@@ -108,31 +108,109 @@ final class painter {
     /**
      * Tilt an image.
      *
+     * The image is turned by moving its rows, then its columns, then its rows again. The functions of GD for this are not
+     * reliable: depending on the version, imagerotate() moves the image by several pixels and imageaffine() returns random ones.
+     *
      * @param \GdImage $image Image.
      * @param tilt $tilt Tilt.
      * @return \GdImage
      */
     private static function tilt(\GdImage $image, tilt $tilt): \GdImage {
         $background = self::edge_colour($image);
+        $smooth = !self::has_transparency($image);
         $sine = sin(deg2rad($tilt->angle));
-        $cosine = cos(deg2rad($tilt->angle));
-        // At the edge, GD mixes the image with white. With enough space around it first, this edge is cut off in the end.
-        $halfwidth = max($tilt->middlex, $tilt->shownwidth - $tilt->middlex);
-        $halfheight = max($tilt->middley, $tilt->shownheight - $tilt->middley);
-        $spacex = (int)ceil($cosine * $halfwidth + abs($sine) * $halfheight - $tilt->width / 2) + 3;
-        $spacey = (int)ceil($cosine * $halfheight + abs($sine) * $halfwidth - $tilt->height / 2) + 3;
-        $padded = self::canvas($tilt->width + 2 * $spacex, $tilt->height + 2 * $spacey, $background);
-        imagecopy($padded, $image, $spacex, $spacey, 0, 0, $tilt->width, $tilt->height);
+        $slope = -tan(deg2rad($tilt->angle) / 2);
+        $space = (int)ceil(abs($slope) * $tilt->height / 2) + 1;
+        $width = $tilt->width + 2 * $space;
+
+        $first = self::canvas($width, $tilt->height, $background);
+        for ($y = 0; $y < $tilt->height; $y++) {
+            self::move_row($first, $image, $y, $space + $slope * ($y + 0.5 - $tilt->height / 2), $smooth);
+        }
         unset($image);
-        // The function imagerotate() moves the image by up to five pixels, imageaffine() does not.
-        imagesetinterpolation($padded, IMG_BILINEAR_FIXED);
-        $turned = imageaffine($padded, [$cosine, $sine, -$sine, $cosine, 0, 0]);
-        unset($padded);
-        $canvas = self::canvas($tilt->shownwidth, $tilt->shownheight, $background);
-        $x = (int)round($tilt->middlex - imagesx($turned) / 2);
-        $y = (int)round($tilt->middley - imagesy($turned) / 2);
-        imagecopy($canvas, $turned, $x, $y, 0, 0, imagesx($turned), imagesy($turned));
-        return $canvas;
+        $second = self::canvas($width, $tilt->shownheight, $background);
+        for ($x = 0; $x < $width; $x++) {
+            $shift = $tilt->middley - $tilt->height / 2 + $sine * ($x + 0.5 - $width / 2);
+            self::move_column($second, $first, $x, $shift, $smooth);
+        }
+        unset($first);
+        $third = self::canvas($tilt->shownwidth, $tilt->shownheight, $background);
+        for ($y = 0; $y < $tilt->shownheight; $y++) {
+            $shift = $tilt->middlex - $width / 2 + $slope * ($y + 0.5 - $tilt->middley);
+            self::move_row($third, $second, $y, $shift, $smooth);
+        }
+        return $third;
+    }
+
+    /**
+     * Copy a row of pixels and move it sideways.
+     *
+     * @param \GdImage $to Image to draw in.
+     * @param \GdImage $from Image to copy from.
+     * @param int $y Row.
+     * @param float $shift Pixels to the right.
+     * @param bool $smooth Whether to mix neighbouring pixels for the part after the decimal point.
+     */
+    private static function move_row(\GdImage $to, \GdImage $from, int $y, float $shift, bool $smooth): void {
+        [$whole, $percent] = self::split($shift, $smooth);
+        imagecopy($to, $from, $whole, $y, 0, $y, imagesx($from), 1);
+        if ($percent > 0) {
+            imagecopymerge($to, $from, $whole + 1, $y, 0, $y, imagesx($from), 1, $percent);
+        }
+    }
+
+    /**
+     * Copy a column of pixels and move it up or down.
+     *
+     * @param \GdImage $to Image to draw in.
+     * @param \GdImage $from Image to copy from.
+     * @param int $x Column.
+     * @param float $shift Pixels down.
+     * @param bool $smooth Whether to mix neighbouring pixels for the part after the decimal point.
+     */
+    private static function move_column(\GdImage $to, \GdImage $from, int $x, float $shift, bool $smooth): void {
+        [$whole, $percent] = self::split($shift, $smooth);
+        imagecopy($to, $from, $x, $whole, $x, 0, 1, imagesy($from));
+        if ($percent > 0) {
+            imagecopymerge($to, $from, $x, $whole + 1, $x, 0, 1, imagesy($from), $percent);
+        }
+    }
+
+    /**
+     * Split a distance into whole pixels and the share of the next pixel.
+     *
+     * @param float $shift Distance.
+     * @param bool $smooth False to round to whole pixels.
+     * @return int[] Whole pixels, then the share in percent.
+     */
+    private static function split(float $shift, bool $smooth): array {
+        if (!$smooth) {
+            return [(int)round($shift), 0];
+        }
+        $whole = (int)floor($shift);
+        return [$whole, (int)round(100 * ($shift - $whole))];
+    }
+
+    /**
+     * Whether an image has transparent parts. Mixing pixels with imagecopymerge() would fill them.
+     *
+     * @param \GdImage $image Image.
+     * @return bool
+     */
+    private static function has_transparency(\GdImage $image): bool {
+        // One pixel for 8 x 8 is enough to notice a single transparent one, and much faster than looking at all.
+        $width = (int)ceil(imagesx($image) / 8);
+        $height = (int)ceil(imagesy($image) / 8);
+        $small = self::canvas($width, $height, 0);
+        imagecopyresampled($small, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+        for ($x = 0; $x < $width; $x++) {
+            for ($y = 0; $y < $height; $y++) {
+                if (imagecolorat($small, $x, $y) >> 24) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
