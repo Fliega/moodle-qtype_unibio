@@ -122,8 +122,8 @@ final class painter_test extends \advanced_testcase {
         foreach ($points as [$x, $y]) {
             $shown = [$a * $x + $c * $y + $e, $b * $x + $d * $y + $f];
             $found = $this->middle_of_dark($image, ...$shown);
-            $this->assertEqualsWithDelta($shown[0], $found[0], 1.5);
-            $this->assertEqualsWithDelta($shown[1], $found[1], 1.5);
+            $this->assertEqualsWithDelta($shown[0], $found[0], 0.75);
+            $this->assertEqualsWithDelta($shown[1], $found[1], 0.75);
         }
         // The space around the image has its colour, without a line between them.
         for ($y = 0; $y < 30; $y++) {
@@ -199,6 +199,29 @@ final class painter_test extends \advanced_testcase {
         $png = substr($png, 0, 33) . pack('N', strlen($chunk) - 4) . $chunk . pack('N', crc32($chunk)) . substr($png, 33);
         $this->assertStringContainsString('Glomerulus', $png);
         $this->assertStringNotContainsString('Glomerulus', painter::paint($this->source('a.png', $png), null, ''));
+    }
+
+    /**
+     * A single transparent pixel within an image is not filled.
+     */
+    public function test_transparent_parts_stay_transparent(): void {
+        $image = imagecreatetruecolor(200, 160);
+        imagealphablending($image, false);
+        imagefill($image, 0, 0, imagecolorallocate($image, 50, 100, 200));
+        imagesetpixel($image, 103, 84, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagesavealpha($image, true);
+        ob_start();
+        imagepng($image);
+        $source = $this->source('hole.png', ob_get_clean());
+        $image = imagecreatefromstring(painter::paint($source, new tilt('a', 200, 160), ''));
+        $transparent = 0;
+        for ($x = 0; $x < imagesx($image); $x++) {
+            for ($y = 0; $y < imagesy($image); $y++) {
+                $transparent += imagecolorsforindex($image, imagecolorat($image, $x, $y))['alpha'] === 127 ? 1 : 0;
+            }
+        }
+        $this->assertGreaterThan(0, $transparent);
+        $this->assertLessThan(10, $transparent);
     }
 
     public function test_transparent_images_stay_transparent(): void {

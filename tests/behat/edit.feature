@@ -8,6 +8,10 @@ Feature: Edit biology questions in the visual editor
     Given the following "users" exist:
       | username |
       | teacher  |
+    # The accessibility checks are about this plugin, not about the text editor of Moodle.
+    And the following "user preferences" exist:
+      | user    | preference | value    |
+      | teacher | htmleditor | textarea |
     And the following "courses" exist:
       | fullname | shortname |
       | Course 1 | C1        |
