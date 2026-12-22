@@ -199,6 +199,59 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
     }
 
+    public function test_gel(): void {
+        $this->start('deferredfeedback', [], 1, 'gel');
+        $this->render();
+        $this->assertStringContainsString('Lane 1: Ladder: 10000 bp (at 0), 5000 bp (at 75)', $this->currentoutput);
+        foreach (['4200', '1800', 'expected_bands_bp', 'digest_ecori'] as $secret) {
+            $this->assertStringNotContainsString($secret, $this->currentoutput);
+        }
+        $this->process_submission(['answer' => '{"lanes": {"n2": "94"}}']);
+        $this->check_current_state(\question_state::$invalid);
+        $this->process_submission(['answer' => '{"lanes": {"n2": "300, 94", "n3": "50"}}']);
+        $this->check_current_state(\question_state::$complete);
+        $steps = $this->get_step_count();
+        // The order of the bands makes no difference.
+        $this->process_submission(['answer' => '{"lanes": {"n2": "94 300", "n3": "50"}}']);
+        $this->assertSame($steps, $this->get_step_count());
+        $this->finish();
+        $this->check_current_mark(5);
+        $this->render();
+        $this->assertStringContainsString('Missing bands (1)', $this->currentoutput);
+        $this->assertStringContainsString('16.7% deducted', $this->currentoutput);
+        $this->assertStringContainsString('The right answer is: Lane 2: EcoRI: 94 (about 4210 bp)', $this->currentoutput);
+        $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
+    public function test_kinetics(): void {
+        $this->start('deferredfeedback', [], 1, 'kinetics');
+        $this->render();
+        $this->assertMatchesRegularExpression('~<th scope="row">4</th>\s*<td>66\.7</td>\s*<td>40</td>~', $this->currentoutput);
+        foreach (['vmax&quot;:', 'tolerance', '>100<'] as $secret) {
+            $this->assertStringNotContainsString($secret, $this->currentoutput);
+        }
+        $this->process_submission(['answer' => '{"values": {"c1vmax": "95", "c1km": "2"}}']);
+        $this->check_current_state(\question_state::$invalid);
+        $this->process_submission(['answer' => '{"values": {"c1vmax": "95", "c1km": "2", "c2vmax": "50", "c2km": "6"}}']);
+        $this->finish();
+        $this->check_current_mark(6.25);
+        $this->render();
+        $this->assertStringContainsString('Inhibitor: Vmax = 100', $this->currentoutput);
+        $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
+    public function test_elisa(): void {
+        $this->start('deferredfeedback', [], 1, 'elisa');
+        $this->render();
+        $this->assertStringContainsString('Patient 2 (Absorbance: 1.983)', $this->currentoutput);
+        foreach (['ec50', 'slope', '>120<', 'value="25"'] as $secret) {
+            $this->assertStringNotContainsString($secret, $this->currentoutput);
+        }
+        $this->process_submission(['answer' => '{"values": {"s1": "24", "s2": "100"}}']);
+        $this->finish();
+        $this->check_current_mark(2.5);
+    }
+
     public function test_labels_are_escaped(): void {
         $definition = \qtype_unibio_test_helper::plasmid();
         $definition['features'][0]['label'] = '"><i>x</i>';

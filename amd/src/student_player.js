@@ -29,6 +29,8 @@ import Log from 'core/log';
 import Pending from 'core/pending';
 import {getStrings} from 'core/str';
 import {start as startAnatomy} from 'qtype_unibio/anatomy_workspace';
+import {start as startGel} from 'qtype_unibio/gel_workspace';
+import {start as startKinetics} from 'qtype_unibio/kinetics_workspace';
 import {start as startPathway} from 'qtype_unibio/pathway_workspace';
 import {start as startPlasmid} from 'qtype_unibio/plasmid_workspace';
 import {start as startSequence} from 'qtype_unibio/sequence_workspace';
@@ -37,6 +39,8 @@ import {start as startTree} from 'qtype_unibio/tree_workspace';
 /** Functions that draw a task, by the name of the mode. */
 const WORKSPACES = {
     anatomy: startAnatomy,
+    gel: startGel,
+    kinetics: startKinetics,
     pathway: startPathway,
     plasmid: startPlasmid,
     sequence: startSequence,
@@ -45,11 +49,13 @@ const WORKSPACES = {
 
 /** Strings the drawings use. They are loaded once, so that a lost connection does not matter later. */
 const STRINGS = [
-    'branchjoined', 'branchlist', 'branchstart', 'branchwithtraits', 'cell', 'cellempty', 'cellplaced', 'cellremoved',
-    'chooselabel', 'chooseregion', 'edge:activates', 'edge:inhibits', 'edgecancelled', 'edgekind:activates',
-    'edgekind:inhibits', 'edgelist', 'edgeremoved', 'edgestart', 'joincancelled', 'joininside', 'labelchosen',
-    'layershown', 'nodes', 'pinat', 'pinremoved', 'regionempty', 'regionlabelled', 'taxonadded', 'taxongroup',
-    'traitchosen', 'traitplaced', 'treeunchanged', 'wholetree', 'wholetreekept', 'zoomed',
+    'band', 'bandgiven', 'bandremoved', 'bandsfull', 'branchjoined', 'branchlist', 'branchstart', 'branchwithtraits', 'cell',
+    'cellempty', 'cellplaced', 'cellremoved', 'chooselabel', 'chooseregion', 'edge:activates', 'edge:inhibits',
+    'edgecancelled', 'edgekind:activates', 'edgekind:inhibits', 'edgelist', 'edgeremoved', 'edgestart', 'joincancelled',
+    'joininside', 'labelchosen', 'laneempty', 'lanefilled', 'layershown', 'nodes', 'pinat', 'pinremoved', 'place:above',
+    'place:below', 'place:between', 'place:level', 'place:none', 'quantityempty', 'quantityset', 'regionempty',
+    'regionlabelled', 'taxonadded', 'taxongroup', 'traitchosen', 'traitplaced', 'treeunchanged', 'wholetree',
+    'wholetreekept', 'zoomed',
 ];
 
 /**

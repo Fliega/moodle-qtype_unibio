@@ -24,6 +24,9 @@ Feature: Answer a molecular genetics question
       | Test questions   | unibio | My kidney  | anatomy  |
       | Test questions   | unibio | My pathway | pathway  |
       | Test questions   | unibio | My tree    | tree     |
+      | Test questions   | unibio | My gel     | gel      |
+      | Test questions   | unibio | My enzyme  | kinetics |
+      | Test questions   | unibio | My test    | elisa    |
 
   Scenario: Save an answer and get credit for a carried error
     When I am on the "Short gene" "core_question > preview" page logged in as "teacher"
@@ -180,6 +183,87 @@ Feature: Answer a molecular genetics question
     And I should see "The right answer is: ((Gorilla gorilla,(Homo sapiens,Pan troglodytes)),Pongo pygmaeus)"
     And "Homo sapiens. Traits: Upright walking" "qtype_unibio > Item" should exist
     And the page should meet accessibility standards
+
+  Scenario: Put bands on a gel with the mouse and with the keyboard
+    # Selenium clicks the middle of what is visible, so the whole gel has to fit into the window.
+    Given I change viewport size to "1400x1400"
+    When I am on the "My gel" "core_question > preview" page logged in as "teacher"
+    Then "3000 bp (at 131)" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+    # A click falls on a whole pixel of the screen, so it can be next to the middle of the lane. Enter hits it exactly.
+    When I click on "Lane 2: EcoRI, no bands" "qtype_unibio > Item"
+    Then the field "Lane 2: EcoRI" matches expression "/^(249|250|251)$/"
+    When I press the delete key
+    And I press the enter key
+    Then the field "Lane 2: EcoRI" matches value "250"
+    And the focused element is "Lane 2: EcoRI, band at 250, level with 1000 bp" "qtype_unibio > Item"
+    When I press the up key
+    And I press the shift up key
+    Then the field "Lane 2: EcoRI" matches value "244"
+    And "Lane 2: EcoRI, band at 244, between 3000 and 1000 bp" "qtype_unibio > Item" should exist
+    # Left goes to the lane, where Enter adds another band. Moving it past the first one keeps the focus on it.
+    When I press the left key
+    And I press the enter key
+    And I press the up key
+    And I press the up key
+    Then the field "Lane 2: EcoRI" matches value "240, 244"
+    And the focused element is "Lane 2: EcoRI, band at 240, between 3000 and 1000 bp" "qtype_unibio > Item"
+    When I press the delete key
+    Then the field "Lane 2: EcoRI" matches value "244"
+    When I press "Remove selected"
+    Then the field "Lane 2: EcoRI" matches value ""
+    When I set the field "Lane 2: EcoRI" to "190 90"
+    And I set the field "Lane 3: HindIII" to "60"
+    Then "Lane 2: EcoRI, bands: 2" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+    When I press "Submit and finish"
+    Then the state of "Draw the bands." question is shown as "Correct"
+    And "Lane 3: HindIII, band at 60, between 10000 and 5000 bp" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+
+  Scenario: Find Vmax and Km with the mouse and with the keyboard
+    When I am on the "My enzyme" "core_question > preview" page logged in as "teacher"
+    Then "No inhibitor: Vmax: not set" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+    When I click on "No inhibitor: Vmax: not set" "qtype_unibio > Item"
+    And I press the up key
+    Then the field "No inhibitor: Vmax" matches value "100"
+    # Km starts in the middle of the axis, at 8. One step is 5 of 670 parts of the axis.
+    When I press the right key
+    And I press the down key
+    Then the field "No inhibitor: Km" matches value "8"
+    When I press the down key
+    Then the field "No inhibitor: Km" matches value "7.881"
+    When I click on "Inhibitor: Vmax: not set" "qtype_unibio > Item"
+    And I click on "1" "qtype_unibio > Picture"
+    Then "Inhibitor: Vmax: not set" "qtype_unibio > Item" should not exist
+    When I press the delete key
+    Then the field "Inhibitor: Vmax" matches value ""
+    When I set the following fields to these values:
+      | No inhibitor: Km | 2.1 |
+      | Inhibitor: Vmax  | 105 |
+      | Inhibitor: Km    | 6.5 |
+    Then "Inhibitor: Km: 6.5" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+    When I press "Submit and finish"
+    Then the state of "Find Vmax and Km." question is shown as "Correct"
+    And the page should meet accessibility standards
+
+  Scenario: Read concentrations off a standard curve
+    When I am on the "My test" "core_question > preview" page logged in as "teacher"
+    And I click on "Patient 1 (Absorbance: 0.938): not set" "qtype_unibio > Item"
+    And I press the up key
+    # The middle of a logarithmic axis from 1 to 500.
+    Then the field "Patient 1 (Absorbance: 0.938)" matches value "22.36"
+    When I press the up key
+    And I press the up key
+    And I press the up key
+    Then the field "Patient 1 (Absorbance: 0.938)" matches value "25.69"
+    And the page should meet accessibility standards
+    When I set the field "Patient 2 (Absorbance: 1.983)" to "125"
+    And I press "Submit and finish"
+    Then the state of "Find the concentrations." question is shown as "Correct"
+    And "Patient 2 (Absorbance: 1.983): 125" "qtype_unibio > Item" should exist
 
   Scenario: Create a question from the example and get told about mistakes
     When I am on the "Course 1" "core_question > course question bank" page logged in as "teacher"

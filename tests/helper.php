@@ -28,7 +28,7 @@ use qtype_unibio\local\starter;
 class qtype_unibio_test_helper extends question_test_helper {
     #[\Override]
     public function get_test_questions() {
-        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree'];
+        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree', 'gel', 'kinetics', 'elisa'];
     }
 
     /**
@@ -130,6 +130,46 @@ class qtype_unibio_test_helper extends question_test_helper {
     }
 
     /**
+     * Form data of a question with a gel.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_gel(): stdClass {
+        $data = $this->get_unibio_question_form_data_plasmid();
+        $data->name = 'Plasmid digest';
+        $data->questiontext['text'] = 'Draw the bands.';
+        $data->definition = json::encode(self::gel(), true);
+        $data->negativepenalty = 0.5;
+        return $data;
+    }
+
+    /**
+     * Form data of a question with the kinetics of an enzyme.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_kinetics(): stdClass {
+        $data = $this->get_unibio_question_form_data_plasmid();
+        $data->name = 'Enzyme';
+        $data->questiontext['text'] = 'Find Vmax and Km.';
+        $data->definition = json::encode(self::kinetics(), true);
+        return $data;
+    }
+
+    /**
+     * Form data of a question with the standard curve of an ELISA.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_elisa(): stdClass {
+        $data = $this->get_unibio_question_form_data_plasmid();
+        $data->name = 'Antibody test';
+        $data->questiontext['text'] = 'Find the concentrations.';
+        $data->definition = json::encode(self::elisa(), true);
+        return $data;
+    }
+
+    /**
      * Definition of an anatomy task. The outlines are made up and fit the images of image_draft().
      *
      * @return array
@@ -202,6 +242,66 @@ class qtype_unibio_test_helper extends question_test_helper {
                 ['branch_clade' => ['Pan_troglodytes', 'Gorilla_gorilla', 'Homo_sapiens'], 'trait' => 'African origin'],
             ],
             'distractor_labels' => ['Prehensile tail'],
+        ];
+    }
+
+    /**
+     * Definition of a gel. The right bands are at 94.2 and 186.2 in lane 2, and at 55.5 in lane 3.
+     *
+     * @return array
+     */
+    public static function gel(): array {
+        return [
+            'mode' => 'gel',
+            'gel_calibration' => ['well_y' => 50, 'dye_front_y' => 550, 'bp_min' => 100, 'bp_max' => 10000],
+            'lanes' => [
+                ['lane_id' => 'Ladder', 'readonly' => true, 'bands_bp' => [10000, 5000, 3000, 1000, 500, 100]],
+                [
+                    'lane_id' => 'digest_ecori',
+                    'label' => 'EcoRI',
+                    'expected_bands_bp' => [1800, 4200],
+                    'tolerance_px' => 10,
+                    'weight' => 2,
+                ],
+                ['lane_id' => 'HindIII', 'readonly' => false, 'expected_bands_bp' => [6000]],
+            ],
+        ];
+    }
+
+    /**
+     * Definition of a Michaelis-Menten task with a competitive inhibitor.
+     *
+     * @return array
+     */
+    public static function kinetics(): array {
+        return [
+            'mode' => 'kinetics',
+            'subtype' => 'michaelis_menten',
+            'x_label' => '[S] (mM)',
+            'y_label' => 'v (µM/s)',
+            'concentrations' => [0.5, 1, 2, 4, 8, 16],
+            'curves' => [
+                ['label' => 'No inhibitor', 'vmax' => 100, 'km' => 2],
+                ['label' => 'Inhibitor', 'vmax' => 100, 'km' => 6, 'tolerance' => 0.2, 'weight' => 3],
+            ],
+        ];
+    }
+
+    /**
+     * Definition of an ELISA with two samples.
+     *
+     * @return array
+     */
+    public static function elisa(): array {
+        return [
+            'mode' => 'kinetics',
+            'subtype' => 'elisa',
+            'concentrations' => [1, 5, 10, 50, 100, 500],
+            'standard_curve' => ['bottom' => 0.05, 'top' => 2.5, 'ec50' => 40, 'slope' => 1.2],
+            'samples' => [
+                ['label' => 'Patient 1', 'concentration' => 25],
+                ['label' => 'Patient 2', 'concentration' => 120, 'weight' => 3],
+            ],
         ];
     }
 

@@ -1,0 +1,90 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_unibio/kinetics
+
+    A diagram, a table with its points, and a field for each number to find. The fields have no names; the script copies them
+    into the hidden field, which is the response.
+
+    Context variables required for this template:
+    * uniqid - Id of the wrapper.
+    * xlabel, ylabel - Labels of the axes.
+    * series - List of the series with label.
+    * rows - List with x and values (one for each series).
+    * fields - List with id, name and value.
+    * hint - What to enter.
+    * mode - Name of the mode.
+    * view - JSON for the script that draws the task.
+    * stagelabel, stagehelp - See the template qtype_unibio/stage.
+    * readonly - Whether the question can no longer be answered.
+    * inputname - Name of the hidden field.
+    * answer - Saved response, empty if there is none.
+    * error - Message about an incomplete response, empty if there is none.
+
+    Example context (json):
+    {
+        "uniqid": "question-1-1-unibio",
+        "xlabel": "[S] (mM)",
+        "ylabel": "v (µM/s)",
+        "series": [{"label": "No inhibitor"}, {"label": "Inhibitor"}],
+        "rows": [{"x": "1", "values": ["33.3", "14.3"]}, {"x": "2", "values": ["50", "25"]}],
+        "fields": [{"id": "c1vmax", "name": "No inhibitor: Vmax", "value": "100"}],
+        "hint": "Numbers in the units of the diagram.",
+        "mode": "kinetics",
+        "view": "{}",
+        "stagelabel": "Diagram",
+        "stagehelp": "Choose a number, then click its position in the diagram.",
+        "readonly": false,
+        "inputname": "q1:1_answer",
+        "answer": "{}",
+        "error": ""
+    }
+}}
+<div class="qtubio-task" id="{{uniqid}}" data-qtubio-mode="{{mode}}" data-qtubio-response="values" data-qtubio-view="{{view}}">
+    {{> qtype_unibio/stage }}
+    <div class="table-responsive">
+        <table class="table table-sm qtubio-table">
+            <caption>{{#str}}measurements, qtype_unibio{{/str}}: {{ylabel}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{xlabel}}</th>
+                    {{#series}}<th scope="col">{{label}}</th>{{/series}}
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                    <tr>
+                        <th scope="row">{{x}}</th>
+                        {{#values}}<td>{{.}}</td>{{/values}}
+                    </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    <p class="small mb-1" id="{{uniqid}}-hint">{{hint}}</p>
+    {{#fields}}
+        <div class="mb-2">
+            <label for="{{uniqid}}-{{id}}">{{name}}</label>
+            <input type="number" class="form-control qtubio-position" id="{{uniqid}}-{{id}}" value="{{value}}" min="0" step="any"
+                data-qtubio-field="{{id}}" aria-describedby="{{uniqid}}-hint" autocomplete="off"{{#readonly}} readonly{{/readonly}}>
+        </div>
+    {{/fields}}
+    {{^readonly}}
+        <input type="hidden" name="{{inputname}}" value="{{answer}}" data-qtubio-answer>
+    {{/readonly}}
+    {{#error}}<div class="validationerror">{{error}}</div>{{/error}}
+</div>

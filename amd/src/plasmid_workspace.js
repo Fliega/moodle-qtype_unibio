@@ -22,7 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {Stage, draw, following, shorten, text} from 'qtype_unibio/stage';
+import {Stage, draw, following, niceStep, shorten, text} from 'qtype_unibio/stage';
 
 const WIDTH = 760;
 const HEIGHT = 440;
@@ -64,17 +64,6 @@ const arcPath = (from, length, radius) => {
     const start = point(from, radius);
     const end = point(from + visible, radius);
     return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${visible > 0.5 ? 1 : 0} 1 ${end.x} ${end.y}`;
-};
-
-/**
- * Distance between two numbers on the ring.
- *
- * @param {number} length Length of the plasmid.
- * @returns {number}
- */
-const tickStep = (length) => {
-    const power = 10 ** Math.floor(Math.log10(length / TICKS));
-    return [1, 2, 5, 10].map((factor) => factor * power).find((step) => length / step <= TICKS);
 };
 
 /**
@@ -170,7 +159,7 @@ class PlasmidMap {
         const {name, size, length} = this.view;
         const decoration = draw(this.stage.svg, 'g', {'class': 'qtubio-decoration', 'aria-hidden': 'true'});
         draw(decoration, 'circle', {'class': 'qtubio-line', 'cx': CENTRE.x, 'cy': CENTRE.y, 'r': RADIUS});
-        const step = tickStep(length);
+        const step = niceStep(length, TICKS);
         const numbers = RADIUS - (this.lanes - 1) * this.spacing - 26;
         for (let position = 0; position < length; position += step) {
             const turn = Math.max(0, position - 1) / length;

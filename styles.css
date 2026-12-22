@@ -38,6 +38,7 @@
     max-width: 20rem;
 }
 
+.que.unibio .formulation .qtubio-bands,
 .que.unibio .formulation .qtubio-newick {
     width: 100%;
     max-width: 30rem;
@@ -227,6 +228,65 @@
     stroke: var(--bs-body-color, #1d2125);
     stroke-width: 3;
     stroke-dasharray: none;
+}
+
+.que.unibio .qtubio-band {
+    fill: var(--bs-body-color, #1d2125);
+}
+
+.que.unibio .qtubio-well {
+    fill: none;
+    stroke: var(--bs-secondary-color, #6a737b);
+}
+
+.que.unibio .qtubio-ring {
+    fill: none;
+    stroke: transparent;
+    pointer-events: all;
+}
+
+.que.unibio .qtubio-item[aria-current] .qtubio-band {
+    fill: var(--bs-link-color, #0f6cbf);
+}
+
+.que.unibio .qtubio-item:focus .qtubio-ring {
+    stroke: var(--bs-body-color, #1d2125);
+    stroke-width: 2;
+}
+
+.que.unibio .qtubio-stage .qtubio-size {
+    font-size: 12px;
+    text-anchor: start;
+}
+
+/* Takes the clicks in a diagram. */
+.que.unibio .qtubio-click {
+    fill: transparent;
+    pointer-events: all;
+}
+
+/* Curves of the student: each has its own dashes, so that colour is not needed to tell them apart. */
+.que.unibio .qtubio-fit {
+    fill: none;
+    stroke: var(--bs-link-color, #0f6cbf);
+    stroke-width: 2;
+}
+
+.que.unibio .qtubio-fit1 {
+    stroke-dasharray: 10 4;
+}
+
+.que.unibio .qtubio-fit2 {
+    stroke-dasharray: 3 3;
+}
+
+.que.unibio .qtubio-guide {
+    stroke: var(--bs-body-color, #1d2125);
+    stroke-dasharray: 6 4;
+}
+
+.que.unibio .qtubio-table {
+    width: auto;
 }
 
 .que.unibio .qtubio-live {

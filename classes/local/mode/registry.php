@@ -34,6 +34,8 @@ final class registry {
         'anatomy' => anatomy_mode::class,
         'pathway' => pathway_mode::class,
         'tree' => tree_mode::class,
+        'gel' => gel_mode::class,
+        'kinetics' => kinetics_mode::class,
     ];
 
     /**

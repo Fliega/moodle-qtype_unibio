@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- New mode `gel`: students put bands into lanes next to a ladder. Fragments move by the logarithm of their size.
+- New mode `kinetics`: students find Vmax and Km of up to three curves, or read samples off the standard curve of an ELISA.
+- *Deduction for wrong additions* applies to bands on gels too.
+
 ## 0.4.0
 
 - New mode `tree`: students build a cladogram from a set of taxa, with distractors, and put traits on its branches.

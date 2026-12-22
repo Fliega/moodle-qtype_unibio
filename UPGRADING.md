@@ -2,6 +2,14 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 0.5.0
+
+No database changes.
+
+- Responses to gels are JSON such as `{"lanes": {"n2": "94, 186"}}`: distances from the wells, by the number of the lane. Responses to
+  kinetics tasks are such as `{"values": {"c1vmax": "100", "s1": "25"}}`, always with a decimal point.
+- `stage.js` has `niceStep()` for the numbers on a scale and `Stage.pointOf()` for the position of a click.
+
 ## 0.4.0
 
 No database changes.

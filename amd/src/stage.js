@@ -85,6 +85,18 @@ export const shorten = (name) => (name.length > NAME_LENGTH ? `${name.slice(0, N
 export const textWidth = (name) => 14 + [...name].reduce((sum, letter) => sum + (letter > '\u2e80' ? 14 : 8), 0);
 
 /**
+ * Distance between two numbers on a scale: 1, 2 or 5 with zeros.
+ *
+ * @param {number} length Length of the scale.
+ * @param {number} count Most steps.
+ * @returns {number}
+ */
+export const niceStep = (length, count) => {
+    const power = 10 ** Math.floor(Math.log10(length / count));
+    return [1, 2, 5, 10].map((factor) => factor * power).find((step) => length / step <= count);
+};
+
+/**
  * Wait for the images of a task.
  *
  * @param {HTMLElement} root Wrapper of the task.
@@ -245,6 +257,16 @@ export class Stage {
     announce(message) {
         // The same text twice would not be read again.
         this.live.textContent = this.live.textContent === message ? `${message}\u00a0` : message;
+    }
+
+    /**
+     * Where a click is in the drawing.
+     *
+     * @param {MouseEvent} event Event.
+     * @returns {{x: number, y: number}} Position in units of the drawing.
+     */
+    pointOf(event) {
+        return new DOMPoint(event.clientX, event.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
     }
 
     /**

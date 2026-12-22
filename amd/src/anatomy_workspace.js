@@ -318,7 +318,7 @@ class LabelledImages {
             this.stage.announce(text('chooselabel'));
             return;
         }
-        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(this.stage.svg.getScreenCTM().inverse());
+        const point = this.stage.pointOf(event);
         this.put(this.current, {layer: this.layer, x: point.x, y: point.y});
         this.pins[this.current].group.select(0, true);
     }

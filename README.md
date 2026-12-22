@@ -7,8 +7,8 @@
 A Moodle question type for biology tasks, graded on the server with partial credit. It needs no other services and makes
 no calls to other sites, so it also works in Safe Exam Browser.
 
-**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images, pathways and trees. Do not use it
-in real exams yet.
+**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images, pathways, trees, gels and enzyme
+kinetics. Do not use it in real exams yet.
 
 ## What it does
 
@@ -18,6 +18,8 @@ in real exams yet.
 - **Anatomy and microscopy:** students put labels on images, which can show several magnifications.
 - **Pathways:** students connect nodes with activating and inhibiting edges, with your feedback on known mistakes.
 - **Trees:** students build a cladogram and put traits on its branches. Turned branches make no difference.
+- **Gels:** students put the bands of a digest into lanes next to a ladder, on a logarithmic scale.
+- **Kinetics:** students find Vmax and Km from measured points, or read concentrations off the standard curve of an ELISA.
 - **Partial credit:** each step is compared by edit distance, so one wrong or missing base costs little.
 - **Errors carried forward:** if set, a student who makes a mistake in the mRNA but translates that mRNA correctly gets
   full marks for the translation.
@@ -203,6 +205,87 @@ Nodes without any connection serve as distractors. Students see all nodes, numbe
 Underscores are shown as spaces. Where the relationships are not known, give a group more than two branches. Students are told
 how many taxa and traits belong on the tree.
 
+## Definition of a gel
+
+```json
+{
+    "mode": "gel",
+    "gel_calibration": {"well_y": 50, "dye_front_y": 550, "bp_min": 100, "bp_max": 10000},
+    "lanes": [
+        {"lane_id": "Ladder", "readonly": true, "bands_bp": [10000, 5000, 3000, 1000, 500, 100]},
+        {"lane_id": "EcoRI", "expected_bands_bp": [4200, 1800], "tolerance_px": 10, "weight": 2},
+        {"lane_id": "HindIII", "expected_bands_bp": [6000]}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `well_y`, `dye_front_y` | Only the difference counts: the length of the gel, from 100 to 1000 |
+| `bp_max`, `bp_min` | Fragments that stay at the wells and that move as far as the dye front, up to 1000000 |
+| `lanes` | 1 to 12 lanes from left to right |
+| `lane_id`, `label` | Name of the lane; students see the `label`, or the `lane_id` if there is none. Do not give away answers here |
+| `readonly` | `true` for a lane that is shown, such as the ladder |
+| `bands_bp` | Fragments of a lane that is shown; `[]` for an empty control |
+| `expected_bands_bp` | 1 to 20 right fragments of a lane that students fill in |
+| `tolerance_px` | Distance from the right position that still counts, from 1 to 50; 12 if missing |
+| `weight` | Share of the grade relative to the other lanes, divided among the bands of the lane; 1 if missing |
+
+Positions are distances from the wells, which fall evenly with the logarithm of the size. Two right bands of a lane must be more
+than twice the tolerance apart; enter fragments that run together as one band. Students are not told how many bands a lane has.
+
+## Definition of enzyme kinetics
+
+```json
+{
+    "mode": "kinetics",
+    "subtype": "michaelis_menten",
+    "x_label": "[S] (mM)",
+    "y_label": "v (µM/s)",
+    "concentrations": [0.5, 1, 2, 4, 8, 16],
+    "curves": [
+        {"label": "No inhibitor", "vmax": 100, "km": 2},
+        {"label": "Inhibitor", "vmax": 100, "km": 6, "tolerance": 0.2}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `x_label`, `y_label` | Names of the axes with their units; optional |
+| `concentrations` | 4 to 12 substrate concentrations; the rates are worked out from `vmax` and `km` |
+| `curves` | 1 to 3 curves, each with a `label` of its own |
+| `vmax`, `km` | Right numbers; `km` must lie between the smallest and the largest concentration |
+| `tolerance` | Largest error that still counts, as a share of the right number, from 0.01 to 0.5; 0.1 if missing |
+| `weight` | Share of the grade relative to the other curves, half for each number; 1 if missing |
+
+## Definition of an ELISA
+
+```json
+{
+    "mode": "kinetics",
+    "subtype": "elisa",
+    "x_label": "Antibody (ng/ml)",
+    "y_label": "OD 450 nm",
+    "concentrations": [1, 5, 10, 50, 100, 500],
+    "standard_curve": {"bottom": 0.05, "top": 2.5, "ec50": 40, "slope": 1.2},
+    "samples": [
+        {"label": "Patient 1", "concentration": 25},
+        {"label": "Patient 2", "concentration": 120, "tolerance": 0.15}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `concentrations` | 4 to 12 concentrations of the standards, shown on a logarithmic axis |
+| `standard_curve` | Lowest and highest absorbance, concentration in the middle, and steepness. A negative `slope` gives a falling curve |
+| `show_curve` | `false` to show only the points of the standards; `true` if missing |
+| `samples` | 1 to 10 samples; students see the absorbance that follows from the `concentration` |
+| `tolerance`, `weight` | As for enzyme kinetics, for each sample |
+
+A sample is refused where the standard curve is too flat to read it.
+
 ## Grading
 
 The score of a step is 1 minus the edit distance between the right sequence and the student's, divided by the longer of
@@ -221,7 +304,10 @@ make the groups around it wrong. A group that the right tree leaves open costs t
 right group costs nothing extra, because the right one is already missing. A missing taxon counts like a missing group. A
 trait is right if its branch leads to exactly the right taxa in the student's own tree.
 
-The feedback counts missing labels, connections, groups, taxa and traits but does not name them. The review draws the
+On a gel, each band is right if it is close enough to a band that belongs there. Every other band costs the deduction, and so does a
+second one at the same place. In kinetics tasks, each number is right or wrong, and wrong ones cost nothing extra.
+
+The feedback counts missing labels, connections, groups, taxa, traits and bands but does not name them. The review draws the
 right areas on the images if the right answer may be shown.
 
 The minimum of 0.6 for mRNA is there because two unrelated strands of four bases still agree in about half of their
@@ -250,6 +336,7 @@ remembers the settings a teacher used last.
 - File names of images are hidden from students, but data stored inside a file, such as a title, is not removed yet.
 - Phones store some photos turned on their side. Turn and save them in an image editor before you measure positions.
 - Placing labels on images needs sight. The keyboard and the fields work with positions in pixels.
+- Gels show positions only, not the brightness of bands. Points of kinetics tasks follow the curve exactly, without scatter.
 - No introns, reverse strands or other genetic codes.
 - The Moodle app is not supported.
 
