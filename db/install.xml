@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="question/type/unibio/db" VERSION="20261222" COMMENT="XMLDB file for the biology question type"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="qtype_unibio_options" COMMENT="Settings and definition of each biology question.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="biomode" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="sequence" SEQUENCE="false" COMMENT="sequence, anatomy, pathway, tree, gel_kinetics or clinical"/>
+        <FIELD NAME="canvaswidth" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="800" SEQUENCE="false"/>
+        <FIELD NAME="canvasheight" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="600" SEQUENCE="false"/>
+        <FIELD NAME="definition" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="JSON definition of the task, with the answer key"/>
+        <FIELD NAME="rules" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON rules for random variants"/>
+        <FIELD NAME="cascadegrading" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether errors are carried forward between steps"/>
+        <FIELD NAME="negativepenalty" TYPE="number" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" DECIMALS="5" COMMENT="Deducted for each wrong item a student adds"/>
+        <FIELD NAME="obfuscateimage" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Whether images are re-encoded for each attempt"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign-unique" FIELDS="questionid" REFTABLE="question" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>

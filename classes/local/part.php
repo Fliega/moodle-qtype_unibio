@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace qtype_unibio\local;
+
+/**
+ * Score of one part of a response.
+ *
+ * @package    qtype_unibio
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class part {
+    /**
+     * Create a part.
+     *
+     * @param string $label Name of the part for people.
+     * @param float $score Score from 0 to 1.
+     * @param float $weight Weight in the question; above 0.
+     * @param bool $carried Whether the part was graded on the basis of the student's own earlier step.
+     */
+    public function __construct(
+        /** @var string Name of the part for people. */
+        public readonly string $label,
+        /** @var float Score from 0 to 1. */
+        public readonly float $score,
+        /** @var float Weight in the question. */
+        public readonly float $weight,
+        /** @var bool Whether an earlier error was carried forward. */
+        public readonly bool $carried = false,
+    ) {
+    }
+
+    /**
+     * Weighted mean of several parts.
+     *
+     * @param part[] $parts Parts.
+     * @return float From 0 to 1.
+     */
+    public static function fraction(array $parts): float {
+        $total = 0.0;
+        $sum = 0.0;
+        foreach ($parts as $part) {
+            $total += $part->weight;
+            $sum += $part->weight * $part->score;
+        }
+        // Rounding keeps a perfect response at exactly 1.
+        return $total > 0 ? max(0.0, min(1.0, round($sum / $total, 7))) : 0.0;
+    }
+}

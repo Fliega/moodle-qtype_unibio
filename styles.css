@@ -1,0 +1,14 @@
+.que.unibio .qtubio-strand,
+.que.unibio .qtubio-sequence {
+    font-family: var(--bs-font-monospace, monospace);
+    letter-spacing: 0.08em;
+}
+
+.que.unibio .qtubio-strand {
+    overflow-wrap: anywhere;
+}
+
+.que.unibio .formulation .qtubio-sequence {
+    width: 100%;
+    max-width: 45rem;
+}

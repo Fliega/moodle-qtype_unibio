@@ -1,0 +1,190 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace qtype_unibio;
+
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->dirroot . '/question/engine/tests/helpers.php');
+
+#[\PHPUnit\Framework\Attributes\CoversClass(\qtype_unibio_question::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\qtype_unibio_renderer::class)]
+/**
+ * Tests of whole attempts.
+ *
+ * @package    qtype_unibio
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qtype_unibio_question
+ * @covers     \qtype_unibio_renderer
+ */
+final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
+    /** @var string Right mRNA of the gene question. */
+    private const MRNA = 'AUGCCGUACAAUGCUUAA';
+
+    /** @var string Right chain of the gene question. */
+    private const CHAIN = 'Met-Pro-Tyr-Asn-Ala-STOP';
+
+    /**
+     * Start an attempt.
+     *
+     * @param string $behaviour Behaviour.
+     * @param array $data Form data to replace.
+     * @param int $variant Variant.
+     * @return \qtype_unibio_question
+     */
+    private function start(string $behaviour, array $data = [], int $variant = 1): \qtype_unibio_question {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $record = $generator->create_question('unibio', 'gene', ['category' => $category->id] + $data);
+        $question = \question_bank::load_question($record->id);
+        $this->start_attempt_at_question($question, $behaviour, 10, $variant);
+        return $question;
+    }
+
+    /**
+     * A response.
+     *
+     * @param string $mrna mRNA.
+     * @param string $chain Amino acids.
+     * @return string[]
+     */
+    private function response(string $mrna, string $chain): array {
+        return ['answer' => json_encode(['steps' => ['mrna_strand' => $mrna, 'polypeptide_chain' => $chain]])];
+    }
+
+    public function test_deferred_feedback(): void {
+        $this->start('deferredfeedback');
+        $this->check_current_state(\question_state::$todo);
+        $this->render();
+        $this->assertStringContainsString('TACGGCATGTTACGAATT', $this->currentoutput);
+        foreach ([self::MRNA, 'Pro', 'expected_sequence'] as $secret) {
+            $this->assertStringNotContainsString($secret, $this->currentoutput);
+        }
+
+        $this->process_submission($this->response(self::MRNA, ''));
+        $this->check_current_state(\question_state::$invalid);
+        $steps = $this->get_step_count();
+        // The same answer in another spelling is not saved again.
+        $this->process_submission($this->response(strtolower(self::MRNA), ' '));
+        $this->assertSame($steps, $this->get_step_count());
+
+        $this->process_submission($this->response(self::MRNA, self::CHAIN));
+        $this->check_current_state(\question_state::$complete);
+        $this->finish();
+        $this->check_current_state(\question_state::$gradedright);
+        $this->check_current_mark(10);
+        $this->assertStringContainsString(self::CHAIN, $this->get_attempt()->get_response_summary());
+        $this->assertStringContainsString(self::CHAIN, $this->get_attempt()->get_right_answer_summary());
+        $this->assertStringContainsString('TACGGCATGTTACGAATT', $this->get_attempt()->get_question_summary());
+    }
+
+    public function test_review_shows_carried_error(): void {
+        $this->start('deferredfeedback');
+        $this->process_submission($this->response('AUGCAGUACAAUGCUUAA', 'Met-Gln-Tyr-Asn-Ala-STOP'));
+        $this->finish();
+        $this->check_current_state(\question_state::$gradedpartial);
+        $this->check_current_mark(10 * (17 / 18 + 1) / 2);
+        $this->render();
+        $this->assertStringContainsString(get_string('errorcarried', 'qtype_unibio'), $this->currentoutput);
+        $this->assertStringContainsString('Met-Pro-Tyr-Asn-Ala-STOP', $this->currentoutput);
+        $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
+    public function test_blank_and_broken_responses(): void {
+        $this->start('deferredfeedback');
+        $this->process_submission(['answer' => '{"steps": <script>']);
+        $this->finish();
+        $this->check_current_state(\question_state::$gaveup);
+        $this->render();
+        $this->assertStringNotContainsString('<script>', $this->currentoutput);
+    }
+
+    public function test_answers_are_escaped(): void {
+        $this->start('deferredfeedback');
+        $this->process_submission($this->response('"><b>x</b>', '"><i>y</i>'));
+        $this->finish();
+        $this->render();
+        $this->assertStringNotContainsString('<b>x', $this->currentoutput);
+        $this->assertStringNotContainsString('<i>y', $this->currentoutput);
+    }
+
+    public function test_interactive_with_hint(): void {
+        $this->start('interactive');
+        $this->process_submission($this->response('AUG', self::CHAIN) + ['-submit' => 1]);
+        $this->check_current_state(\question_state::$todo);
+        $this->render();
+        $this->assertStringContainsString('RNA has U instead of T.', $this->currentoutput);
+        $this->process_submission(['-tryagain' => 1]);
+        $this->process_submission($this->response(self::MRNA, self::CHAIN) + ['-submit' => 1]);
+        $this->check_current_state(\question_state::$gradedright);
+        $this->check_current_mark(6.666667);
+    }
+
+    public function test_variant_survives_reload_and_changed_rules(): void {
+        global $DB;
+        $question = $this->start('deferredfeedback', ['rules' => '{"random_codons": 6}'], 7);
+        $correct = $this->get_attempt()->get_question()->get_correct_response();
+        $this->assertStringNotContainsString(self::MRNA, $correct['answer']);
+        $this->process_submission($correct);
+        $DB->set_field('qtype_unibio_options', 'rules', '{"random_codons": 9}', ['questionid' => $question->id]);
+        \question_bank::notify_question_edited($question->id);
+        \question_engine::save_questions_usage_by_activity($this->quba);
+        $this->quba = \question_engine::load_questions_usage_by_activity($this->quba->get_id());
+        $this->assertSame($correct, $this->get_attempt()->get_question()->get_correct_response());
+        $this->finish();
+        $this->check_current_mark(10);
+        $this->quba->regrade_question($this->slot, true);
+        $this->check_current_mark(10);
+    }
+
+    public function test_regrade_with_another_version(): void {
+        $question = $this->start('deferredfeedback');
+        $weights = clone $question;
+        $weights->definition = str_replace('0.5', '0.7', $question->definition);
+        $this->assertNull($weights->validate_can_regrade_with_other_version($question));
+        $task = clone $question;
+        $task->definition = str_replace('TACGGC', 'TACGGG', $question->definition);
+        $this->assertNotNull($task->validate_can_regrade_with_other_version($question));
+        $rules = clone $question;
+        $rules->rules = '{"random_codons": 6}';
+        $this->assertNotNull($rules->validate_can_regrade_with_other_version($question));
+    }
+
+    public function test_external_rendering_has_no_answers(): void {
+        $question = $this->start('deferredfeedback');
+        $data = $question->get_question_definition_for_external_rendering(
+            $this->get_attempt(),
+            new \question_display_options()
+        );
+        $this->assertStringNotContainsString(self::MRNA, json_encode($data));
+    }
+
+    /**
+     * The attempt at the question.
+     *
+     * @return \question_attempt
+     */
+    private function get_attempt(): \question_attempt {
+        return $this->quba->get_question_attempt($this->slot);
+    }
+}

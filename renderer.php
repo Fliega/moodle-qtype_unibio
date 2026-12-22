@@ -1,0 +1,77 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+use qtype_unibio\local\json;
+
+/**
+ * Shows biology questions, their feedback and the right answer.
+ *
+ * @package    qtype_unibio
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class qtype_unibio_renderer extends qtype_renderer {
+    #[\Override]
+    public function formulation_and_controls(question_attempt $qa, question_display_options $options) {
+        /** @var qtype_unibio_question $question */
+        $question = $qa->get_question();
+        $response = ['answer' => $qa->get_last_qt_var('answer')];
+        $answer = $question->get_answer($response);
+        $definition = $question->get_definition();
+        $id = $qa->get_outer_question_div_unique_id() . '-unibio';
+
+        $data = $question->get_mode()->export_for_template($definition, $answer) + [
+            'uniqid' => $id,
+            'readonly' => (bool)$options->readonly,
+            'inputname' => $qa->get_qt_field_name('answer'),
+            'answer' => $answer ? json::encode($answer) : '',
+            'error' => $qa->get_state() === question_state::$invalid ? $question->get_validation_error($response) : '',
+        ];
+        if (!$options->readonly) {
+            $this->page->requires->js_call_amd('qtype_unibio/student_player', 'init', [$id]);
+        }
+        return html_writer::div($question->format_questiontext($qa), 'qtext')
+            . $this->render_from_template('qtype_unibio/' . $question->biomode, $data);
+    }
+
+    #[\Override]
+    public function specific_feedback(question_attempt $qa) {
+        /** @var qtype_unibio_question $question */
+        $question = $qa->get_question();
+        $response = ['answer' => $qa->get_last_qt_var('answer')];
+        if (!$question->is_gradable_response($response)) {
+            return '';
+        }
+        $parts = [];
+        foreach ($question->grade_parts($response) as $part) {
+            $state = question_state::graded_state_for_fraction($part->score);
+            $parts[] = [
+                'label' => $part->label,
+                'verdict' => $state->default_string(true),
+                'percent' => format_float(100 * $part->score, 1, true, true),
+                'class' => $state->get_feedback_class(),
+                'carried' => $part->carried,
+            ];
+        }
+        return $this->render_from_template('qtype_unibio/parts', ['parts' => $parts]);
+    }
+
+    #[\Override]
+    public function correct_response(question_attempt $qa) {
+        return get_string('rightansweris', 'qtype_unibio', s($qa->get_question()->get_right_answer_summary()));
+    }
+}

@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0
+
+First version, for testing only.
+
+- New question type for biology tasks, defined in JSON and graded on the server.
+- Molecular genetics: students transcribe a template strand and translate the mRNA.
+- Partial credit by edit distance, with a weight and a minimum similarity for each step.
+- Errors carried forward: a chain translated correctly from the student's own mRNA gets full marks.
+- 100 random variants per question from one rule.
+- Expected sequences are checked against the template before a question is saved.
+- Backup, restore, Moodle XML import and export, hints and all standard question behaviours.
