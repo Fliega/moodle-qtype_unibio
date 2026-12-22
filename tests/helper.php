@@ -28,7 +28,7 @@ use qtype_unibio\local\starter;
 class qtype_unibio_test_helper extends question_test_helper {
     #[\Override]
     public function get_test_questions() {
-        return ['gene', 'plasmid', 'anatomy', 'pathway'];
+        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree'];
     }
 
     /**
@@ -116,6 +116,20 @@ class qtype_unibio_test_helper extends question_test_helper {
     }
 
     /**
+     * Form data of a question with a tree.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_tree(): stdClass {
+        $data = $this->get_unibio_question_form_data_plasmid();
+        $data->name = 'Great apes';
+        $data->questiontext['text'] = 'Build the tree.';
+        $data->definition = json::encode(self::tree(), true);
+        $data->negativepenalty = 0.5;
+        return $data;
+    }
+
+    /**
      * Definition of an anatomy task. The outlines are made up and fit the images of image_draft().
      *
      * @return array
@@ -170,6 +184,24 @@ class qtype_unibio_test_helper extends question_test_helper {
                     'feedback' => 'It is negative feedback.',
                 ],
             ],
+        ];
+    }
+
+    /**
+     * Definition of a tree of the great apes. In alphabetical order: gorilla 1, human 2, macaque 3, chimpanzee 4, orangutan 5.
+     *
+     * @return array
+     */
+    public static function tree(): array {
+        return [
+            'mode' => 'tree',
+            'newick_source' => '(((Pan_troglodytes,Homo_sapiens),Gorilla_gorilla),Pongo_pygmaeus);',
+            'taxa_pool' => ['Homo_sapiens', 'Macaca_mulatta'],
+            'synapomorphies' => [
+                ['branch_clade' => ['Homo_sapiens'], 'trait' => 'Upright walking', 'weight' => 2],
+                ['branch_clade' => ['Pan_troglodytes', 'Gorilla_gorilla', 'Homo_sapiens'], 'trait' => 'African origin'],
+            ],
+            'distractor_labels' => ['Prehensile tail'],
         ];
     }
 

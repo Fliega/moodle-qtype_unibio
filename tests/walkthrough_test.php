@@ -174,6 +174,31 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->check_current_state(\question_state::$gradedright);
     }
 
+    public function test_tree_with_traits(): void {
+        $this->start('deferredfeedback', [], 1, 'tree');
+        $this->render();
+        $this->assertStringContainsString('Taxa to place: 4 of 5', $this->currentoutput);
+        foreach (['((1,(2,4)),5)', 'Pan_troglodytes', 'branch_clade', 'Group of'] as $secret) {
+            $this->assertStringNotContainsString($secret, $this->currentoutput);
+        }
+        $this->process_submission(['answer' => '{"tree": {"newick": "(1,2,4,5)", "t1": "1, 2, 4", "t3": "2"}}']);
+        $this->check_current_state(\question_state::$invalid);
+        $this->process_submission(['answer' => '{"tree": {"newick": "(5,((4,2),1))", "t1": "4, 2, 1", "t3": "2"}}']);
+        $this->check_current_state(\question_state::$complete);
+        $steps = $this->get_step_count();
+        // Turned branches are the same tree.
+        $this->process_submission(['answer' => '{"tree": {"newick": "((1,(2,4)),5)", "t1": "1,2,4", "t3": "2"}}']);
+        $this->assertSame($steps, $this->get_step_count());
+        $this->finish();
+        $this->check_current_mark(10);
+        $this->render();
+        $this->assertStringContainsString(
+            'The right answer is: ((Gorilla gorilla,(Homo sapiens,Pan troglodytes)),Pongo pygmaeus); African origin: Group of',
+            $this->currentoutput
+        );
+        $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
     public function test_labels_are_escaped(): void {
         $definition = \qtype_unibio_test_helper::plasmid();
         $definition['features'][0]['label'] = '"><i>x</i>';

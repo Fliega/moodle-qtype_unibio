@@ -33,6 +33,7 @@ final class registry {
         'plasmid' => plasmid_mode::class,
         'anatomy' => anatomy_mode::class,
         'pathway' => pathway_mode::class,
+        'tree' => tree_mode::class,
     ];
 
     /**

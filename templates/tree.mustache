@@ -1,0 +1,113 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_unibio/tree
+
+    Taxa and traits to arrange, a field for the tree and one for each trait. The fields have no names; the script copies them
+    into the hidden field, which is the response.
+
+    Context variables required for this template:
+    * uniqid - Id of the wrapper.
+    * taxa - List with name, in the order of the numbers.
+    * taxontask - How many taxa belong on the tree.
+    * value - Tree with the numbers of the taxa.
+    * hastraits - Whether there are traits.
+    * traits - List with id, name and value (numbers of the taxa behind the branch).
+    * traittask - How many traits belong on the tree.
+    * mode - Name of the mode.
+    * view - JSON for the script that draws the task.
+    * stagelabel, stagehelp - See the template qtype_unibio/stage.
+    * readonly - Whether the question can no longer be answered.
+    * inputname - Name of the hidden field.
+    * answer - Saved response, empty if there is none.
+    * error - Message about an incomplete response, empty if there is none.
+
+    Example context (json):
+    {
+        "uniqid": "question-1-1-unibio",
+        "taxa": [{"name": "Gorilla"}, {"name": "Homo"}, {"name": "Pan"}],
+        "taxontask": "Taxa to place: 3 of 3",
+        "value": "(1,(2,3))",
+        "hastraits": true,
+        "traits": [{"id": "t1", "name": "No tail", "value": "1, 2, 3"}],
+        "traittask": "Traits to place: 1 of 1",
+        "mode": "tree",
+        "view": "{}",
+        "stagelabel": "Your tree",
+        "stagehelp": "Choose the taxa for the tree.",
+        "readonly": false,
+        "inputname": "q1:1_answer",
+        "answer": "{}",
+        "error": ""
+    }
+}}
+<div class="qtubio-task" id="{{uniqid}}" data-qtubio-mode="{{mode}}" data-qtubio-response="tree" data-qtubio-view="{{view}}">
+    <p class="mb-1">{{taxontask}}</p>
+    {{^readonly}}
+        <div class="qtubio-tiles mb-2" role="group" aria-label="{{#str}}taxa, qtype_unibio{{/str}}" data-qtubio-workspace hidden>
+            {{#taxa}}
+                <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false" data-qtubio-taxon>{{name}}</button>
+            {{/taxa}}
+        </div>
+    {{/readonly}}
+    {{#hastraits}}
+        <p class="mb-1">{{traittask}}</p>
+        {{^readonly}}
+            <div class="qtubio-tiles mb-2" role="group" aria-label="{{#str}}traits, qtype_unibio{{/str}}" data-qtubio-workspace hidden>
+                {{#traits}}
+                    <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false" data-qtubio-trait>{{name}}</button>
+                {{/traits}}
+            </div>
+        {{/readonly}}
+    {{/hastraits}}
+    {{^readonly}}
+        <div class="qtubio-tiles mb-2" data-qtubio-workspace hidden>
+            <button type="button" class="btn btn-secondary btn-sm"
+                data-qtubio-remove>{{#str}}removeselected, qtype_unibio{{/str}}</button>
+        </div>
+    {{/readonly}}
+    {{> qtype_unibio/stage }}
+    <p class="mb-1" id="{{uniqid}}-taxa">{{#str}}taxa, qtype_unibio{{/str}}</p>
+    <ol class="qtubio-nodes" aria-labelledby="{{uniqid}}-taxa">
+        {{#taxa}}<li>{{name}}</li>{{/taxa}}
+    </ol>
+    <div class="mb-3">
+        <label for="{{uniqid}}-newick">{{#str}}tree, qtype_unibio{{/str}}</label>
+        <input type="text" class="form-control qtubio-newick" dir="ltr" id="{{uniqid}}-newick" value="{{value}}"
+            data-qtubio-field="newick" aria-describedby="{{uniqid}}-hint" autocomplete="off" spellcheck="false"
+            maxlength="1000"{{#readonly}} readonly{{/readonly}}>
+        <div class="small" id="{{uniqid}}-hint">{{#str}}hint:tree, qtype_unibio{{/str}}</div>
+    </div>
+    {{#hastraits}}
+        <p class="mb-1">{{#str}}traits, qtype_unibio{{/str}}</p>
+        <p class="small mb-1" id="{{uniqid}}-traithint">{{#str}}hint:trait, qtype_unibio{{/str}}</p>
+        <ol class="qtubio-traits">
+            {{#traits}}
+                <li class="mb-2">
+                    <label for="{{uniqid}}-{{id}}">{{name}}</label>
+                    <input type="text" class="form-control qtubio-position" dir="ltr" id="{{uniqid}}-{{id}}" value="{{value}}"
+                        data-qtubio-field="{{id}}" aria-describedby="{{uniqid}}-traithint" autocomplete="off"
+                        maxlength="400"{{#readonly}} readonly{{/readonly}}>
+                </li>
+            {{/traits}}
+        </ol>
+    {{/hastraits}}
+    {{^readonly}}
+        <input type="hidden" name="{{inputname}}" value="{{answer}}" data-qtubio-answer>
+    {{/readonly}}
+    {{#error}}<div class="validationerror">{{error}}</div>{{/error}}
+</div>

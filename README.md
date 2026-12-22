@@ -7,8 +7,8 @@
 A Moodle question type for biology tasks, graded on the server with partial credit. It needs no other services and makes
 no calls to other sites, so it also works in Safe Exam Browser.
 
-**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images and pathways. Do not use it in real
-exams yet.
+**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images, pathways and trees. Do not use it
+in real exams yet.
 
 ## What it does
 
@@ -17,6 +17,7 @@ exams yet.
 - **Plasmid maps:** students label genes, origins and restriction sites on a ring, with distractors among the labels.
 - **Anatomy and microscopy:** students put labels on images, which can show several magnifications.
 - **Pathways:** students connect nodes with activating and inhibiting edges, with your feedback on known mistakes.
+- **Trees:** students build a cladogram and put traits on its branches. Turned branches make no difference.
 - **Partial credit:** each step is compared by edit distance, so one wrong or missing base costs little.
 - **Errors carried forward:** if set, a student who makes a mistake in the mRNA but translates that mRNA correctly gets
   full marks for the translation.
@@ -173,6 +174,35 @@ the images.
 
 Nodes without any connection serve as distractors. Students see all nodes, numbered in alphabetical order.
 
+## Definition of a tree
+
+```json
+{
+    "mode": "tree",
+    "newick_source": "(((Pan_troglodytes,Homo_sapiens),Gorilla_gorilla),Pongo_pygmaeus);",
+    "taxa_pool": ["Macaca_mulatta"],
+    "synapomorphies": [
+        {"branch_clade": ["Homo_sapiens"], "trait": "Upright walking", "weight": 2},
+        {"branch_clade": ["Pan_troglodytes", "Homo_sapiens", "Gorilla_gorilla"], "trait": "African origin"}
+    ],
+    "distractor_labels": ["Prehensile tail"]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `newick_source` | Right tree in Newick format with 3 to 30 taxa; branch lengths, comments and names of groups are ignored |
+| `expected_tree` | The same as nested lists, `{"children": [{"label": "Pan"}, ...]}`; one of the two is enough |
+| `taxa_pool` | Up to 50 names to choose from; those that are not in the tree are distractors. Optional |
+| `synapomorphies` | Up to 20 traits to put on branches; optional |
+| `trait` | Text of the trait; each one can be used once |
+| `branch_clade` | All taxa behind the right branch: one taxon, a group of the tree, or all of them |
+| `weight` | Share of the grade relative to the other traits and to the groups, which have 1 each; 1 if missing |
+| `distractor_labels` | Up to 20 traits that belong nowhere; optional |
+
+Underscores are shown as spaces. Where the relationships are not known, give a group more than two branches. Students are told
+how many taxa and traits belong on the tree.
+
 ## Grading
 
 The score of a step is 1 minus the edit distance between the right sequence and the student's, divided by the longer of
@@ -186,8 +216,13 @@ what a distractor on an image or a connection that does not exist costs, as a sh
 start with 0.5. With 0, students get full marks for connecting everything with everything. A connection in the right
 direction but of the wrong kind earns nothing and is not deducted.
 
-The feedback counts missing labels and connections but does not name them. The review draws the right areas on the images if
-the right answer may be shown.
+In a tree, each group inside the right tree and each trait is a part of the grade. A distractor costs the deduction but does not
+make the groups around it wrong. A group that the right tree leaves open costs the deduction too; one that contradicts a
+right group costs nothing extra, because the right one is already missing. A missing taxon counts like a missing group. A
+trait is right if its branch leads to exactly the right taxa in the student's own tree.
+
+The feedback counts missing labels, connections, groups, taxa and traits but does not name them. The review draws the
+right areas on the images if the right answer may be shown.
 
 The minimum of 0.6 for mRNA is there because two unrelated strands of four bases still agree in about half of their
 positions. A step below its minimum scores 0 and carries nothing forward.

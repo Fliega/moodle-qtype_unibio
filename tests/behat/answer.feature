@@ -23,6 +23,7 @@ Feature: Answer a molecular genetics question
       | Test questions   | unibio | My plasmid | plasmid  |
       | Test questions   | unibio | My kidney  | anatomy  |
       | Test questions   | unibio | My pathway | pathway  |
+      | Test questions   | unibio | My tree    | tree     |
 
   Scenario: Save an answer and get credit for a carried error
     When I am on the "Short gene" "core_question > preview" page logged in as "teacher"
@@ -141,6 +142,43 @@ Feature: Answer a molecular genetics question
     And I press "Submit and finish"
     Then I should see "Renin does not act on it directly."
     And I should see "Missing connections (1)"
+    And the page should meet accessibility standards
+
+  Scenario: Build a tree with the mouse and with the keyboard
+    When I am on the "My tree" "core_question > preview" page logged in as "teacher"
+    Then I should see "Taxa to place: 4 of 5"
+    And the page should meet accessibility standards
+    When I click on "Homo sapiens" "button" in the "Taxa" "qtype_unibio > Group"
+    And I click on "Pan troglodytes" "button" in the "Taxa" "qtype_unibio > Group"
+    And I click on "Gorilla gorilla" "button" in the "Taxa" "qtype_unibio > Group"
+    And I click on "Macaca mulatta" "button" in the "Taxa" "qtype_unibio > Group"
+    Then the field "Tree" matches value "(1,2,3,4)"
+    When I click on "Macaca mulatta" "button" in the "Taxa" "qtype_unibio > Group"
+    And I click on "Pongo pygmaeus" "button" in the "Taxa" "qtype_unibio > Group"
+    Then the field "Tree" matches value "(1,2,4,5)"
+    When I click on "Homo sapiens" "qtype_unibio > Item"
+    And I click on "Pan troglodytes" "qtype_unibio > Item"
+    Then the field "Tree" matches value "(1,(2,4),5)"
+    And "Group of Homo sapiens, Pan troglodytes" "qtype_unibio > Item" should exist
+    # The focus is on the new group. The gorilla is before it.
+    When I press the enter key
+    And I press the left key
+    And I press the enter key
+    Then the field "Tree" matches value "((1,(2,4)),5)"
+    And the focused element is "Group of Gorilla gorilla, Homo sapiens, Pan troglodytes" "qtype_unibio > Item"
+    When I press the delete key
+    Then the field "Tree" matches value "(1,(2,4),5)"
+    When I set the field "Tree" to "(5,(1,(4,2)))"
+    And I click on "African origin" "button" in the "Traits" "qtype_unibio > Group"
+    And I click on "Group of Gorilla gorilla, Homo sapiens, Pan troglodytes" "qtype_unibio > Item"
+    Then the field "African origin" matches value "1, 2, 4"
+    When I set the field "Upright walking" to "2"
+    Then "Homo sapiens. Traits: Upright walking" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+    When I press "Submit and finish"
+    Then the state of "Build the tree." question is shown as "Correct"
+    And I should see "The right answer is: ((Gorilla gorilla,(Homo sapiens,Pan troglodytes)),Pongo pygmaeus)"
+    And "Homo sapiens. Traits: Upright walking" "qtype_unibio > Item" should exist
     And the page should meet accessibility standards
 
   Scenario: Create a question from the example and get told about mistakes

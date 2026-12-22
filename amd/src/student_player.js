@@ -32,6 +32,7 @@ import {start as startAnatomy} from 'qtype_unibio/anatomy_workspace';
 import {start as startPathway} from 'qtype_unibio/pathway_workspace';
 import {start as startPlasmid} from 'qtype_unibio/plasmid_workspace';
 import {start as startSequence} from 'qtype_unibio/sequence_workspace';
+import {start as startTree} from 'qtype_unibio/tree_workspace';
 
 /** Functions that draw a task, by the name of the mode. */
 const WORKSPACES = {
@@ -39,13 +40,16 @@ const WORKSPACES = {
     pathway: startPathway,
     plasmid: startPlasmid,
     sequence: startSequence,
+    tree: startTree,
 };
 
 /** Strings the drawings use. They are loaded once, so that a lost connection does not matter later. */
 const STRINGS = [
-    'cell', 'cellempty', 'cellplaced', 'cellremoved', 'chooselabel', 'chooseregion', 'edge:activates', 'edge:inhibits',
-    'edgecancelled', 'edgekind:activates', 'edgekind:inhibits', 'edgelist', 'edgeremoved', 'edgestart', 'labelchosen',
-    'layershown', 'nodes', 'pinat', 'pinremoved', 'regionempty', 'regionlabelled', 'zoomed',
+    'branchjoined', 'branchlist', 'branchstart', 'branchwithtraits', 'cell', 'cellempty', 'cellplaced', 'cellremoved',
+    'chooselabel', 'chooseregion', 'edge:activates', 'edge:inhibits', 'edgecancelled', 'edgekind:activates',
+    'edgekind:inhibits', 'edgelist', 'edgeremoved', 'edgestart', 'joincancelled', 'joininside', 'labelchosen',
+    'layershown', 'nodes', 'pinat', 'pinremoved', 'regionempty', 'regionlabelled', 'taxonadded', 'taxongroup',
+    'traitchosen', 'traitplaced', 'treeunchanged', 'wholetree', 'wholetreekept', 'zoomed',
 ];
 
 /**

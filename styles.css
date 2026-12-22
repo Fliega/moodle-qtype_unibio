@@ -38,6 +38,23 @@
     max-width: 20rem;
 }
 
+.que.unibio .formulation .qtubio-newick {
+    width: 100%;
+    max-width: 30rem;
+}
+
+/* The signs on the branches have the same numbers. */
+.que.unibio .qtubio-traits {
+    list-style: none;
+    padding: 0;
+    counter-reset: qtubio-trait;
+}
+
+.que.unibio .qtubio-traits li::before {
+    counter-increment: qtubio-trait;
+    content: "T" counter(qtubio-trait) " ";
+}
+
 .que.unibio .qtubio-nodes {
     columns: 14rem;
 }
@@ -72,6 +89,11 @@
     fill: none;
     stroke: transparent;
     pointer-events: stroke;
+}
+
+/* What is drawn over the wide line leaves the clicks to it. */
+.que.unibio .qtubio-hit ~ * {
+    pointer-events: none;
 }
 
 /* Keeps connections visible on images. */
@@ -186,6 +208,12 @@
 
 .que.unibio .qtubio-item:focus .qtubio-halo {
     stroke: var(--bs-body-color, #1d2125);
+}
+
+/* The branch that is joined to the next one. */
+.que.unibio .qtubio-from .qtubio-edge {
+    stroke: var(--bs-link-color, #0f6cbf);
+    stroke-dasharray: 6 3;
 }
 
 /* The node a new connection starts at. */

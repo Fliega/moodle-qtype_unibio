@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- New mode `tree`: students build a cladogram from a set of taxa, with distractors, and put traits on its branches.
+- Right trees are given in Newick format or as nested lists. Turned branches are the same tree.
+- Credit for each right group and each trait. *Deduction for wrong additions* applies to trees too.
+
 ## 0.3.0
 
 - New mode `anatomy`: students put labels on uploaded images. Areas are polygons or circles, on up to 6 images.

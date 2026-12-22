@@ -2,6 +2,14 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 0.4.0
+
+No database changes.
+
+- Responses to trees are JSON such as `{"tree": {"newick": "((1,(2,4)),5)", "t1": "1, 2, 4"}}`. Taxa and traits are numbered in
+  alphabetical order. A trait refers to its branch by the taxa behind it.
+- `tree_answer` brings a tree into its standard form, so answers that differ only in turned branches are the same response.
+
 ## 0.3.0
 
 No database changes.
