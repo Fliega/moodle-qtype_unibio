@@ -16,6 +16,7 @@
 
 use qtype_unibio\local\definition_check;
 use qtype_unibio\local\image\image_files;
+use qtype_unibio\local\image\watermark;
 use qtype_unibio\local\json;
 
 defined('MOODLE_INTERNAL') || die();
@@ -43,6 +44,7 @@ class qtype_unibio extends question_type {
         'cascadegrading' => 0,
         'negativepenalty' => 0,
         'obfuscateimage' => 1,
+        'watermark' => null,
     ];
 
     #[\Override]
@@ -53,8 +55,13 @@ class qtype_unibio extends question_type {
     #[\Override]
     public function save_defaults_for_new_questions(stdClass $fromform): void {
         parent::save_defaults_for_new_questions($fromform);
-        if (isset($fromform->cascadegrading)) {
-            $this->set_default_value('cascadegrading', (string)$fromform->cascadegrading);
+        foreach (['cascadegrading', 'obfuscateimage'] as $field) {
+            if (isset($fromform->$field)) {
+                $this->set_default_value($field, (string)$fromform->$field);
+            }
+        }
+        if (isset($fromform->watermark)) {
+            $this->set_default_value('watermark', (string)watermark::clean($fromform->watermark));
         }
     }
 
@@ -74,6 +81,7 @@ class qtype_unibio extends question_type {
         // The definition names its mode; the column is a copy for reports.
         $question->biomode = json::decode($question->definition)['mode'];
         $question->rules = trim((string)($question->rules ?? '')) === '' ? null : $question->rules;
+        $question->watermark = watermark::clean($question->watermark ?? null);
         parent::save_question_options($question);
         if ($draftid) {
             image_files::save($draftid, (int)$question->context->id, (int)$question->id);

@@ -109,6 +109,28 @@ export const loadImages = async(root) => {
 };
 
 /**
+ * How positions of the uploaded image, which the fields and the server use, relate to the image shown, which can be tilted.
+ *
+ * @param {HTMLImageElement} image Loaded image.
+ * @returns {{width: number, height: number, matrix: string, show: Function, locate: Function}} Size of the uploaded image, an
+ *     SVG transformation, and functions that convert a point with x and y to the image shown and back.
+ */
+export const frameOf = (image) => {
+    const {qtubioFrame: numbers} = image.dataset;
+    const [a, b, c, d, e, f, width, height] = numbers
+        ? numbers.split(' ').map(Number)
+        : [1, 0, 0, 1, 0, 0, image.naturalWidth, image.naturalHeight];
+    return {
+        width,
+        height,
+        matrix: `matrix(${[a, b, c, d, e, f].join(' ')})`,
+        show: ({x, y}) => ({x: a * x + c * y + e, y: b * x + d * y + f}),
+        // The inverse of a rotation has the same numbers in other places.
+        locate: ({x, y}) => ({x: a * (x - e) + b * (y - f), y: c * (x - e) + d * (y - f)}),
+    };
+};
+
+/**
  * Items that belong together, such as the bases of a strand.
  */
 class Group {

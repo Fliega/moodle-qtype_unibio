@@ -26,7 +26,7 @@
     * value - Connections, one per line.
     * mode - Name of the mode.
     * view - JSON for the script that draws the task.
-    * images - List with url and alt.
+    * images - List with url, alt and frame (numbers to convert positions if the image is tilted, otherwise null).
     * stagelabel, stagehelp - See the template qtype_unibio/stage.
     * readonly - Whether the question can no longer be answered.
     * inputname - Name of the hidden field.
@@ -51,7 +51,8 @@
 }}
 <div class="qtubio-task" id="{{uniqid}}" data-qtubio-mode="{{mode}}" data-qtubio-response="edges" data-qtubio-view="{{view}}">
     <div data-qtubio-fallback>
-        {{#images}}<img class="img-fluid mb-2" src="{{url}}" alt="{{alt}}" data-qtubio-image>{{/images}}
+        {{#images}}<img class="img-fluid mb-2" src="{{url}}" alt="{{alt}}" data-qtubio-image
+            {{#frame}}data-qtubio-frame="{{frame}}"{{/frame}}>{{/images}}
     </div>
     {{^readonly}}
         <div class="qtubio-tiles mb-2" role="group" aria-label="{{#str}}edgekind, qtype_unibio{{/str}}" data-qtubio-workspace hidden>

@@ -28,7 +28,7 @@ use qtype_unibio\local\starter;
 class qtype_unibio_test_helper extends question_test_helper {
     #[\Override]
     public function get_test_questions() {
-        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree', 'gel', 'kinetics', 'elisa', 'clinical'];
+        return ['gene', 'plasmid', 'anatomy', 'pathway', 'tree', 'gel', 'kinetics', 'elisa', 'clinical', 'protected'];
     }
 
     /**
@@ -98,6 +98,20 @@ class qtype_unibio_test_helper extends question_test_helper {
         $data->definition = json::encode(self::anatomy(), true);
         $data->negativepenalty = 0.5;
         $data->images = self::image_draft(['nephron_4x.png' => [400, 300], 'glomerulus_40x.png' => [600, 400]]);
+        // Tests of the browser click positions given in pixels.
+        $data->obfuscateimage = 0;
+        return $data;
+    }
+
+    /**
+     * Form data of a question with two images that are tilted and have a watermark.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_protected(): stdClass {
+        $data = $this->get_unibio_question_form_data_anatomy();
+        $data->obfuscateimage = 1;
+        $data->watermark = ['code' => 1, 'username' => 1];
         return $data;
     }
 

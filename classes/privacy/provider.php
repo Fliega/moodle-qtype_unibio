@@ -25,6 +25,8 @@ use core_privacy\local\request\writer;
 /**
  * Privacy information: the plugin stores a teacher's last used settings as preferences.
  *
+ * Watermarks can show the name or number of the person who looks at an image. They are drawn for each request and not stored.
+ *
  * Answers belong to the question engine, which exports and deletes them.
  *
  * @package    qtype_unibio
@@ -37,7 +39,7 @@ class provider implements
     \core_privacy\local\request\user_preference_provider {
     #[\Override]
     public static function get_metadata(collection $collection): collection {
-        foreach (['defaultmark', 'penalty', 'cascadegrading'] as $name) {
+        foreach (['defaultmark', 'penalty', 'cascadegrading', 'obfuscateimage', 'watermark'] as $name) {
             $collection->add_user_preference('qtype_unibio_' . $name, 'privacy:preference:' . $name);
         }
         return $collection;
@@ -48,6 +50,8 @@ class provider implements
         self::export($userid, 'defaultmark', static fn(string $value): string => $value);
         self::export($userid, 'penalty', static fn(string $value): string => transform::percentage((float)$value));
         self::export($userid, 'cascadegrading', transform::yesno(...));
+        self::export($userid, 'obfuscateimage', transform::yesno(...));
+        self::export($userid, 'watermark', static fn(string $value): string => $value);
     }
 
     /**

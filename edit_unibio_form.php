@@ -16,6 +16,8 @@
 
 use qtype_unibio\local\definition_check;
 use qtype_unibio\local\image\image_files;
+use qtype_unibio\local\image\painter;
+use qtype_unibio\local\image\watermark;
 use qtype_unibio\local\json;
 use qtype_unibio\local\starter;
 
@@ -45,6 +47,7 @@ class qtype_unibio_edit_form extends question_edit_form {
         $mform->addElement('filemanager', 'images', get_string('images', 'qtype_unibio'), null, image_files::options());
         $mform->addHelpButton('images', 'images', 'qtype_unibio');
         $this->add_json($mform, 'rules', 3);
+        $this->add_image_protection($mform);
 
         $mform->addElement('selectyesno', 'cascadegrading', get_string('cascadegrading', 'qtype_unibio'));
         $mform->addHelpButton('cascadegrading', 'cascadegrading', 'qtype_unibio');
@@ -55,6 +58,30 @@ class qtype_unibio_edit_form extends question_edit_form {
         $mform->setDefault('negativepenalty', self::DEFAULT_PENALTY);
 
         $this->add_interactive_settings();
+    }
+
+    /**
+     * Add the settings for the protection of images.
+     *
+     * @param MoodleQuickForm $mform Form.
+     */
+    private function add_image_protection(MoodleQuickForm $mform): void {
+        $mform->addElement('selectyesno', 'obfuscateimage', get_string('obfuscateimage', 'qtype_unibio'));
+        $mform->addHelpButton('obfuscateimage', 'obfuscateimage', 'qtype_unibio');
+        $mform->setDefault('obfuscateimage', $this->get_default_value('obfuscateimage', 1));
+        $boxes = [];
+        foreach (watermark::ITEMS as $item) {
+            $boxes[] = $mform->createElement('advcheckbox', $item, '', get_string('watermark:' . $item, 'qtype_unibio'));
+        }
+        $link = html_writer::link(
+            new moodle_url('/question/type/unibio/trace.php'),
+            get_string('trace', 'qtype_unibio'),
+            ['target' => '_blank']
+        );
+        $boxes[] = $mform->createElement('static', 'trace', '', $link);
+        $mform->addGroup($boxes, 'watermark', get_string('watermark', 'qtype_unibio'), ' ');
+        $mform->addHelpButton('watermark', 'watermark', 'qtype_unibio');
+        $mform->setDefault('watermark', watermark::checkboxes($this->get_default_value('watermark', '')));
     }
 
     /**
@@ -75,10 +102,13 @@ class qtype_unibio_edit_form extends question_edit_form {
     protected function data_preprocessing($question) {
         $question = parent::data_preprocessing($question);
         $question = $this->data_preprocessing_hints($question);
-        foreach (['definition', 'rules', 'cascadegrading', 'negativepenalty'] as $field) {
+        foreach (['definition', 'rules', 'cascadegrading', 'negativepenalty', 'obfuscateimage'] as $field) {
             if (isset($question->options->$field)) {
                 $question->$field = $question->options->$field;
             }
+        }
+        if (isset($question->options)) {
+            $question->watermark = watermark::checkboxes($question->options->watermark ?? null);
         }
         $draftid = file_get_submitted_draft_itemid('images');
         file_prepare_draft_area(
@@ -103,6 +133,9 @@ class qtype_unibio_edit_form extends question_edit_form {
         ];
         if (!$found['definition']) {
             $found['images'] = image_files::problems($data['definition'], (int)$data['images']);
+        }
+        if (!painter::can_write() && watermark::clean($data['watermark'] ?? null) !== null) {
+            $found['watermark'] = [get_string('error:watermark', 'qtype_unibio')];
         }
         foreach (array_filter($found) as $field => $problems) {
             $errors[$field] = implode('<br>', array_map('s', $problems));

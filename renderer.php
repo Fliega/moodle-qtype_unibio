@@ -17,8 +17,10 @@
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\editor\schema;
 use qtype_unibio\local\editor\template_library;
+use qtype_unibio\local\image\attempt_code;
 use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\image\layer;
+use qtype_unibio\local\image\shown_image;
 use qtype_unibio\local\json;
 use qtype_unibio\local\mode\image_mode;
 use qtype_unibio\local\mode\mode;
@@ -49,7 +51,10 @@ class qtype_unibio_renderer extends qtype_renderer {
             $question->get_mode(),
             $definition,
             $answer,
-            static fn(layer $layer): string => image_files::url($qa, $layer),
+            static fn(layer $layer): array => [
+                'url' => image_files::url($qa, $layer),
+                'frame' => shown_image::of($qa, $layer)?->frame(),
+            ],
             $options->rightanswer && $qa->get_state()->is_finished()
         ) + [
             'uniqid' => $id,
@@ -89,7 +94,7 @@ class qtype_unibio_renderer extends qtype_renderer {
             $mode,
             $definition,
             $answer,
-            static fn(layer $layer): string => $urls[$layer->filename],
+            static fn(layer $layer): array => ['url' => $urls[$layer->filename], 'frame' => null],
             $showanswer
         );
         return $this->render_from_template('qtype_unibio/' . $definition['mode'], $data + [
@@ -108,16 +113,16 @@ class qtype_unibio_renderer extends qtype_renderer {
      * @param mode $mode Mode.
      * @param array $definition Definition.
      * @param array $answer Clean answer.
-     * @param Closure $url Gets a layer and returns the address of its image.
+     * @param Closure $image Gets a layer and returns the address of its image and the frame, see {@see shown_image::frame()}.
      * @param bool $showanswer Whether the right areas may be shown.
      * @return array
      */
-    private function task_data(mode $mode, array $definition, array $answer, Closure $url, bool $showanswer): array {
+    private function task_data(mode $mode, array $definition, array $answer, Closure $image, bool $showanswer): array {
         $data = $mode->export_for_template($definition, $answer);
         if ($mode instanceof image_mode) {
             $images = [];
             foreach ($mode->layers($definition, $answer) as $id => $layer) {
-                $images[$id] = ['url' => $url($layer), 'alt' => $layer->description()];
+                $images[$id] = $image($layer) + ['alt' => $layer->description()];
             }
             $data['images'] = array_values($images);
             $data['view']['solution'] = $showanswer ? $mode->solution($definition) : [];
@@ -169,6 +174,34 @@ class qtype_unibio_renderer extends qtype_renderer {
             'stagelabel' => get_string('editor:stage', 'qtype_unibio'),
             'stagehelp' => get_string('editor:stagehelp', 'qtype_unibio'),
             'readonly' => false,
+        ]);
+    }
+
+    /**
+     * The page that finds the attempt of a watermark.
+     *
+     * @param string $code Code as it was typed; empty before the search.
+     * @param array|null $attempt Result of {@see attempt_code::find()}.
+     * @return string HTML.
+     */
+    public function trace(string $code, ?array $attempt): string {
+        $found = null;
+        if ($attempt !== null) {
+            $context = $attempt['context'];
+            $found = [
+                'user' => fullname($attempt['user'], has_capability('moodle/site:viewfullnames', $context)),
+                'userurl' => (new moodle_url('/user/profile.php', ['id' => $attempt['user']->id]))->out(false),
+                'activity' => $context->get_context_name(false),
+                'activityurl' => $context->get_url()->out(false),
+                'question' => format_string($attempt['question'], true, ['context' => $context]),
+                'time' => userdate($attempt['time']),
+            ];
+        }
+        return $this->render_from_template('qtype_unibio/trace', [
+            'url' => $this->page->url->out(false),
+            'code' => $code,
+            'found' => $found,
+            'nothing' => $found === null && trim($code) !== '',
         ]);
     }
 

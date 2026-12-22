@@ -27,6 +27,7 @@ kinetics and clinical cases. Do not use it in real exams yet.
 - **Random variants:** one rule gives 100 different genes of the length you choose. A variant is always the same gene.
 - **Checked answer keys:** a question cannot be saved with an expected sequence that does not follow from the template.
 - **No answers in the page:** the browser gets the task and the tiles to choose from, but not which one is right.
+- **Protected images:** students get a copy without hidden data, slightly tilted if wanted, with an optional watermark.
 - **Visual editor:** teachers fill in fields, drag areas on the image and see the student view while they work.
 - **Templates:** 51 tasks to start from, 31 of them with a drawing, from the animal cell to the nephron.
 - **Accessible:** everything in a drawing can be done with the keyboard or in ordinary form fields, and is announced to
@@ -127,7 +128,8 @@ maps have no random variants.
 
 ## Definition of an anatomy task
 
-Upload the images in the field *Images* (PNG, JPEG or GIF, up to 6 files with up to 8000 pixels per side). The definition
+Upload the images in the field *Images* (PNG, JPEG or GIF, up to 6 files with up to 8000 pixels per side and
+16 megapixels). The definition
 refers to them by file name.
 
 ```json
@@ -378,6 +380,23 @@ positions. A step below its minimum scores 0 and carries nothing forward.
 With errors carried forward, a mistake that puts a stop codon early in the mRNA also makes the right chain for it shorter.
 Full marks for a short chain are then possible.
 
+## Protection of images
+
+Students never get the uploaded file. The server draws each image anew, so the file name and everything stored in the file
+(title, author, place of a photo) are gone. Animated GIF files become still images. In addition, each question has two settings:
+
+- **Tilt images slightly** (on for new questions): each attempt shows the images turned by 0.5 to 1.5 degrees with slightly
+  different margins, so that searching the web for an image is harder. Nothing is cut off, and grading does not change.
+- **Watermark** (off for new questions): faint text all over the image. Choose any of the code of the attempt, full name,
+  username, ID number and email address.
+
+Names and numbers in a watermark are those of the person who looks at the image. A student sees their own, a teacher who
+reviews an attempt sees the teacher's. The code stands for the attempt: under *Find the attempt of a watermark*
+(`/question/type/unibio/trace.php`, linked in the question form), people who may see the grades of the activity get the user,
+the question and the time. Codes change when a course is restored from a backup.
+
+Neither setting can prevent photos of the screen, and a watermark can be removed with some effort.
+
 ## Installation
 
 1. Copy the plugin to `question/type/unibio` (Moodle 5.1 and later: `public/question/type/unibio`), or upload the ZIP file
@@ -392,14 +411,19 @@ Answers are stored by the question engine of Moodle, which also exports and dele
 remembers the settings a teacher used last. Tests ordered in a clinical case are stored with the attempt in the question
 engine, and each order is an entry in the Moodle log.
 
+A watermark can show the name, username, ID number or email address of the person who looks at an image, if the teacher chooses
+this. The image is drawn for each request and not stored.
+
 ## Limitations
 
 - The visual editor needs JavaScript; without it, the form shows the JSON fields.
 - The editor has no undo. Leave the form without saving to go back to the saved question.
 - For random variants, the preview shows only the first one.
 - On narrow screens the drawings scroll sideways.
-- File names of images are hidden from students, but data stored inside a file, such as a title, is not removed yet.
-- Phones store some photos turned on their side. Turn and save them in an image editor before you measure positions.
+- Phones store some photos turned on their side with a note how to turn them. The server needs the `exif` extension of PHP to
+  read it; without it, turn and save such photos in an image editor before you measure positions.
+- Watermarks need GD with FreeType. Names in scripts such as Arabic, Hebrew or Chinese are replaced by the code of the attempt.
+- Large photos cost the server time and memory in each attempt. Images of up to 2000 pixels per side are enough for most tasks.
 - Placing labels on images needs sight. The keyboard and the fields work with positions in pixels.
 - Gels show positions only, not the brightness of bands. Points of kinetics tasks follow the curve exactly, without scatter.
 - Clinical cases need JavaScript and a connection to order tests. *Fill in correct responses* in the preview sets the diagnosis but

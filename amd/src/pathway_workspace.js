@@ -22,7 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {Stage, draw, loadImages, shorten, text, textWidth} from 'qtype_unibio/stage';
+import {Stage, draw, frameOf, loadImages, shorten, text, textWidth} from 'qtype_unibio/stage';
 
 /** The drawing is laid out for this width; over images of other widths it is scaled to look the same. */
 const WIDTH = 800;
@@ -345,5 +345,6 @@ class Pathway {
  */
 export const start = async(root, view) => {
     const [image] = await loadImages(root);
-    new Pathway(root, view, image);
+    const nodes = image ? view.nodes.map((node) => ({...node, ...frameOf(image).show(node)})) : view.nodes;
+    new Pathway(root, {...view, nodes}, image);
 };

@@ -36,7 +36,7 @@ final class provider_test extends provider_testcase {
     public function test_preferences_are_described_and_exported(): void {
         $this->resetAfterTest();
         $collection = provider::get_metadata(new collection('qtype_unibio'));
-        $this->assertCount(3, $collection->get_collection());
+        $this->assertCount(5, $collection->get_collection());
 
         $user = $this->getDataGenerator()->create_user();
         provider::export_user_preferences((int)$user->id);
@@ -45,10 +45,14 @@ final class provider_test extends provider_testcase {
         set_user_preference('qtype_unibio_defaultmark', 2, $user);
         set_user_preference('qtype_unibio_penalty', 0.5, $user);
         set_user_preference('qtype_unibio_cascadegrading', 1, $user);
+        set_user_preference('qtype_unibio_obfuscateimage', 0, $user);
+        set_user_preference('qtype_unibio_watermark', 'code,fullname', $user);
         provider::export_user_preferences((int)$user->id);
         $preferences = writer::with_context(\context_system::instance())->get_user_preferences('qtype_unibio');
         $this->assertEquals(2, $preferences->defaultmark->value);
         $this->assertSame('50%', $preferences->penalty->value);
         $this->assertSame(get_string('yes'), $preferences->cascadegrading->value);
+        $this->assertSame(get_string('no'), $preferences->obfuscateimage->value);
+        $this->assertSame('code,fullname', $preferences->watermark->value);
     }
 }

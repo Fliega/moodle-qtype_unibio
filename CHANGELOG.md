@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0
+
+- Students get a new copy of each image, without the data stored in the uploaded file.
+- *Tilt images slightly*: each attempt shows the images turned by up to 1.5 degrees. Positions are converted, grading stays the same.
+- *Watermark*: code of the attempt, full name, username, ID number or email address of the person looking at the image.
+- New page to find the attempt that belongs to the code in a watermark.
+- Photos from phones that lie on their side are turned, and positions refer to the upright photo.
+- Images can have up to 16 megapixels.
+
 ## 0.7.0
 
 - Visual editor for all kinds of tasks: fields instead of JSON, areas and nodes to drag or move with the keyboard, trees to group.

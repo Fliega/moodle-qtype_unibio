@@ -24,12 +24,13 @@
  */
 
 use qtype_unibio\local\image\image_files;
+use qtype_unibio\local\image\shown_image;
 
 /**
  * Send an image of a question.
  *
  * The address has the neutral name of the image. Whether the user may see it is decided by the activity and by
- * {@see qtype_unibio_question::check_file_access()}.
+ * {@see qtype_unibio_question::check_file_access()}, which then sends a protected copy. The uploaded file is never sent.
  *
  * @param stdClass $course Course.
  * @param stdClass|null $cm Course module.
@@ -45,13 +46,11 @@ function qtype_unibio_pluginfile($course, $cm, $context, $filearea, $args, $forc
     if ($filearea !== image_files::AREA || count($args) !== 4) {
         send_file_not_found();
     }
-    $publicname = $args[3];
-    $filename = image_files::stored_filename((int)$args[2], $publicname);
+    $filename = image_files::stored_filename((int)$args[2], $args[3]);
     if ($filename === null) {
         send_file_not_found();
     }
     $args[3] = $filename;
-    // Without this, the name of the teacher's file would be in the headers.
-    $options['filename'] = $publicname;
+    shown_image::request();
     question_pluginfile($course, $context, image_files::COMPONENT, $filearea, $args, $forcedownload, $options);
 }

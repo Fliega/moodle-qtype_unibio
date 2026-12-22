@@ -16,6 +16,7 @@
 
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\image\image_files;
+use qtype_unibio\local\image\shown_image;
 use qtype_unibio\local\json;
 use qtype_unibio\local\mode\image_mode;
 use qtype_unibio\local\mode\mode;
@@ -65,8 +66,11 @@ class qtype_unibio_question extends question_graded_automatically {
     /** @var float Deducted for each wrong item a student adds, as a share of an average right one. */
     public float $negativepenalty = 0.0;
 
-    /** @var bool Whether images are re-encoded for each attempt. */
+    /** @var bool Whether images are slightly tilted, differently in each attempt. */
     public bool $obfuscateimage = true;
+
+    /** @var string|null What the watermark on images contains, separated by commas. */
+    public ?string $watermark = null;
 
     /** @var array Entries of the definition replaced in this attempt. */
     protected array $variant = [];
@@ -184,7 +188,12 @@ class qtype_unibio_question extends question_graded_automatically {
         if ($component === image_files::COMPONENT && $filearea === image_files::AREA) {
             $mode = $this->get_mode();
             $shown = $mode instanceof image_mode ? $mode->layers($this->get_definition(), $this->get_answer([])) : [];
-            return (int)$args[0] === (int)$this->id && in_array($args[1] ?? null, array_column($shown, 'filename'), true);
+            $layer = array_column($shown, null, 'filename')[$args[1] ?? ''] ?? null;
+            if ((int)$args[0] !== (int)$this->id || $layer === null) {
+                return false;
+            }
+            shown_image::send_if_requested($qa, $layer);
+            return true;
         }
         return parent::check_file_access($qa, $options, $component, $filearea, $args, $forcedownload);
     }

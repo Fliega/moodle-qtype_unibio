@@ -22,7 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {Stage, draw, loadImages, shorten, text, textWidth} from 'qtype_unibio/stage';
+import {Stage, draw, frameOf, loadImages, shorten, text, textWidth} from 'qtype_unibio/stage';
 
 /** The drawing is laid out for images of this width; everything drawn over other images is scaled to look the same. */
 const WIDTH = 800;
@@ -52,6 +52,7 @@ class LabelledImages {
     constructor(root, view, images) {
         this.view = view;
         this.images = images;
+        this.frames = images.map(frameOf);
         this.fields = view.labels.map(({id}) => root.querySelector(`[data-qtubio-field="${id}"]`));
         this.tiles = [...root.querySelectorAll('[data-qtubio-tile]')];
         this.tabs = [...root.querySelectorAll('[data-qtubio-layer]')];
@@ -171,7 +172,13 @@ class LabelledImages {
      * @returns {{element: SVGElement, layer: number}}
      */
     drawArea(area) {
-        const {layer, label, corners, centre, radius} = area;
+        const {layer, label, radius} = area;
+        const place = ([x, y]) => {
+            const point = this.frames[layer - 1].show({x, y});
+            return [point.x, point.y];
+        };
+        const corners = area.corners.map(place);
+        const centre = corners.length ? null : place(area.centre);
         const element = draw(this.stage.svg, 'g', {'class': 'qtubio-area'});
         const scale = this.images[layer - 1].naturalWidth / WIDTH;
         // The outline keeps its width on large images.
@@ -216,7 +223,7 @@ class LabelledImages {
      * @param {string} name Text.
      */
     drawPin(element, position, name) {
-        const {x, y} = position;
+        const {x, y} = this.frames[position.layer].show(position);
         element.replaceChildren();
         element.setAttribute('transform', `translate(${x} ${y}) scale(${this.scale})`);
         const width = textWidth(name);
@@ -276,8 +283,8 @@ class LabelledImages {
      */
     placeByKeyboard(index) {
         if (this.read(this.fields[index]) === null) {
-            const {naturalWidth, naturalHeight} = this.images[this.layer];
-            this.put(index, {layer: this.layer, x: naturalWidth / 2, y: naturalHeight / 2});
+            const {width, height} = this.frames[this.layer];
+            this.put(index, {layer: this.layer, x: width / 2, y: height / 2});
         }
         this.pins[index].group.select(0, true);
     }
@@ -294,9 +301,9 @@ class LabelledImages {
             field.value = '';
             this.stage.announce(text('pinremoved', this.view.labels[index].name));
         } else {
-            const {naturalWidth, naturalHeight} = this.images[position.layer];
-            const x = Math.round(Math.max(0, Math.min(position.x, naturalWidth)));
-            const y = Math.round(Math.max(0, Math.min(position.y, naturalHeight)));
+            const {width, height} = this.frames[position.layer];
+            const x = Math.round(Math.max(0, Math.min(position.x, width)));
+            const y = Math.round(Math.max(0, Math.min(position.y, height)));
             field.value = `${this.images.length > 1 ? `${position.layer + 1}: ` : ''}${x}, ${y}`;
             this.stage.announce(this.describe(index, {layer: position.layer, x, y}));
         }
@@ -318,8 +325,8 @@ class LabelledImages {
             this.stage.announce(text('chooselabel'));
             return;
         }
-        const point = this.stage.pointOf(event);
-        this.put(this.current, {layer: this.layer, x: point.x, y: point.y});
+        const {x, y} = this.frames[this.layer].locate(this.stage.pointOf(event));
+        this.put(this.current, {layer: this.layer, x, y});
         this.pins[this.current].group.select(0, true);
     }
 

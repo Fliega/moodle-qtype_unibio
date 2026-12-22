@@ -46,6 +46,9 @@ final class image_files {
     /** @var int Largest width or height in pixels. */
     public const MAX_SIDE = 8000;
 
+    /** @var int Most pixels. Images are drawn anew for each attempt, which takes about 15 bytes of memory per pixel. */
+    public const MAX_PIXELS = 16000000;
+
     /** @var string[] Accepted types. SVG is missing because its text can be read in the browser. */
     private const TYPES = ['.png', '.jpg', '.jpeg', '.gif'];
 
@@ -103,10 +106,10 @@ final class image_files {
     public static function describe_draft(int $draftid): array {
         $images = [];
         foreach (self::draft_files($draftid) as $name => $file) {
-            $info = $file->get_imageinfo();
-            if ($info) {
+            $source = source::read($file);
+            if ($source !== null) {
                 $url = \moodle_url::make_draftfile_url($draftid, '/', $name)->out(false);
-                $images[] = ['name' => $name, 'url' => $url, 'width' => $info['width'], 'height' => $info['height']];
+                $images[] = ['name' => $name, 'url' => $url, 'width' => $source->width, 'height' => $source->height];
             }
         }
         return $images;
@@ -157,6 +160,18 @@ final class image_files {
     }
 
     /**
+     * The uploaded file of a layer.
+     *
+     * @param \question_definition $question Question.
+     * @param layer $layer Layer.
+     * @return \stored_file|null
+     */
+    public static function stored_file(\question_definition $question, layer $layer): ?\stored_file {
+        $place = [$question->contextid, self::COMPONENT, self::AREA, $question->id, '/', $layer->filename];
+        return get_file_storage()->get_file(...$place) ?: null;
+    }
+
+    /**
      * The teacher's name of a file students know under its neutral name.
      *
      * @param int $questionid Question id.
@@ -185,15 +200,7 @@ final class image_files {
     public static function hashes(\question_definition $question, array $definition): array {
         $hashes = [];
         foreach (self::mode($definition)?->layers($definition) ?? [] as $layer) {
-            $file = get_file_storage()->get_file(
-                $question->contextid,
-                self::COMPONENT,
-                self::AREA,
-                $question->id,
-                '/',
-                $layer->filename
-            );
-            $hashes[] = $file ? $file->get_contenthash() : '';
+            $hashes[] = self::stored_file($question, $layer)?->get_contenthash() ?? '';
         }
         return $hashes;
     }
@@ -236,18 +243,19 @@ final class image_files {
      */
     private static function file_problem(\stored_file $file, array $points): ?string {
         $name = $file->get_filename();
-        $info = $file->get_imageinfo();
+        $source = source::read($file);
         $extension = '.' . \core_text::strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        if (!$info || !in_array($extension, self::TYPES, true)) {
+        if ($source === null || !in_array($extension, self::TYPES, true)) {
             return get_string('error:imagetype', 'qtype_unibio', ['name' => $name, 'types' => implode(', ', self::TYPES)]);
         }
-        if (max($info['width'], $info['height']) > self::MAX_SIDE) {
-            return get_string('error:imagesize', 'qtype_unibio', ['name' => $name, 'max' => self::MAX_SIDE]);
+        $size = ['name' => $name, 'width' => $source->width, 'height' => $source->height];
+        if (max($source->width, $source->height) > self::MAX_SIDE || $source->width * $source->height > self::MAX_PIXELS) {
+            $limits = ['max' => self::MAX_SIDE, 'megapixels' => intdiv(self::MAX_PIXELS, 1000000)];
+            return get_string('error:imagesize', 'qtype_unibio', $size + $limits);
         }
         foreach ($points as [$x, $y]) {
-            if ($x > $info['width'] || $y > $info['height']) {
-                $a = ['name' => $name, 'x' => $x, 'y' => $y, 'width' => $info['width'], 'height' => $info['height']];
-                return get_string('error:imagepoint', 'qtype_unibio', $a);
+            if ($x > $source->width || $y > $source->height) {
+                return get_string('error:imagepoint', 'qtype_unibio', $size + ['x' => $x, 'y' => $y]);
             }
         }
         return null;

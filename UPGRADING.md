@@ -2,6 +2,17 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 0.8.0
+
+One new column, `watermark`, in `qtype_unibio_options`. `obfuscateimage` now has an effect: its default was 1, so the images of
+existing questions are tilted until you turn that off in the question.
+
+- `check_file_access()` of a question sends the image itself if the request came through `qtype_unibio_pluginfile()`. The activity
+  has then made all of its checks. The uploaded file is never sent to students.
+- Answers and definitions keep the positions of the uploaded, upright image. `shown_image::frame()` has the numbers to convert
+  them; in the browser, `frameOf()` in `amd/src/stage.js` does it.
+- New images can have 16 megapixels at most. Questions with larger ones have to get smaller ones when they are next saved.
+
 ## 0.7.0
 
 No database changes. Two web services, `qtype_unibio_preview_task` and `qtype_unibio_use_template`, for use by the question form.
@@ -70,4 +81,4 @@ First release. No upgrade steps.
   `{"steps": {"mrna_strand": "AUGCCG", "polypeptide_chain": "Met-Pro"}}`. It is cleaned whenever it is read.
 - The first step of an attempt stores `_variant`: the entries of the definition that a random variant replaced.
 - `student_view()` of a mode lists what a student may see. Never send a definition to the browser.
-- The columns `canvaswidth`, `canvasheight` and `obfuscateimage` exist but have no effect yet.
+- The columns `canvaswidth` and `canvasheight` exist but have no effect yet.

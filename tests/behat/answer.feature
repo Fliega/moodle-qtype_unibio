@@ -28,6 +28,7 @@ Feature: Answer a molecular genetics question
       | Test questions   | unibio | My enzyme  | kinetics |
       | Test questions   | unibio | My test    | elisa    |
       | Test questions   | unibio | My patient | clinical |
+      | Test questions   | unibio | My slide   | protected |
 
   Scenario: Save an answer and get credit for a carried error
     When I am on the "Short gene" "core_question > preview" page logged in as "teacher"
@@ -117,6 +118,61 @@ Feature: Answer a molecular genetics question
     When I press "Submit and finish"
     Then the state of "Label the images." question is shown as "Correct"
     And I should see "The right answer is: Bowman's capsule: Glass 2"
+    And the page should meet accessibility standards
+
+  Scenario: Label tilted images in a quiz
+    Given the following "users" exist:
+      | username |
+      | student  |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+    And the following "activities" exist:
+      | activity | name      | course | idnumber |
+      | quiz     | Histology | C1     | quiz1    |
+    And quiz "Histology" contains the following questions:
+      | question | page |
+      | My slide | 1    |
+    When I am on the "Histology" "mod_quiz > View" page logged in as "student"
+    And I press "Attempt quiz"
+    # The middle of the picture is up to one hundredth of its size away from the middle of the uploaded image.
+    And I click on "Glomerulus" "button" in the "Labels" "qtype_unibio > Group"
+    And I click on "1" "qtype_unibio > Picture"
+    And I click on "Glass 2" "button"
+    And I click on "Bowman's capsule" "button" in the "Labels" "qtype_unibio > Group"
+    And I press the enter key
+    Then the field "Bowman's capsule" matches value "2: 300, 200"
+    When I set the field "Bowman's capsule" to "2: 160, 100"
+    And I set the field "Proximal tubule" to "2: 520, 320"
+    And I press "Finish attempt ..."
+    And I press "Submit all and finish"
+    And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
+    Then the state of "Label the images." question is shown as "Correct"
+    # The drawing appears only if the images can be loaded.
+    And "1" "qtype_unibio > Picture" should exist
+    And the page should meet accessibility standards
+
+  Scenario: Choose a watermark and look up a code
+    When I am on the "My slide" "core_question > edit" page logged in as "teacher"
+    Then the following fields match these values:
+      | Tilt images slightly | Yes |
+      | Code of the attempt  | 1   |
+      | Username             | 1   |
+      | Full name            | 0   |
+    When I set the following fields to these values:
+      | Question name  | My other slide |
+      | Username       | 0              |
+      | User ID number | 1              |
+    And I press "id_submitbutton"
+    And I am on the "My other slide" "core_question > edit" page
+    Then the following fields match these values:
+      | Code of the attempt | 1 |
+      | Username            | 0 |
+      | User ID number      | 1 |
+    When I visit "/question/type/unibio/trace.php"
+    And I set the field "Code of the attempt" to "1042-3-000"
+    And I press "Search"
+    Then I should see "No attempt found."
     And the page should meet accessibility standards
 
   Scenario: Connect a pathway with the mouse and with the keyboard

@@ -79,6 +79,8 @@ final class image_files_test extends \advanced_testcase {
         $this->assertStringContainsString('500 × 400', $problems[0]);
         $large = \qtype_unibio_test_helper::image_draft(['nephron_4x.png' => [8001, 1], 'glomerulus_40x.png' => [600, 400]]);
         $this->assertStringContainsString('too large', image_files::problems($text, $large)[0]);
+        $heavy = \qtype_unibio_test_helper::image_draft(['nephron_4x.png' => [4001, 4000], 'glomerulus_40x.png' => [600, 400]]);
+        $this->assertStringContainsString('16 megapixels', image_files::problems($text, $heavy)[0]);
         // Tasks without images need no files.
         $this->assertSame([], image_files::problems(json::encode(\qtype_unibio_test_helper::pathway()), 0));
         $this->assertSame([], image_files::problems(json::encode(\qtype_unibio_test_helper::plasmid()), 0));
@@ -145,6 +147,7 @@ final class image_files_test extends \advanced_testcase {
         $xml = (new \qformat_xml())->writequestion($original);
         $imported = (new \qformat_xml())->readquestions(['<quiz>' . $xml . '</quiz>'])[0];
         $this->assertSame([], image_files::problems($imported->definition, (int)$imported->images));
+        $this->assertSame('0', $imported->obfuscateimage);
     }
 
     public function test_question_without_its_files_is_not_saved(): void {

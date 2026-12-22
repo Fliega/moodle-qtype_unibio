@@ -15,7 +15,8 @@
         <FIELD NAME="rules" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON rules for random variants"/>
         <FIELD NAME="cascadegrading" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether errors are carried forward between steps"/>
         <FIELD NAME="negativepenalty" TYPE="number" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" DECIMALS="5" COMMENT="Deducted for each wrong item a student adds"/>
-        <FIELD NAME="obfuscateimage" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Whether images are re-encoded for each attempt"/>
+        <FIELD NAME="obfuscateimage" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Whether images are slightly tilted, differently in each attempt"/>
+        <FIELD NAME="watermark" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="What the watermark on images contains, separated by commas"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
