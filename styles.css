@@ -28,6 +28,75 @@
     display: none;
 }
 
+.que.unibio .formulation .qtubio-position {
+    display: inline-block;
+    width: 10rem;
+}
+
+.que.unibio .formulation .qtubio-edges {
+    width: 100%;
+    max-width: 20rem;
+}
+
+.que.unibio .qtubio-nodes {
+    columns: 14rem;
+}
+
+/* A label that already has a position. */
+.que.unibio .qtubio-used::after {
+    content: " \2713" / "";
+}
+
+.que.unibio .qtubio-tiles [aria-pressed="true"] {
+    outline: 2px solid var(--bs-link-color, #0f6cbf);
+    outline-offset: 1px;
+    text-decoration: underline;
+}
+
+.que.unibio .qtubio-point {
+    fill: var(--bs-body-bg, #fff);
+    stroke: var(--bs-body-color, #1d2125);
+    stroke-width: 2;
+}
+
+.que.unibio .qtubio-centre {
+    fill: var(--bs-body-color, #1d2125);
+}
+
+.que.unibio .qtubio-edge {
+    fill: none;
+    stroke: var(--bs-secondary-color, #6a737b);
+}
+
+.que.unibio .qtubio-hit {
+    fill: none;
+    stroke: transparent;
+    pointer-events: stroke;
+}
+
+/* Keeps connections visible on images. */
+.que.unibio .qtubio-halo {
+    fill: none;
+    stroke: var(--bs-body-bg, #fff);
+}
+
+/* Right areas in the review: a dark and a light line, so that one of them is visible on every image. */
+.que.unibio .qtubio-area polygon,
+.que.unibio .qtubio-area circle {
+    fill: none;
+    stroke: var(--bs-body-color, #1d2125);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 1px var(--bs-body-bg, #fff));
+}
+
+.que.unibio .qtubio-area {
+    pointer-events: none;
+}
+
+.que.unibio .qtubio-caption {
+    fill: var(--bs-body-bg, #fff);
+}
+
 /* The drawing scrolls inside this box, so the page itself never gets wider. */
 .que.unibio .qtubio-scroll {
     max-height: 80vh;
@@ -109,6 +178,21 @@
 
 .que.unibio .qtubio-item[aria-current] .qtubio-arrow {
     fill: var(--bs-link-color, #0f6cbf);
+}
+
+.que.unibio .qtubio-item[aria-current] .qtubio-edge {
+    stroke: var(--bs-link-color, #0f6cbf);
+}
+
+.que.unibio .qtubio-item:focus .qtubio-halo {
+    stroke: var(--bs-body-color, #1d2125);
+}
+
+/* The node a new connection starts at. */
+.que.unibio .qtubio-from .qtubio-shape {
+    fill: var(--bs-tertiary-bg, #f8f9fa);
+    stroke: var(--bs-link-color, #0f6cbf);
+    stroke-width: 4;
 }
 
 .que.unibio .qtubio-item:focus .qtubio-shape {

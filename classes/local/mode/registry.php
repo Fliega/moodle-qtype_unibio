@@ -31,6 +31,8 @@ final class registry {
     private const MODES = [
         'sequence' => sequence_mode::class,
         'plasmid' => plasmid_mode::class,
+        'anatomy' => anatomy_mode::class,
+        'pathway' => pathway_mode::class,
     ];
 
     /**

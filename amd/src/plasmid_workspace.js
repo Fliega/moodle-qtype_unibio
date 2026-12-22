@@ -22,7 +22,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {Stage, draw, following, text} from 'qtype_unibio/stage';
+import {Stage, draw, following, shorten, text} from 'qtype_unibio/stage';
 
 const WIDTH = 760;
 const HEIGHT = 440;
@@ -34,9 +34,6 @@ const RADIUS = 140;
 /** Distance of the labels from the centre, and the height of a label. */
 const LABEL_X = 176;
 const LABEL_HEIGHT = 20;
-
-/** Longest label in the drawing; the full one is in the field and in the name for screen readers. */
-const LABEL_LENGTH = 24;
 
 /** Numbers on the ring: at most this many, at steps of 1, 2 or 5 with zeros. */
 const TICKS = 8;
@@ -310,8 +307,7 @@ class PlasmidMap {
     refresh() {
         this.group.items.forEach(({element}, index) => {
             const label = this.labelOf(index);
-            const short = label.length > LABEL_LENGTH ? `${label.slice(0, LABEL_LENGTH - 1)}…` : label;
-            element.lastChild.textContent = `${index + 1}: ${short || '?'}`;
+            element.lastChild.textContent = `${index + 1}: ${shorten(label) || '?'}`;
             element.classList.toggle('qtubio-empty', label === '');
             element.setAttribute('aria-label', this.describe(index));
         });

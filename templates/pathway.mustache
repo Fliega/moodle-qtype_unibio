@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_unibio/pathway
+
+    The nodes of a pathway and a field for the connections. The field has no name; the script copies it into the hidden field,
+    which is the response.
+
+    Context variables required for this template:
+    * uniqid - Id of the wrapper.
+    * nodes - List with label, in the order of the numbers.
+    * value - Connections, one per line.
+    * mode - Name of the mode.
+    * view - JSON for the script that draws the task.
+    * images - List with url and alt.
+    * stagelabel, stagehelp - See the template qtype_unibio/stage.
+    * readonly - Whether the question can no longer be answered.
+    * inputname - Name of the hidden field.
+    * answer - Saved response, empty if there is none.
+    * error - Message about an incomplete response, empty if there is none.
+
+    Example context (json):
+    {
+        "uniqid": "question-1-1-unibio",
+        "nodes": [{"label": "ACE"}, {"label": "Renin"}],
+        "value": "2 -> 1",
+        "mode": "pathway",
+        "view": "{}",
+        "images": [],
+        "stagelabel": "Pathway",
+        "stagehelp": "Select the node that acts, then the node it acts on.",
+        "readonly": false,
+        "inputname": "q1:1_answer",
+        "answer": "{}",
+        "error": ""
+    }
+}}
+<div class="qtubio-task" id="{{uniqid}}" data-qtubio-mode="{{mode}}" data-qtubio-response="edges" data-qtubio-view="{{view}}">
+    <div data-qtubio-fallback>
+        {{#images}}<img class="img-fluid mb-2" src="{{url}}" alt="{{alt}}" data-qtubio-image>{{/images}}
+    </div>
+    {{^readonly}}
+        <div class="qtubio-tiles mb-2" role="group" aria-label="{{#str}}edgekind, qtype_unibio{{/str}}" data-qtubio-workspace hidden>
+            <button type="button" class="btn btn-secondary btn-sm" aria-pressed="true"
+                data-qtubio-kind="activates">{{#str}}edgekind:activates, qtype_unibio{{/str}}</button>
+            <button type="button" class="btn btn-secondary btn-sm" aria-pressed="false"
+                data-qtubio-kind="inhibits">{{#str}}edgekind:inhibits, qtype_unibio{{/str}}</button>
+            <button type="button" class="btn btn-secondary btn-sm"
+                data-qtubio-remove>{{#str}}removeedge, qtype_unibio{{/str}}</button>
+        </div>
+    {{/readonly}}
+    {{> qtype_unibio/stage }}
+    <p class="mb-1" id="{{uniqid}}-nodes">{{#str}}nodes, qtype_unibio{{/str}}</p>
+    <ol class="qtubio-nodes" aria-labelledby="{{uniqid}}-nodes">
+        {{#nodes}}<li>{{label}}</li>{{/nodes}}
+    </ol>
+    <div class="mb-3">
+        <label for="{{uniqid}}-list">{{#str}}edgelist, qtype_unibio{{/str}}</label>
+        <textarea class="form-control qtubio-edges" dir="ltr" rows="5" id="{{uniqid}}-list" data-qtubio-field="list"
+            aria-describedby="{{uniqid}}-hint" autocomplete="off" spellcheck="false"
+            maxlength="10000"{{#readonly}} readonly{{/readonly}}>{{value}}</textarea>
+        <div class="small" id="{{uniqid}}-hint">{{#str}}hint:edges, qtype_unibio{{/str}}</div>
+    </div>
+    {{^readonly}}
+        <input type="hidden" name="{{inputname}}" value="{{answer}}" data-qtubio-answer>
+    {{/readonly}}
+    {{#error}}<div class="validationerror">{{error}}</div>{{/error}}
+</div>

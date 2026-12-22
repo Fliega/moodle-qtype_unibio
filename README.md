@@ -7,13 +7,16 @@
 A Moodle question type for biology tasks, graded on the server with partial credit. It needs no other services and makes
 no calls to other sites, so it also works in Safe Exam Browser.
 
-**Early version (alpha):** it offers molecular genetics and plasmid maps only. Do not use it in real exams yet.
+**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images and pathways. Do not use it in real
+exams yet.
 
 ## What it does
 
 - **Transcription and translation:** students see a template DNA strand and write the mRNA and the amino acids.
 - **Drawing and tiles:** the strands are drawn base below base. Students type, use tiles or use the keyboard.
 - **Plasmid maps:** students label genes, origins and restriction sites on a ring, with distractors among the labels.
+- **Anatomy and microscopy:** students put labels on images, which can show several magnifications.
+- **Pathways:** students connect nodes with activating and inhibiting edges, with your feedback on known mistakes.
 - **Partial credit:** each step is compared by edit distance, so one wrong or missing base costs little.
 - **Errors carried forward:** if set, a student who makes a mistake in the mRNA but translates that mRNA correctly gets
   full marks for the translation.
@@ -101,6 +104,75 @@ and the expected sequences of the definition are then replaced.
 Students see where each region is, but not what it is, so the question text has to say what they need to know. Plasmid
 maps have no random variants.
 
+## Definition of an anatomy task
+
+Upload the images in the field *Images* (PNG, JPEG or GIF, up to 6 files with up to 8000 pixels per side). The definition
+refers to them by file name.
+
+```json
+{
+    "mode": "anatomy",
+    "z_stack_layers": [
+        {"layer_id": "4x", "filename": "nephron_4x.png"},
+        {"layer_id": "40x", "filename": "glomerulus_40x.png", "label": "Detail", "alt": "Section of the renal cortex"}
+    ],
+    "entities": [
+        {"label": "Glomerulus", "z_layer": "40x", "coords": [[200, 120], [400, 120], [400, 280], [200, 280]], "weight": 2},
+        {"label": "Glomerulus", "z_layer": "4x", "x": 200, "y": 150, "tolerance": 20},
+        {"label": "Bowman's capsule", "z_layer": "40x", "coords": [[150, 80], [450, 80], [450, 320], [150, 320]]}
+    ],
+    "distractor_labels": ["Loop of Henle", "Ureter"]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `z_stack_layers` | 1 to 6 images |
+| `layer_id` | Name of the image in this definition; shown to students if there is no `label` |
+| `filename` | Exact name of an uploaded file |
+| `label`, `alt` | Name of the image for students, and its text alternative; optional. Do not give away answers here |
+| `entities` | Up to 40 areas that count |
+| `z_layer` | Image the area is on; not needed if there is only one |
+| `coords` | Corners of a polygon, in pixels from the left and the top of the image |
+| `x`, `y`, `tolerance` | Instead of `coords`: a point and the distance from it that still counts |
+| `weight` | Share of the grade relative to the other labels; 1 if missing |
+| `distractor_labels` | Up to 20 labels that belong nowhere; optional |
+
+Where areas overlap, the smallest one counts, so a glomerulus can lie inside its capsule. Areas with the same label are
+alternatives: any of them is right, and the largest of their weights counts. Students are told how many labels belong on
+the images.
+
+## Definition of a pathway
+
+```json
+{
+    "mode": "pathway",
+    "entities": [
+        {"id": "renin", "label": "Renin", "x": 120, "y": 120},
+        {"id": "angiotensin", "label": "Angiotensin II", "x": 420, "y": 120},
+        {"id": "aldosterone", "label": "Aldosterone", "x": 420, "y": 400}
+    ],
+    "relations": [
+        {"from": "renin", "to": "angiotensin", "interaction": "activates"},
+        {"from": "angiotensin", "to": "aldosterone", "interaction": "activates"},
+        {"from": "aldosterone", "to": "renin", "interaction": "inhibits"}
+    ],
+    "misconceptions": [
+        {"from": "renin", "to": "aldosterone", "feedback": "Renin does not act on aldosterone directly."}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `entities` | 2 to 30 nodes with an `id`, a unique `label` and the position of their centre |
+| `x`, `y` | Up to 800 and 600, or a position in pixels if there is an image |
+| `relations` | Up to 60 right connections; `interaction` is `activates` or `inhibits`, and `weight` is optional |
+| `misconceptions` | Known mistakes with `feedback`; without `interaction`, every wrong kind counts. Optional |
+| `z_stack_layers` | One image behind the pathway, as in anatomy tasks; optional |
+
+Nodes without any connection serve as distractors. Students see all nodes, numbered in alphabetical order.
+
 ## Grading
 
 The score of a step is 1 minus the edit distance between the right sequence and the student's, divided by the longer of
@@ -108,6 +180,14 @@ the two. Translation starts at the first AUG of the right mRNA and ends with the
 STOP. The grade is the weighted mean of the steps.
 
 On a plasmid map, each region is either right or wrong. Wrong labels cost nothing extra.
+
+On images and in pathways, each label or connection is right or wrong too. In addition, *Deduction for wrong additions* sets
+what a distractor on an image or a connection that does not exist costs, as a share of an average right one. New questions
+start with 0.5. With 0, students get full marks for connecting everything with everything. A connection in the right
+direction but of the wrong kind earns nothing and is not deducted.
+
+The feedback counts missing labels and connections but does not name them. The review draws the right areas on the images if
+the right answer may be shown.
 
 The minimum of 0.6 for mRNA is there because two unrelated strands of four bases still agree in about half of their
 positions. A step below its minimum scores 0 and carries nothing forward.
@@ -132,6 +212,9 @@ remembers the settings a teacher used last.
 
 - Definitions are written in JSON; there is no visual editor yet.
 - On narrow screens the drawings scroll sideways.
+- File names of images are hidden from students, but data stored inside a file, such as a title, is not removed yet.
+- Phones store some photos turned on their side. Turn and save them in an image editor before you measure positions.
+- Placing labels on images needs sight. The keyboard and the fields work with positions in pixels.
 - No introns, reverse strands or other genetic codes.
 - The Moodle app is not supported.
 

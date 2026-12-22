@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\plasmid;
 
+use qtype_unibio\local\label;
 use qtype_unibio\local\part;
 
 /**
@@ -37,9 +38,6 @@ final class plasmid_check {
 
     /** @var int Most features, and most distractors. More labels do not fit next to the map. */
     private const MAX_FEATURES = 20;
-
-    /** @var int Longest label in characters. */
-    private const MAX_LABEL = 60;
 
     /**
      * Problems in a definition.
@@ -67,14 +65,11 @@ final class plasmid_check {
      */
     private static function text_problems(array $definition): array {
         $problems = [];
-        if (isset($definition['name']) && !self::is_label($definition['name'])) {
-            $problems[] = self::message('name', self::MAX_LABEL);
+        if (isset($definition['name']) && !label::is_valid($definition['name'])) {
+            $problems[] = self::message('name', label::MAX_LENGTH);
         }
-        $distractors = $definition['distractor_labels'] ?? [];
-        $valid = is_array($distractors) && array_is_list($distractors) && count($distractors) <= self::MAX_FEATURES
-            && count(array_filter($distractors, self::is_label(...))) === count($distractors);
-        if (!$valid) {
-            $problems[] = self::message('distractorlabels', ['count' => self::MAX_FEATURES, 'length' => self::MAX_LABEL]);
+        if (!label::is_list($definition['distractor_labels'] ?? [], self::MAX_FEATURES)) {
+            $problems[] = self::message('distractorlabels', ['count' => self::MAX_FEATURES, 'length' => label::MAX_LENGTH]);
         }
         return $problems;
     }
@@ -113,8 +108,8 @@ final class plasmid_check {
      * @return string|null
      */
     private static function feature_problem(mixed $feature, int $length): ?string {
-        if (!is_array($feature) || !self::is_label($feature['label'] ?? null)) {
-            return self::message('featurelabel', self::MAX_LABEL);
+        if (!is_array($feature) || !label::is_valid($feature['label'] ?? null)) {
+            return self::message('featurelabel', label::MAX_LENGTH);
         }
         $end = $feature['end_bp'] ?? null;
         if (!self::is_position($feature['start_bp'] ?? null, $length) || !($end === null || self::is_position($end, $length))) {
@@ -127,16 +122,6 @@ final class plasmid_check {
             return self::message('given');
         }
         return part::is_weight($feature['weight'] ?? 1) ? null : self::message('weight');
-    }
-
-    /**
-     * Whether a value is a text that fits next to the map.
-     *
-     * @param mixed $value Value.
-     * @return bool
-     */
-    private static function is_label(mixed $value): bool {
-        return is_string($value) && trim($value) !== '' && \core_text::strlen($value) <= self::MAX_LABEL;
     }
 
     /**

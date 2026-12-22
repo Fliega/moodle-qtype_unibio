@@ -28,17 +28,25 @@
 import Log from 'core/log';
 import Pending from 'core/pending';
 import {getStrings} from 'core/str';
+import {start as startAnatomy} from 'qtype_unibio/anatomy_workspace';
+import {start as startPathway} from 'qtype_unibio/pathway_workspace';
 import {start as startPlasmid} from 'qtype_unibio/plasmid_workspace';
 import {start as startSequence} from 'qtype_unibio/sequence_workspace';
 
 /** Functions that draw a task, by the name of the mode. */
 const WORKSPACES = {
+    anatomy: startAnatomy,
+    pathway: startPathway,
     plasmid: startPlasmid,
     sequence: startSequence,
 };
 
 /** Strings the drawings use. They are loaded once, so that a lost connection does not matter later. */
-const STRINGS = ['cell', 'cellempty', 'cellplaced', 'cellremoved', 'chooseregion', 'regionempty', 'regionlabelled', 'zoomed'];
+const STRINGS = [
+    'cell', 'cellempty', 'cellplaced', 'cellremoved', 'chooselabel', 'chooseregion', 'edge:activates', 'edge:inhibits',
+    'edgecancelled', 'edgekind:activates', 'edgekind:inhibits', 'edgelist', 'edgeremoved', 'edgestart', 'labelchosen',
+    'layershown', 'nodes', 'pinat', 'pinremoved', 'regionempty', 'regionlabelled', 'zoomed',
+];
 
 /**
  * Copy the fields into the response.
@@ -65,9 +73,12 @@ const updateResponse = (root) => {
  */
 const openWorkspace = async(root) => {
     await getStrings(STRINGS.map((key) => ({key, component: 'qtype_unibio'})));
-    WORKSPACES[root.dataset.qtubioMode](root, JSON.parse(root.dataset.qtubioView));
+    await WORKSPACES[root.dataset.qtubioMode](root, JSON.parse(root.dataset.qtubioView));
     root.querySelectorAll('[data-qtubio-workspace]').forEach((element) => {
         element.hidden = false;
+    });
+    root.querySelectorAll('[data-qtubio-fallback]').forEach((element) => {
+        element.hidden = true;
     });
 };
 

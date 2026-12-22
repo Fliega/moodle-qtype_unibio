@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\image\image_files;
+use qtype_unibio\local\image\layer;
 use qtype_unibio\local\json;
+use qtype_unibio\local\mode\image_mode;
 
 /**
  * Shows biology questions, their feedback and the right answer.
@@ -42,6 +45,15 @@ class qtype_unibio_renderer extends qtype_renderer {
             'answer' => $answer ? json::encode($answer) : '',
             'error' => $qa->get_state() === question_state::$invalid ? $question->get_validation_error($response) : '',
         ];
+        if ($question->get_mode() instanceof image_mode) {
+            $data['images'] = [];
+            foreach (layer::all($definition) as $layer) {
+                $data['images'][] = ['url' => image_files::url($qa, $layer), 'alt' => $layer->description()];
+            }
+            // The areas that count are shown only where the right answer is.
+            $showanswer = $options->rightanswer && $qa->get_state()->is_finished();
+            $data['view']['solution'] = $showanswer ? $question->get_mode()->solution($definition) : [];
+        }
         $data['view'] = json::encode($data['view']);
         $this->page->requires->js_call_amd('qtype_unibio/student_player', 'init', [$id]);
         return html_writer::div($question->format_questiontext($qa), 'qtext')
@@ -57,7 +69,9 @@ class qtype_unibio_renderer extends qtype_renderer {
             return '';
         }
         $parts = [];
-        foreach ($question->grade_parts($response) as $part) {
+        $gradedparts = $question->grade_parts($response);
+        $total = array_sum(array_column($gradedparts, 'weight'));
+        foreach ($gradedparts as $part) {
             $state = question_state::graded_state_for_fraction($part->score);
             $parts[] = [
                 'label' => $part->label,
@@ -65,6 +79,8 @@ class qtype_unibio_renderer extends qtype_renderer {
                 'percent' => format_float(100 * $part->score, 1, true, true),
                 'class' => $state->get_feedback_class(),
                 'carried' => $part->carried,
+                'extra' => $part->weight > 0 ? null : ['percent' => format_float(100 * $part->deduction / $total, 1, true, true)],
+                'feedback' => $part->feedback,
             ];
         }
         return $this->render_from_template('qtype_unibio/parts', ['parts' => $parts]);

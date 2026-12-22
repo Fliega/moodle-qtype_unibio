@@ -28,7 +28,7 @@ use qtype_unibio\local\starter;
 class qtype_unibio_test_helper extends question_test_helper {
     #[\Override]
     public function get_test_questions() {
-        return ['gene', 'plasmid'];
+        return ['gene', 'plasmid', 'anatomy', 'pathway'];
     }
 
     /**
@@ -84,5 +84,131 @@ class qtype_unibio_test_helper extends question_test_helper {
             ],
             'distractor_labels' => ['TetR', 'BamHI'],
         ];
+    }
+
+    /**
+     * Form data of a question with two images.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_anatomy(): stdClass {
+        $data = $this->get_unibio_question_form_data_plasmid();
+        $data->name = 'Kidney';
+        $data->questiontext['text'] = 'Label the images.';
+        $data->definition = json::encode(self::anatomy(), true);
+        $data->negativepenalty = 0.5;
+        $data->images = self::image_draft(['nephron_4x.png' => [400, 300], 'glomerulus_40x.png' => [600, 400]]);
+        return $data;
+    }
+
+    /**
+     * Form data of a question with a pathway.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_pathway(): stdClass {
+        $data = $this->get_unibio_question_form_data_plasmid();
+        $data->name = 'Renin pathway';
+        $data->questiontext['text'] = 'Connect the hormones.';
+        $data->definition = json::encode(self::pathway(), true);
+        $data->negativepenalty = 0.5;
+        return $data;
+    }
+
+    /**
+     * Definition of an anatomy task. The outlines are made up and fit the images of image_draft().
+     *
+     * @return array
+     */
+    public static function anatomy(): array {
+        return [
+            'mode' => 'anatomy',
+            'z_stack_layers' => [
+                ['layer_id' => '4x', 'filename' => 'nephron_4x.png'],
+                ['layer_id' => '40x', 'filename' => 'glomerulus_40x.png', 'label' => 'Glass 2', 'alt' => 'Round tissue'],
+            ],
+            'entities' => [
+                [
+                    'label' => 'Glomerulus',
+                    'z_layer' => '40x',
+                    'coords' => [[200, 120], [400, 120], [400, 280], [200, 280]],
+                    'weight' => 2,
+                ],
+                ['label' => "Bowman's capsule", 'z_layer' => '40x', 'coords' => [[150, 80], [450, 80], [450, 320], [150, 320]]],
+                ['label' => 'Glomerulus', 'z_layer' => '4x', 'x' => 200, 'y' => 150, 'tolerance' => 20],
+                ['label' => 'Proximal tubule', 'z_layer' => '40x', 'x' => 520, 'y' => 320, 'tolerance' => 30],
+            ],
+            'distractor_labels' => ['Ureter', 'Loop of Henle'],
+        ];
+    }
+
+    /**
+     * Definition of a strongly shortened renin pathway.
+     *
+     * @return array
+     */
+    public static function pathway(): array {
+        return [
+            'mode' => 'pathway',
+            'entities' => [
+                ['id' => 'node_renin', 'label' => 'Renin', 'x' => 120, 'y' => 120],
+                ['id' => 'node_angiotensin', 'label' => 'Angiotensin II', 'x' => 420, 'y' => 120],
+                ['id' => 'node_aldosterone', 'label' => 'Aldosterone', 'x' => 420, 'y' => 400],
+                ['id' => 'node_insulin', 'label' => 'Insulin', 'x' => 120, 'y' => 400],
+            ],
+            'relations' => [
+                ['from' => 'node_renin', 'to' => 'node_angiotensin', 'interaction' => 'activates'],
+                ['from' => 'node_angiotensin', 'to' => 'node_aldosterone', 'interaction' => 'activates'],
+                ['from' => 'node_aldosterone', 'to' => 'node_renin', 'interaction' => 'inhibits'],
+            ],
+            'misconceptions' => [
+                ['from' => 'node_renin', 'to' => 'node_aldosterone', 'feedback' => 'Renin does not act on it directly.'],
+                [
+                    'from' => 'node_aldosterone',
+                    'to' => 'node_renin',
+                    'interaction' => 'activates',
+                    'feedback' => 'It is negative feedback.',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Put drawn images into a new draft area of the current user.
+     *
+     * @param int[][] $images Width and height by file name.
+     * @return int Draft area.
+     */
+    public static function image_draft(array $images): int {
+        $draftid = file_get_unused_draft_itemid();
+        foreach ($images as $name => [$width, $height]) {
+            $image = imagecreatetruecolor($width, $height);
+            imagefill($image, 0, 0, imagecolorallocate($image, 250, 225, 235));
+            $dark = imagecolorallocate($image, 150, 60, 110);
+            imagefilledellipse($image, intdiv($width, 2), intdiv($height, 2), intdiv($width, 3), intdiv($height, 3), $dark);
+            ob_start();
+            imagepng($image);
+            self::add_draft_file($draftid, $name, ob_get_clean());
+        }
+        return $draftid;
+    }
+
+    /**
+     * Add a file to a draft area of the current user.
+     *
+     * @param int $draftid Draft area.
+     * @param string $name File name.
+     * @param string $content Content.
+     */
+    public static function add_draft_file(int $draftid, string $name, string $content): void {
+        global $USER;
+        get_file_storage()->create_file_from_string([
+            'contextid' => context_user::instance($USER->id)->id,
+            'component' => 'user',
+            'filearea' => 'draft',
+            'itemid' => $draftid,
+            'filepath' => '/',
+            'filename' => $name,
+        ], $content);
     }
 }

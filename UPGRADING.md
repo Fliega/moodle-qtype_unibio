@@ -2,6 +2,18 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 0.3.0
+
+No database changes.
+
+- `mode::grade()` has a fourth parameter, the deduction for wrong additions. The column `negativepenalty` now has an effect.
+- Parts of a grade can have `feedback` and a `deduction`. Wrong additions have the weight 0; create them with `part::extra()`.
+- Modes with images implement `image_mode`. Files are in the area `image`, with the question id as item id. Use
+  `image_files::url()` for their addresses and never send the stored file names to the browser.
+- Responses: `{"pins": {"l1": "2: 450, 300"}}` (image, x, y) and `{"edges": {"list": "1 -> 2\n1 -| 3"}}`. Labels and nodes
+  are numbered in alphabetical order.
+- A workspace may return a promise. `Stage.addGroup()` can give the arrow keys to a group.
+
 ## 0.2.0
 
 No database changes.
@@ -20,4 +32,4 @@ First release. No upgrade steps.
   `{"steps": {"mrna_strand": "AUGCCG", "polypeptide_chain": "Met-Pro"}}`. It is cleaned whenever it is read.
 - The first step of an attempt stores `_variant`: the entries of the definition that a random variant replaced.
 - `student_view()` of a mode lists what a student may see. Never send a definition to the browser.
-- The columns `canvaswidth`, `canvasheight`, `negativepenalty` and `obfuscateimage` exist but have no effect yet.
+- The columns `canvaswidth`, `canvasheight` and `obfuscateimage` exist but have no effect yet.

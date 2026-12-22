@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 use qtype_unibio\local\definition_check;
+use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\json;
 
 defined('MOODLE_INTERNAL') || die();
@@ -63,7 +64,10 @@ class qtype_unibio extends question_type {
         $problems = [
             ...definition_check::definition($question->definition ?? null),
             ...definition_check::rules($question->rules ?? null, $question->definition ?? null),
+            ...definition_check::penalty($question->negativepenalty ?? 0),
         ];
+        $draftid = (int)($question->images ?? 0);
+        $problems = $problems ?: image_files::problems($question->definition, $draftid);
         if ($problems) {
             return (object)['error' => implode(' ', $problems)];
         }
@@ -71,13 +75,49 @@ class qtype_unibio extends question_type {
         $question->biomode = json::decode($question->definition)['mode'];
         $question->rules = trim((string)($question->rules ?? '')) === '' ? null : $question->rules;
         parent::save_question_options($question);
+        if ($draftid) {
+            image_files::save($draftid, (int)$question->context->id, (int)$question->id);
+        }
         $this->save_hints($question);
         return true;
     }
 
     #[\Override]
+    public function move_files($questionid, $oldcontextid, $newcontextid) {
+        parent::move_files($questionid, $oldcontextid, $newcontextid);
+        $this->move_files_in_hints($questionid, $oldcontextid, $newcontextid);
+        get_file_storage()->move_area_files_to_new_context(
+            $oldcontextid,
+            $newcontextid,
+            image_files::COMPONENT,
+            image_files::AREA,
+            $questionid
+        );
+    }
+
+    #[\Override]
+    protected function delete_files($questionid, $contextid) {
+        parent::delete_files($questionid, $contextid);
+        $this->delete_files_in_hints($questionid, $contextid);
+        get_file_storage()->delete_area_files($contextid, image_files::COMPONENT, image_files::AREA, $questionid);
+    }
+
+    #[\Override]
     public function get_random_guess_score($questiondata) {
         return 0;
+    }
+
+    #[\Override]
+    public function export_to_xml($question, qformat_xml $format, $extra = null) {
+        $files = get_file_storage()->get_area_files(
+            $question->contextid,
+            image_files::COMPONENT,
+            image_files::AREA,
+            $question->id,
+            'filename',
+            false
+        );
+        return parent::export_to_xml($question, $format, $extra) . $format->write_files($files);
     }
 
     #[\Override]
@@ -90,6 +130,7 @@ class qtype_unibio extends question_type {
         foreach (self::OPTION_FIELDS as $field => $default) {
             $question->$field = $format->getpath($data, ['#', $field, 0, '#'], $default);
         }
+        $question->images = $format->import_files_as_draft($format->getpath($data, ['#', 'file'], []));
         $format->import_hints($question, $data);
         return $question;
     }

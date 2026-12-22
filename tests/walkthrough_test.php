@@ -135,6 +135,45 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
     }
 
+    public function test_images_and_their_areas(): void {
+        $question = $this->start('deferredfeedback', [], 1, 'anatomy');
+        $this->render();
+        $this->assertMatchesRegularExpression('~qtype_unibio/image/[^"]*/' . $question->id . '/layer2\.png~', $this->currentoutput);
+        foreach (['glomerulus_40x', 'nephron_4x', '[200,120]', 'corners'] as $secret) {
+            $this->assertStringNotContainsString($secret, $this->currentoutput);
+        }
+        $this->process_submission(['answer' => '{"pins": {"l2": "2: 300, 200"}}']);
+        $this->check_current_state(\question_state::$invalid);
+        $this->process_submission(['answer' => '{"pins": {"l1": "2: 300, 200", "l2": "2: 300, 200", "l5": "1: 9, 9"}}']);
+        $this->finish();
+        // The glomerulus has half of the weight; half of an average label is deducted for the ureter.
+        $this->check_current_mark(10 * (0.5 - 0.5 / 3));
+        $this->displayoptions->rightanswer = \question_display_options::HIDDEN;
+        $this->render();
+        $this->assertStringContainsString('16.7% deducted', $this->currentoutput);
+        $this->assertStringContainsString('Missing labels (1)', $this->currentoutput);
+        $this->assertStringNotContainsString('corners', $this->currentoutput);
+        $this->displayoptions->rightanswer = \question_display_options::VISIBLE;
+        $this->render();
+        $this->assertStringContainsString('corners', $this->currentoutput);
+        $this->assertStringContainsString('The right answer is: Bowman', $this->currentoutput);
+    }
+
+    public function test_pathway_with_misconception(): void {
+        $this->start('interactive', ['hint' => [['text' => 'Think again.', 'format' => FORMAT_HTML]]], 1, 'pathway');
+        $this->render();
+        $this->assertStringNotContainsString('Renin does not act on it directly.', $this->currentoutput);
+        $this->process_submission(['answer' => '{"edges": {"list": "4 -> 1\n4 -> 2"}}', '-submit' => 1]);
+        $this->render();
+        $this->assertStringContainsString('Renin does not act on it directly.', $this->currentoutput);
+        // The missing connections are counted but not named while the student can try again.
+        $this->assertStringContainsString('Missing connections (2)', $this->currentoutput);
+        $this->assertStringNotContainsString('Aldosterone inhibits Renin', $this->currentoutput);
+        $this->process_submission(['-tryagain' => 1]);
+        $this->process_submission(['answer' => '{"edges": {"list": "4 -> 2, 2 -> 1, 1 -| 4"}}', '-submit' => 1]);
+        $this->check_current_state(\question_state::$gradedright);
+    }
+
     public function test_labels_are_escaped(): void {
         $definition = \qtype_unibio_test_helper::plasmid();
         $definition['features'][0]['label'] = '"><i>x</i>';

@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 use qtype_unibio\local\deterministic_rng;
+use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\json;
 use qtype_unibio\local\mode\mode;
 use qtype_unibio\local\mode\registry;
@@ -58,7 +59,7 @@ class qtype_unibio_question extends question_graded_automatically {
     /** @var bool Whether errors are carried forward between steps. */
     public bool $cascadegrading = false;
 
-    /** @var float Deducted for each wrong item a student adds. */
+    /** @var float Deducted for each wrong item a student adds, as a share of an average right one. */
     public float $negativepenalty = 0.0;
 
     /** @var bool Whether images are re-encoded for each attempt. */
@@ -95,10 +96,12 @@ class qtype_unibio_question extends question_graded_automatically {
             return $message;
         }
         // Weights and limits may change, but not the task the student worked on.
+        $definition = json::decode($this->definition);
+        $otherdefinition = json::decode($otherversion->definition);
         $sametask = $this->biomode === $otherversion->biomode
             && json::decode($this->rules) === json::decode($otherversion->rules)
-            && $this->get_mode()->student_view(json::decode($this->definition))
-                === $otherversion->get_mode()->student_view(json::decode($otherversion->definition));
+            && $this->get_mode()->student_view($definition) === $otherversion->get_mode()->student_view($otherdefinition)
+            && image_files::hashes($this, $definition) === image_files::hashes($otherversion, $otherdefinition);
         return $sametask ? null : get_string('regradetaskchanged', 'qtype_unibio');
     }
 
@@ -161,6 +164,9 @@ class qtype_unibio_question extends question_graded_automatically {
         if ($component === 'question' && $filearea === 'hint') {
             return $this->check_hint_file_access($qa, $options, $args);
         }
+        if ($component === image_files::COMPONENT && $filearea === image_files::AREA) {
+            return (int)$args[0] === (int)$this->id;
+        }
         return parent::check_file_access($qa, $options, $component, $filearea, $args, $forcedownload);
     }
 
@@ -201,6 +207,11 @@ class qtype_unibio_question extends question_graded_automatically {
      * @return part[]
      */
     public function grade_parts(array $response): array {
-        return $this->get_mode()->grade($this->get_definition(), $this->get_answer($response), $this->cascadegrading);
+        return $this->get_mode()->grade(
+            $this->get_definition(),
+            $this->get_answer($response),
+            $this->cascadegrading,
+            $this->negativepenalty
+        );
     }
 }

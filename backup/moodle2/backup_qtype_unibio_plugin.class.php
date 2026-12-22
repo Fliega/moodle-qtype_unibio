@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\image\image_files;
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
@@ -28,4 +30,12 @@ require_once($CFG->dirroot . '/backup/moodle2/backup_qtype_extrafields_plugin.cl
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_qtype_unibio_plugin extends backup_qtype_extrafields_plugin {
+    /**
+     * File areas of the plugin, for backup and restore.
+     *
+     * @return array<string, string> What the item ids refer to, by file area.
+     */
+    public static function get_qtype_fileareas() {
+        return [image_files::AREA => 'question_created'];
+    }
 }

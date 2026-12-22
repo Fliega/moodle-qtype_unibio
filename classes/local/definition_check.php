@@ -68,6 +68,17 @@ final class definition_check {
     }
 
     /**
+     * Problems in the deduction for wrong additions.
+     *
+     * @param mixed $value Number from the form, an import or a web service.
+     * @return string[]
+     */
+    public static function penalty(mixed $value): array {
+        $valid = is_numeric($value) && $value >= 0 && $value <= 1;
+        return $valid ? [] : [get_string('error:negativepenalty', 'qtype_unibio')];
+    }
+
+    /**
      * The mode of a definition.
      *
      * @param array $definition Decoded definition.

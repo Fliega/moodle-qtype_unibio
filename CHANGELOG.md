@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- New mode `anatomy`: students put labels on uploaded images. Areas are polygons or circles, on up to 6 images.
+- New mode `pathway`: students connect nodes with activating and inhibiting edges, with feedback on known mistakes.
+- New setting *Deduction for wrong additions* for both modes.
+- Images are delivered under neutral names and are part of backups and Moodle XML.
+- Files in hints are now moved and deleted together with the question.
+
 ## 0.2.0
 
 - Drawing of the template with the student's strands base by base below it, and tiles for bases and amino acids.

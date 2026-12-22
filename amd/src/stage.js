@@ -27,6 +27,9 @@
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+/** Longest name in a drawing; the full one is in the fields and in the name for screen readers. */
+const NAME_LENGTH = 24;
+
 /** Zoom levels in percent. */
 const ZOOM = [100, 150, 200, 300];
 
@@ -66,6 +69,34 @@ export const text = (key, a) => M.util.get_string(key, 'qtype_unibio', a);
 export const following = (choices, current) => choices[(choices.indexOf(current) + 1) % choices.length];
 
 /**
+ * A name that fits into a drawing.
+ *
+ * @param {string} name Name.
+ * @returns {string}
+ */
+export const shorten = (name) => (name.length > NAME_LENGTH ? `${name.slice(0, NAME_LENGTH - 1)}…` : name);
+
+/**
+ * Width of a box for a text. The drawing is hidden while it is made, so the browser cannot measure the text.
+ *
+ * @param {string} name Text.
+ * @returns {number}
+ */
+export const textWidth = (name) => 14 + [...name].reduce((sum, letter) => sum + (letter > '\u2e80' ? 14 : 8), 0);
+
+/**
+ * Wait for the images of a task.
+ *
+ * @param {HTMLElement} root Wrapper of the task.
+ * @returns {Promise<HTMLImageElement[]>} Images; the promise fails if one cannot be loaded.
+ */
+export const loadImages = async(root) => {
+    const images = [...root.querySelectorAll('[data-qtubio-image]')];
+    await Promise.all(images.map((image) => image.decode()));
+    return images;
+};
+
+/**
  * Items that belong together, such as the bases of a strand.
  */
 class Group {
@@ -74,11 +105,14 @@ class Group {
      *
      * @param {Stage} stage Stage.
      * @param {string} name Name for screen readers.
-     * @param {Function|null} onKey Called with the index of the item and the key; returns whether the key was used.
+     * @param {Function|null} onKey Called with the index of the item, the key and whether Shift is held; returns whether the
+     *     key was used.
+     * @param {boolean} keysFirst Whether onKey gets the arrow keys instead of moving between items.
      */
-    constructor(stage, name, onKey) {
+    constructor(stage, name, onKey, keysFirst) {
         this.stage = stage;
         this.onKey = onKey;
+        this.keysFirst = keysFirst;
         this.items = [];
         this.current = 0;
         this.element = draw(stage.svg, 'g', {'role': 'group', 'aria-label': name});
@@ -158,7 +192,6 @@ export class Stage {
         this.zoom = 0;
         this.svg = root.querySelector('[data-qtubio-svg]');
         this.live = root.querySelector('[data-qtubio-live]');
-        this.svg.style.setProperty('--qtubio-width', `${width}px`);
         this.svg.addEventListener('keydown', (event) => this.handleKey(event));
         this.svg.addEventListener('click', (event) => {
             const item = this.find(event.target);
@@ -175,6 +208,18 @@ export class Stage {
      * @param {number} height Height in units of the drawing.
      */
     setHeight(height) {
+        this.resize(this.width, height);
+    }
+
+    /**
+     * Set the size of the drawing.
+     *
+     * @param {number} width Width in units of the drawing.
+     * @param {number} height Height.
+     */
+    resize(width, height) {
+        this.width = width;
+        this.svg.style.setProperty('--qtubio-width', `${width}px`);
         this.svg.setAttribute('viewBox', `0 0 ${this.width} ${height}`);
     }
 
@@ -183,10 +228,11 @@ export class Stage {
      *
      * @param {string} name Name for screen readers.
      * @param {Function|null} onKey Called with the index of the item and the key; null if the group cannot be changed.
+     * @param {boolean} keysFirst Whether onKey gets the arrow keys instead of moving between items.
      * @returns {Group}
      */
-    addGroup(name, onKey = null) {
-        const group = new Group(this, name, onKey);
+    addGroup(name, onKey = null, keysFirst = false) {
+        const group = new Group(this, name, onKey, keysFirst);
         this.groups.push(group);
         return group;
     }
@@ -223,7 +269,10 @@ export class Stage {
             return;
         }
         const index = item.group.items.indexOf(item);
-        if (this.move(item, index, event.key) || this.zoomByKey(event.key) || item.group.onKey?.(index, event.key)) {
+        const useKey = () => item.group.onKey?.(index, event.key, event.shiftKey);
+        const move = () => this.move(item, index, event.key);
+        const [first, second] = item.group.keysFirst ? [useKey, move] : [move, useKey];
+        if (first() || this.zoomByKey(event.key) || second()) {
             event.preventDefault();
         }
     }

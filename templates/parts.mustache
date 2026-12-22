@@ -20,13 +20,18 @@
     Verdict on each part of a response.
 
     Context variables required for this template:
-    * parts - List with label, verdict, percent, class and carried (whether an earlier error was carried forward).
+    * parts - List with label, verdict, percent, class, carried (whether an earlier error was carried forward), extra (null, or
+      the percent deducted for a wrong addition) and feedback (plain text, may be empty).
 
     Example context (json):
     {
         "parts": [
-            {"label": "mRNA", "verdict": "Partially correct", "percent": "94.4", "class": "partiallycorrect", "carried": false},
-            {"label": "Amino acids", "verdict": "Correct", "percent": "100", "class": "correct", "carried": true}
+            {"label": "mRNA", "verdict": "Partially correct", "percent": "94.4", "class": "partiallycorrect", "carried": false,
+                "extra": null, "feedback": ""},
+            {"label": "Amino acids", "verdict": "Correct", "percent": "100", "class": "correct", "carried": true,
+                "extra": null, "feedback": ""},
+            {"label": "Renin inhibits ACE", "verdict": "Incorrect", "percent": "0", "class": "incorrect", "carried": false,
+                "extra": {"percent": "12.5"}, "feedback": "Renin acts earlier."}
         ]
     }
 }}
@@ -34,7 +39,11 @@
     {{#parts}}
         <li>
             <strong>{{label}}:</strong> <span class="{{class}}">{{verdict}}</span>
-            ({{#str}}partscore, qtype_unibio, {{percent}}{{/str}}{{#carried}}, {{#str}}errorcarried, qtype_unibio{{/str}}{{/carried}})
+            {{#extra}}({{#str}}partdeducted, qtype_unibio, {{percent}}{{/str}}){{/extra}}
+            {{^extra}}
+                ({{#str}}partscore, qtype_unibio, {{percent}}{{/str}}{{#carried}}, {{#str}}errorcarried, qtype_unibio{{/str}}{{/carried}})
+            {{/extra}}
+            {{#feedback}}<div>{{feedback}}</div>{{/feedback}}
         </li>
     {{/parts}}
 </ul>

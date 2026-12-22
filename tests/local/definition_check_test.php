@@ -102,6 +102,15 @@ final class definition_check_test extends \advanced_testcase {
         $this->assertStringContainsString($message, $problems[0]);
     }
 
+    public function test_penalty(): void {
+        foreach ([0, 1, 0.5, '0.50000'] as $value) {
+            $this->assertSame([], definition_check::penalty($value));
+        }
+        foreach ([-0.1, 1.1, 'x', '', null] as $value) {
+            $this->assertCount(1, definition_check::penalty($value));
+        }
+    }
+
     public function test_rules(): void {
         $definition = json::encode(starter::definition());
         foreach ([null, '', ' ', '{"random_codons": 3}', '{"random_codons": 50}'] as $rules) {

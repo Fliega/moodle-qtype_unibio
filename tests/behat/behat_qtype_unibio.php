@@ -34,6 +34,7 @@ class behat_qtype_unibio extends behat_base {
      *
      * Item: a base, an amino acid or a region in a drawing, by what screen readers say about it.
      * Group: a set of tiles, by its name.
+     * Picture: an uploaded image in a drawing, by its number.
      *
      * @return behat_component_named_selector[]
      */
@@ -41,6 +42,7 @@ class behat_qtype_unibio extends behat_base {
         return [
             new behat_component_named_selector('Item', [".//*[contains(@class, 'qtubio-item')][@aria-label = %locator%]"]),
             new behat_component_named_selector('Group', [".//*[@role = 'group'][@aria-label = %locator%]"]),
+            new behat_component_named_selector('Picture', [".//*[@data-qtubio-picture = %locator%]"]),
         ];
     }
 }

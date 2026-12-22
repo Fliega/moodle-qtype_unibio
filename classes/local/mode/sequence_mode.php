@@ -122,7 +122,7 @@ final class sequence_mode implements mode {
     }
 
     #[\Override]
-    public function grade(array $definition, array $answer, bool $cascade): array {
+    public function grade(array $definition, array $answer, bool $cascade, float $penalty = 0.0): array {
         $task = new sequence_task($definition);
         $given = $answer['steps'] ?? [];
         $parts = [];

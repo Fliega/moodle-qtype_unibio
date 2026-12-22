@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 use qtype_unibio\local\definition_check;
+use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\json;
 use qtype_unibio\local\starter;
 
@@ -27,6 +28,9 @@ use qtype_unibio\local\starter;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_unibio_edit_form extends question_edit_form {
+    /** @var float Deduction for wrong additions in new questions. Without one, drawing every possible edge would pay. */
+    private const DEFAULT_PENALTY = 0.5;
+
     #[\Override]
     protected function definition_inner($mform) {
         $mform->addElement('header', 'taskheader', get_string('taskheader', 'qtype_unibio'));
@@ -34,11 +38,17 @@ class qtype_unibio_edit_form extends question_edit_form {
         $this->add_json($mform, 'definition', 24);
         $mform->setDefault('definition', json::encode(starter::definition(), true));
         $mform->addRule('definition', null, 'required', null, 'client');
+        $mform->addElement('filemanager', 'images', get_string('images', 'qtype_unibio'), null, image_files::options());
+        $mform->addHelpButton('images', 'images', 'qtype_unibio');
         $this->add_json($mform, 'rules', 3);
 
         $mform->addElement('selectyesno', 'cascadegrading', get_string('cascadegrading', 'qtype_unibio'));
         $mform->addHelpButton('cascadegrading', 'cascadegrading', 'qtype_unibio');
         $mform->setDefault('cascadegrading', $this->get_default_value('cascadegrading', 0));
+
+        $mform->addElement('float', 'negativepenalty', get_string('negativepenalty', 'qtype_unibio'), ['size' => 5]);
+        $mform->addHelpButton('negativepenalty', 'negativepenalty', 'qtype_unibio');
+        $mform->setDefault('negativepenalty', self::DEFAULT_PENALTY);
 
         $this->add_interactive_settings();
     }
@@ -61,11 +71,21 @@ class qtype_unibio_edit_form extends question_edit_form {
     protected function data_preprocessing($question) {
         $question = parent::data_preprocessing($question);
         $question = $this->data_preprocessing_hints($question);
-        foreach (['definition', 'rules', 'cascadegrading'] as $field) {
+        foreach (['definition', 'rules', 'cascadegrading', 'negativepenalty'] as $field) {
             if (isset($question->options->$field)) {
                 $question->$field = $question->options->$field;
             }
         }
+        $draftid = file_get_submitted_draft_itemid('images');
+        file_prepare_draft_area(
+            $draftid,
+            $this->context->id,
+            image_files::COMPONENT,
+            image_files::AREA,
+            empty($question->id) ? null : (int)$question->id,
+            image_files::options()
+        );
+        $question->images = $draftid;
         return $question;
     }
 
@@ -75,7 +95,11 @@ class qtype_unibio_edit_form extends question_edit_form {
         $found = [
             'definition' => definition_check::definition($data['definition']),
             'rules' => definition_check::rules($data['rules'], $data['definition']),
+            'negativepenalty' => definition_check::penalty($data['negativepenalty']),
         ];
+        if (!$found['definition']) {
+            $found['images'] = image_files::problems($data['definition'], (int)$data['images']);
+        }
         foreach (array_filter($found) as $field => $problems) {
             $errors[$field] = implode('<br>', array_map('s', $problems));
         }

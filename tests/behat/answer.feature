@@ -21,6 +21,8 @@ Feature: Answer a molecular genetics question
       | questioncategory | qtype  | name       | template |
       | Test questions   | unibio | Short gene | gene     |
       | Test questions   | unibio | My plasmid | plasmid  |
+      | Test questions   | unibio | My kidney  | anatomy  |
+      | Test questions   | unibio | My pathway | pathway  |
 
   Scenario: Save an answer and get credit for a carried error
     When I am on the "Short gene" "core_question > preview" page logged in as "teacher"
@@ -83,6 +85,64 @@ Feature: Answer a molecular genetics question
     And "Region 3 (1600 to 2460 bp, counterclockwise): AmpR" "qtype_unibio > Item" should exist
     And the page should meet accessibility standards
 
+  Scenario: Label images with the mouse and with the keyboard
+    When I am on the "My kidney" "core_question > preview" page logged in as "teacher"
+    Then I should see "Labels to place: 3 of 5"
+    And the page should meet accessibility standards
+    # Selenium clicks the middle of the image.
+    When I click on "Glomerulus" "button" in the "Labels" "qtype_unibio > Group"
+    And I click on "1" "qtype_unibio > Picture"
+    Then the field "Glomerulus" matches value "1: 200, 150"
+    # An arrow key moves a label by 5 of 800 parts of the width, here 2.5 pixels, and with Shift by one pixel.
+    When I press the right key
+    Then the field "Glomerulus" matches value "1: 203, 150"
+    When I click on "Glass 2" "button"
+    And I click on "Proximal tubule" "button" in the "Labels" "qtype_unibio > Group"
+    And I click on "2" "qtype_unibio > Picture"
+    Then the field "Proximal tubule" matches value "2: 300, 200"
+    When I set the field "Proximal tubule" to "2: 520, 320"
+    And I set the field "Bowman's capsule" to "2: 160, 100"
+    Then "Bowman's capsule: image Glass 2, 160 from the left, 100 from the top" "qtype_unibio > Item" should exist
+    When I click on "Loop of Henle" "button" in the "Labels" "qtype_unibio > Group"
+    And I press the enter key
+    Then the field "Loop of Henle" matches value "2: 300, 200"
+    When I press the delete key
+    Then the field "Loop of Henle" matches value ""
+    And the page should meet accessibility standards
+    When I press "Submit and finish"
+    Then the state of "Label the images." question is shown as "Correct"
+    And I should see "The right answer is: Bowman's capsule: Glass 2"
+    And the page should meet accessibility standards
+
+  Scenario: Connect a pathway with the mouse and with the keyboard
+    When I am on the "My pathway" "core_question > preview" page logged in as "teacher"
+    And I click on "4: Renin" "qtype_unibio > Item"
+    And I click on "2: Angiotensin II" "qtype_unibio > Item"
+    Then the field "Connections" matches value "4 -> 2"
+    # From angiotensin II to aldosterone, then back to renin with the other kind.
+    When I press the enter key
+    And I press the left key
+    And I press the enter key
+    And I press the enter key
+    And I press the escape key
+    And I type "p"
+    And I press the enter key
+    And I press the end key
+    And I press the enter key
+    Then "Aldosterone inhibits Renin" "qtype_unibio > Item" should exist
+    And "Angiotensin II activates Aldosterone" "qtype_unibio > Item" should exist
+    And the page should meet accessibility standards
+    When I click on "Renin activates Angiotensin II" "qtype_unibio > Item"
+    And I type "p"
+    Then "Renin inhibits Angiotensin II" "qtype_unibio > Item" should exist
+    When I press the delete key
+    Then "Renin inhibits Angiotensin II" "qtype_unibio > Item" should not exist
+    When I set the field "Connections" to "1 -| 4, 2 -> 1, 4 -> 1"
+    And I press "Submit and finish"
+    Then I should see "Renin does not act on it directly."
+    And I should see "Missing connections (1)"
+    And the page should meet accessibility standards
+
   Scenario: Create a question from the example and get told about mistakes
     When I am on the "Course 1" "core_question > course question bank" page logged in as "teacher"
     And I press "Create a new question ..."
@@ -97,3 +157,18 @@ Feature: Answer a molecular genetics question
     When I set the field "Random variants (JSON)" to "{\"random_codons\": 5}"
     And I press "id_submitbutton"
     Then I should see "My gene"
+
+  Scenario: Edit a question and keep its images
+    When I am on the "My kidney" "core_question > edit" page logged in as "teacher"
+    Then I should see "nephron_4x.png"
+    When I set the following fields to these values:
+      | Question name                 | My new kidney |
+      | Deduction for wrong additions | 2             |
+    And I press "id_submitbutton"
+    Then I should see "Enter a number from 0 to 1."
+    When I set the field "Deduction for wrong additions" to "0.25"
+    And I press "id_submitbutton"
+    And I am on the "My new kidney" "core_question > preview" page
+    Then I should see "Version 2"
+    # The drawing appears only if the images can be loaded.
+    And "1" "qtype_unibio > Picture" should exist

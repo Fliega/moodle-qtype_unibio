@@ -35,8 +35,10 @@ final class part {
      *
      * @param string $label Name of the part for people.
      * @param float $score Score from 0 to 1.
-     * @param float $weight Weight in the question; above 0.
+     * @param float $weight Weight in the question; 0 only for wrong additions, see {@see part::extra()}.
      * @param bool $carried Whether the part was graded on the basis of the student's own earlier step.
+     * @param string $feedback Feedback of the teacher on this part as plain text.
+     * @param float $deduction Deducted for a wrong addition, in units of the weight.
      */
     public function __construct(
         /** @var string Name of the part for people. */
@@ -47,7 +49,23 @@ final class part {
         public readonly float $weight,
         /** @var bool Whether an earlier error was carried forward. */
         public readonly bool $carried = false,
+        /** @var string Feedback of the teacher as plain text. */
+        public readonly string $feedback = '',
+        /** @var float Deducted for a wrong addition, in units of the weight. */
+        public readonly float $deduction = 0.0,
     ) {
+    }
+
+    /**
+     * Something the student added that does not belong to the answer.
+     *
+     * @param string $label Name of the part for people.
+     * @param float $deduction Deduction in units of the weight.
+     * @param string $feedback Feedback of the teacher.
+     * @return self
+     */
+    public static function extra(string $label, float $deduction, string $feedback = ''): self {
+        return new self($label, 0.0, 0.0, false, $feedback, $deduction);
     }
 
     /**
@@ -61,7 +79,7 @@ final class part {
     }
 
     /**
-     * Weighted mean of several parts.
+     * Weighted mean of several parts, less the deductions.
      *
      * @param part[] $parts Parts.
      * @return float From 0 to 1.
@@ -71,7 +89,7 @@ final class part {
         $sum = 0.0;
         foreach ($parts as $part) {
             $total += $part->weight;
-            $sum += $part->weight * $part->score;
+            $sum += $part->weight * $part->score - $part->deduction;
         }
         // Rounding keeps a perfect response at exactly 1.
         return $total > 0 ? max(0.0, min(1.0, round($sum / $total, 7))) : 0.0;

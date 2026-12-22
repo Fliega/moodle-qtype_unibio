@@ -95,7 +95,7 @@ final class plasmid_mode implements mode {
     }
 
     #[\Override]
-    public function grade(array $definition, array $answer, bool $cascade): array {
+    public function grade(array $definition, array $answer, bool $cascade, float $penalty = 0.0): array {
         $parts = [];
         foreach ((new plasmid_map($definition))->open_regions() as $id => $region) {
             $score = ($answer['regions'][$id] ?? null) === $region->label ? 1.0 : 0.0;

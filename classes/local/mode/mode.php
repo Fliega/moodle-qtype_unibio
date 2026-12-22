@@ -101,9 +101,10 @@ interface mode {
      * @param array $definition Definition.
      * @param array $answer Clean answer.
      * @param bool $cascade Whether errors are carried forward.
+     * @param float $penalty Deducted for each wrong item the student added, as a share of an average right one.
      * @return part[]
      */
-    public function grade(array $definition, array $answer, bool $cascade): array;
+    public function grade(array $definition, array $answer, bool $cascade, float $penalty = 0.0): array;
 
     /**
      * An answer as plain text for reports.

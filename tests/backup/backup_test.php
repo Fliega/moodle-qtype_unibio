@@ -20,6 +20,8 @@ namespace qtype_unibio\backup;
 
 use mod_quiz\quiz_attempt;
 use mod_quiz\quiz_settings;
+use qtype_unibio\local\image\image_files;
+use qtype_unibio\local\json;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -85,6 +87,32 @@ final class backup_test extends \advanced_testcase {
         }
         $this->assertSame($states[0], $states[1]);
         $this->assertStringContainsString('template_dna_3_to_5', $states[1][0]);
+    }
+
+    public function test_course_copy_keeps_images(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+        $contextid = \context_module::instance($quiz->cmid)->id;
+        $category = $questiongenerator->create_question_category(['contextid' => $contextid]);
+        $question = $questiongenerator->create_question('unibio', 'anatomy', ['category' => $category->id]);
+        quiz_add_quiz_question($question->id, $quiz);
+
+        $this->backup_and_restore((int)$course->id);
+
+        $newid = (int)$DB->get_field_sql('SELECT MAX(id) FROM {question} WHERE qtype = ?', ['unibio']);
+        $this->assertNotEquals((int)$question->id, $newid);
+        $hashes = [];
+        foreach ([(int)$question->id, $newid] as $id) {
+            $loaded = \question_bank::load_question($id);
+            $hashes[] = image_files::hashes($loaded, json::decode($loaded->definition));
+        }
+        $this->assertCount(2, array_filter($hashes[0]));
+        $this->assertSame($hashes[0], $hashes[1]);
     }
 
     /**
