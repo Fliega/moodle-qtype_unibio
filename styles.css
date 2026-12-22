@@ -319,3 +319,104 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+/* Moodle 4.5 has no .form-select. Where it exists, its rules win over this one. */
+:where(.qtubio-select) {
+    display: block;
+    max-width: 100%;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #8f959e;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    color: #1d2125;
+}
+
+/* The editor. Its drawing and its preview are inside .que.unibio, so the rules above apply to them. */
+.qtubio-editor .qtubio-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.qtubio-editor .qtubio-library {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.5rem;
+    max-height: 26rem;
+    overflow: auto;
+    padding: 0.25rem;
+}
+
+.qtubio-editor .qtubio-library button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--bs-body-color, #1d2125);
+}
+
+.qtubio-editor .qtubio-library button:hover,
+.qtubio-editor .qtubio-library button:focus {
+    background-color: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.qtubio-editor .qtubio-library img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.25rem;
+}
+
+.qtubio-editor .qtubio-card {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+}
+
+.qtubio-editor .qtubio-card > summary {
+    overflow-wrap: anywhere;
+}
+
+.qtubio-editor .qtubio-section {
+    margin-bottom: 1rem;
+}
+
+.qtubio-editor .qtubio-key {
+    color: var(--bs-secondary-color, #6a737b);
+    font-size: 0.75rem;
+}
+
+.qtubio-editor .qtubio-branches {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid var(--bs-border-color, #dee2e6);
+    list-style: none;
+}
+
+.qtubio-editor .que.unibio {
+    display: block;
+    margin: 0;
+}
+
+.qtubio-editor .qtubio-check {
+    margin-inline-end: 0.25rem;
+}
+
+.qtubio-editor .qtubio-item {
+    touch-action: none;
+}
+
+@media (min-width: 1200px) {
+    .qtubio-editor .qtubio-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .qtubio-editor .qtubio-preview {
+        position: sticky;
+        top: 5rem;
+        max-height: calc(100vh - 6rem);
+        overflow: auto;
+    }
+}

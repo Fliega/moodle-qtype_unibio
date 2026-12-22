@@ -1,0 +1,35 @@
+{
+    "mode": "clinical",
+    "patient_vignette": "34-year-old with fever every 48 hours, chills and sweating. Returned from a journey to South Asia three weeks ago.",
+    "available_assays": [
+        {
+            "assay_id": "blood_smear",
+            "label": "Blood smear",
+            "cost_points": 0.1,
+            "reveal_text": "Enlarged infected erythrocytes with fine stippling and amoeboid trophozoites."
+        },
+        {
+            "assay_id": "blood_culture",
+            "label": "Blood culture",
+            "cost_points": 0.1,
+            "reveal_text": "No growth after five days."
+        },
+        {
+            "assay_id": "chest_xray",
+            "label": "Chest X-ray",
+            "cost_points": 0.1,
+            "reveal_text": "No findings."
+        }
+    ],
+    "required_assays": [
+        "blood_smear"
+    ],
+    "diagnosis_options": [
+        "Malaria (Plasmodium vivax)",
+        "Malaria (Plasmodium falciparum)",
+        "Typhoid fever",
+        "Tuberculosis"
+    ],
+    "expected_diagnosis": "Malaria (Plasmodium vivax)",
+    "diagnosis_weight": 2
+}

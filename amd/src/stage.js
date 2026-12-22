@@ -250,6 +250,14 @@ export class Stage {
     }
 
     /**
+     * Remove everything from the drawing.
+     */
+    clear() {
+        this.svg.replaceChildren();
+        this.groups = [];
+    }
+
+    /**
      * Tell screen readers about a change.
      *
      * @param {string} message Message.

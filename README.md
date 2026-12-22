@@ -27,12 +27,29 @@ kinetics and clinical cases. Do not use it in real exams yet.
 - **Random variants:** one rule gives 100 different genes of the length you choose. A variant is always the same gene.
 - **Checked answer keys:** a question cannot be saved with an expected sequence that does not follow from the template.
 - **No answers in the page:** the browser gets the task and the tiles to choose from, but not which one is right.
+- **Visual editor:** teachers fill in fields, drag areas on the image and see the student view while they work.
+- **Templates:** 51 tasks to start from, 31 of them with a drawing, from the animal cell to the nephron.
 - **Accessible:** everything in a drawing can be done with the keyboard or in ordinary form fields, and is announced to
   screen readers.
 
+## Visual editor and templates
+
+The question form opens with the visual editor. Choose a template or a kind of task, then change the fields.
+
+- **Areas and nodes:** drag points on the image, or move them with the arrow keys, with Shift in small steps. Click the image to
+  add a corner; Delete removes one.
+- **Trees:** select branches and group them, or edit the Newick format.
+- **Preview:** it shows what students will see, with or without the right answer, and lists what is still missing.
+- **More options:** entries that most tasks do not need, such as weights and tolerances.
+- **Edit as JSON:** shows the definition itself, for copying a task or for entries the editor does not know. Those are kept.
+
+A template is copied into the question, with its drawing in *Images*. Later changes to the template do not reach the question.
+Drawings and tasks are made for this plugin and are free for any use (CC0). The texts of the templates are in English. The
+templates are public, with their answers, so change them before you use them in an exam.
+
 ## Definition of a sequence task
 
-A question is defined in JSON. New questions start with this example:
+A question is stored as JSON, which *Edit as JSON* shows. New questions start with this example:
 
 ```json
 {
@@ -377,7 +394,9 @@ engine, and each order is an entry in the Moodle log.
 
 ## Limitations
 
-- Definitions are written in JSON; there is no visual editor yet.
+- The visual editor needs JavaScript; without it, the form shows the JSON fields.
+- The editor has no undo. Leave the form without saving to go back to the saved question.
+- For random variants, the preview shows only the first one.
 - On narrow screens the drawings scroll sideways.
 - File names of images are hidden from students, but data stored inside a file, such as a title, is not removed yet.
 - Phones store some photos turned on their side. Turn and save them in an image editor before you measure positions.

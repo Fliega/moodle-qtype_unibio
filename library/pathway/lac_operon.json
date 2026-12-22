@@ -1,0 +1,70 @@
+{
+    "mode": "pathway",
+    "entities": [
+        {
+            "id": "lactose",
+            "label": "Allolactose",
+            "x": 130,
+            "y": 130
+        },
+        {
+            "id": "repressor",
+            "label": "lac repressor",
+            "x": 400,
+            "y": 130
+        },
+        {
+            "id": "operon",
+            "label": "Transcription of lacZYA",
+            "x": 640,
+            "y": 300
+        },
+        {
+            "id": "glucose",
+            "label": "Glucose",
+            "x": 130,
+            "y": 470
+        },
+        {
+            "id": "camp",
+            "label": "cAMP-CRP",
+            "x": 400,
+            "y": 470
+        },
+        {
+            "id": "tryptophan",
+            "label": "Tryptophan",
+            "x": 130,
+            "y": 300
+        }
+    ],
+    "relations": [
+        {
+            "from": "lactose",
+            "to": "repressor",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "repressor",
+            "to": "operon",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "glucose",
+            "to": "camp",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "camp",
+            "to": "operon",
+            "interaction": "activates"
+        }
+    ],
+    "misconceptions": [
+        {
+            "from": "lactose",
+            "to": "operon",
+            "feedback": "Allolactose does not bind to the operon. What does it bind to?"
+        }
+    ]
+}

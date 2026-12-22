@@ -1,0 +1,84 @@
+{
+    "mode": "pathway",
+    "entities": [
+        {
+            "id": "damage",
+            "label": "DNA damage",
+            "x": 120,
+            "y": 120
+        },
+        {
+            "id": "p53",
+            "label": "p53",
+            "x": 360,
+            "y": 120
+        },
+        {
+            "id": "mdm2",
+            "label": "MDM2",
+            "x": 640,
+            "y": 120
+        },
+        {
+            "id": "p21",
+            "label": "p21",
+            "x": 360,
+            "y": 300
+        },
+        {
+            "id": "cdk",
+            "label": "Cyclin-CDK",
+            "x": 640,
+            "y": 300
+        },
+        {
+            "id": "rb",
+            "label": "Rb",
+            "x": 640,
+            "y": 480
+        },
+        {
+            "id": "e2f",
+            "label": "E2F",
+            "x": 360,
+            "y": 480
+        }
+    ],
+    "relations": [
+        {
+            "from": "damage",
+            "to": "p53",
+            "interaction": "activates"
+        },
+        {
+            "from": "p53",
+            "to": "mdm2",
+            "interaction": "activates"
+        },
+        {
+            "from": "mdm2",
+            "to": "p53",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "p53",
+            "to": "p21",
+            "interaction": "activates"
+        },
+        {
+            "from": "p21",
+            "to": "cdk",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "cdk",
+            "to": "rb",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "rb",
+            "to": "e2f",
+            "interaction": "inhibits"
+        }
+    ]
+}

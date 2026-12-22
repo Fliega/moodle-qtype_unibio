@@ -1,0 +1,105 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_unibio/editor
+
+    The visual editor of a question. The script shows it and hides the JSON fields of the form, which keep the definition.
+
+    Context variables required for this template:
+    * uniqid - Id of the editor.
+    * contextid - Context of the question category.
+    * schema - JSON with the fields of all modes.
+    * modes - List with name and title.
+    * templates - List with name, title, mode, modename and image (address).
+    * new - Whether the question is new, so that the templates are open.
+    * stagelabel, stagehelp, readonly - See the template qtype_unibio/stage.
+
+    Example context (json):
+    {
+        "uniqid": "qtubio-editor-1",
+        "contextid": 1,
+        "schema": "{}",
+        "modes": [{"name": "gel", "title": "Gel"}],
+        "templates": [
+            {
+                "name": "pbr322_digest", "title": "Restriction digest of pBR322", "mode": "gel", "modename": "Gel",
+                "image": "https://example.com/gel.svg"
+            }
+        ],
+        "new": true,
+        "stagelabel": "Drawing with areas and positions",
+        "stagehelp": "Drag a point to move it.",
+        "readonly": false
+    }
+}}
+<div class="qtubio-editor mb-3" id="{{uniqid}}" data-qtubio-context="{{contextid}}" data-qtubio-schema="{{schema}}" hidden>
+    <div class="qtubio-bar mb-2">
+        <div data-qtubio-visual>
+            <label for="{{uniqid}}-mode">{{#str}}editor:kind, qtype_unibio{{/str}}</label>
+            <select class="form-select qtubio-select" id="{{uniqid}}-mode" data-qtubio-modes>
+                {{#modes}}<option value="{{name}}">{{title}}</option>{{/modes}}
+            </select>
+        </div>
+        <button type="button" class="btn btn-secondary" data-qtubio-toggle>{{#str}}editor:json, qtype_unibio{{/str}}</button>
+    </div>
+    <div class="alert alert-warning" role="alert" data-qtubio-message hidden></div>
+    <details class="qtubio-card mb-3" data-qtubio-library{{#new}} open{{/new}}>
+        <summary>{{#str}}editor:templates, qtype_unibio{{/str}}</summary>
+        <p class="small mb-2">{{#str}}editor:templateshelp, qtype_unibio{{/str}}</p>
+        <div class="qtubio-library" role="group" aria-label="{{#str}}editor:templates, qtype_unibio{{/str}}" tabindex="0">
+            {{#templates}}
+                <button type="button" class="btn btn-outline-secondary" data-qtubio-template="{{name}}" data-qtubio-title="{{title}}">
+                    <img src="{{image}}" alt="" width="160" height="120" loading="lazy">
+                    <span>{{title}}</span>
+                    <span class="small">{{modename}}</span>
+                </button>
+            {{/templates}}
+        </div>
+    </details>
+    <div class="qtubio-columns" data-qtubio-visual>
+        <div>
+            <div class="que unibio" data-qtubio-canvas hidden>
+                <h4 class="h6">{{#str}}editor:drawing, qtype_unibio{{/str}}</h4>
+                <div class="qtubio-tiles mb-2" role="group" aria-label="{{#str}}editor:layers, qtype_unibio{{/str}}" data-qtubio-layers></div>
+                <div class="qtubio-tiles mb-2" role="group" aria-label="{{#str}}editor:areas, qtype_unibio{{/str}}" data-qtubio-areas></div>
+                <div class="qtubio-tiles mb-2" data-qtubio-tools>
+                    <button type="button" class="btn btn-secondary btn-sm" data-qtubio-shape="polygon">
+                        {{#str}}editor:polygon, qtype_unibio{{/str}}
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-qtubio-shape="circle">
+                        {{#str}}editor:circle, qtype_unibio{{/str}}
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-qtubio-addcorner>
+                        {{#str}}editor:addcorner, qtype_unibio{{/str}}
+                    </button>
+                </div>
+                {{> qtype_unibio/stage }}
+            </div>
+            <div data-qtubio-fields></div>
+        </div>
+        <div class="qtubio-preview" role="region" aria-labelledby="{{uniqid}}-preview">
+            <h4 class="h6" id="{{uniqid}}-preview">{{#str}}editor:preview, qtype_unibio{{/str}}</h4>
+            <div class="form-check mb-2">
+                <input type="checkbox" class="form-check-input" id="{{uniqid}}-answer" data-qtubio-showanswer>
+                <label class="form-check-label" for="{{uniqid}}-answer">{{#str}}editor:showanswer, qtype_unibio{{/str}}</label>
+            </div>
+            <div role="status" data-qtubio-status></div>
+            <p class="small mb-2">{{#str}}editor:previewhelp, qtype_unibio{{/str}}</p>
+            <div class="que unibio"><div class="formulation" data-qtubio-preview></div></div>
+        </div>
+    </div>
+</div>

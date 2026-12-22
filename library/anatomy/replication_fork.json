@@ -1,0 +1,71 @@
+{
+    "mode": "anatomy",
+    "z_stack_layers": [
+        {
+            "layer_id": "drawing",
+            "filename": "replication_fork.png",
+            "label": "Replication fork",
+            "alt": "Drawing without labels: Replication fork"
+        }
+    ],
+    "entities": [
+        {
+            "label": "Parental DNA",
+            "coords": [[15, 262], [290, 262], [290, 338], [15, 338]]
+        },
+        {
+            "label": "Leading strand",
+            "coords": [[471, 190], [781, 143], [779, 123], [469, 170]]
+        },
+        {
+            "label": "DNA polymerase",
+            "coords": [[498, 172], [496, 181], [491, 188], [483, 195], [473, 199], [462, 200], [451, 199], [441, 195], [433, 188], [428, 181], [426, 172], [428, 163], [433, 156], [441, 149], [451, 145], [462, 144], [473, 145], [483, 149], [491, 156], [496, 163]]
+        },
+        {
+            "label": "Okazaki fragment",
+            "coords": [[484, 434], [578, 450], [582, 430], [488, 414]]
+        },
+        {
+            "label": "Okazaki fragment",
+            "coords": [[654, 460], [774, 478], [776, 458], [656, 440]]
+        },
+        {
+            "label": "RNA primer",
+            "coords": [[448, 425], [484, 434], [488, 414], [452, 405]]
+        },
+        {
+            "label": "RNA primer",
+            "coords": [[617, 455], [654, 460], [656, 440], [619, 435]]
+        },
+        {
+            "label": "DNA polymerase",
+            "coords": [[616, 444], [615, 451], [611, 458], [604, 463], [597, 467], [588, 468], [579, 467], [572, 463], [565, 458], [561, 451], [560, 444], [561, 437], [565, 430], [572, 425], [579, 421], [588, 420], [597, 421], [604, 425], [611, 430], [615, 437]]
+        },
+        {
+            "label": "Helicase",
+            "coords": [[300, 260], [365, 245], [390, 300], [365, 355], [300, 340]]
+        },
+        {
+            "label": "Single-strand binding protein",
+            "x": 405,
+            "y": 395,
+            "tolerance": 15
+        },
+        {
+            "label": "Single-strand binding protein",
+            "x": 425,
+            "y": 432,
+            "tolerance": 15
+        },
+        {
+            "label": "Single-strand binding protein",
+            "x": 405,
+            "y": 205,
+            "tolerance": 15
+        }
+    ],
+    "distractor_labels": [
+        "Ribosome",
+        "RNA polymerase II"
+    ]
+}

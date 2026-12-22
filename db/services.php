@@ -32,4 +32,16 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
     ],
+    'qtype_unibio_preview_task' => [
+        'classname' => \qtype_unibio\external\preview_task::class,
+        'description' => 'Checks the definition of a question that is being edited and shows the task.',
+        'type' => 'read',
+        'ajax' => true,
+    ],
+    'qtype_unibio_use_template' => [
+        'classname' => \qtype_unibio\external\use_template::class,
+        'description' => 'Takes a template for a question that is being edited.',
+        'type' => 'write',
+        'ajax' => true,
+    ],
 ];

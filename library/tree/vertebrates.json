@@ -1,0 +1,51 @@
+{
+    "mode": "tree",
+    "newick_source": "(((((Crocodile,Pigeon),Mouse),Frog),Trout),Shark);",
+    "taxa_pool": [
+        "Lancelet"
+    ],
+    "synapomorphies": [
+        {
+            "branch_clade": [
+                "Crocodile",
+                "Pigeon",
+                "Mouse",
+                "Frog",
+                "Trout"
+            ],
+            "trait": "Skeleton of bone"
+        },
+        {
+            "branch_clade": [
+                "Crocodile",
+                "Pigeon",
+                "Mouse",
+                "Frog"
+            ],
+            "trait": "Four limbs"
+        },
+        {
+            "branch_clade": [
+                "Crocodile",
+                "Pigeon",
+                "Mouse"
+            ],
+            "trait": "Amniotic egg"
+        },
+        {
+            "branch_clade": [
+                "Mouse"
+            ],
+            "trait": "Hair"
+        },
+        {
+            "branch_clade": [
+                "Pigeon"
+            ],
+            "trait": "Feathers"
+        }
+    ],
+    "distractor_labels": [
+        "Exoskeleton"
+    ]
+}

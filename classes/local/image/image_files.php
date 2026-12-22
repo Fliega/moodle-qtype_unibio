@@ -95,6 +95,49 @@ final class image_files {
     }
 
     /**
+     * The images in a draft area, for the editor.
+     *
+     * @param int $draftid Draft area of the current user.
+     * @return array[] Name, url, width and height of each image; other files are left out.
+     */
+    public static function describe_draft(int $draftid): array {
+        $images = [];
+        foreach (self::draft_files($draftid) as $name => $file) {
+            $info = $file->get_imageinfo();
+            if ($info) {
+                $url = \moodle_url::make_draftfile_url($draftid, '/', $name)->out(false);
+                $images[] = ['name' => $name, 'url' => $url, 'width' => $info['width'], 'height' => $info['height']];
+            }
+        }
+        return $images;
+    }
+
+    /**
+     * Copy an image of the plugin into a draft area of the current user. No file is overwritten.
+     *
+     * @param int $draftid Draft area.
+     * @param string $path Path of the image.
+     * @return string Name of the file in the draft area.
+     * @throws \moodle_exception If the draft area is full.
+     */
+    public static function add_to_draft(int $draftid, string $path): string {
+        global $USER;
+        $files = self::draft_files($draftid);
+        $name = basename($path);
+        if (isset($files[$name]) && $files[$name]->get_contenthash() === \file_storage::hash_from_path($path)) {
+            return $name;
+        }
+        if ($draftid <= 0 || count($files) >= self::MAX_FILES) {
+            throw new \moodle_exception('error:draftfull', 'qtype_unibio', '', self::MAX_FILES);
+        }
+        $place = [\context_user::instance($USER->id)->id, 'user', 'draft', $draftid, '/'];
+        $name = get_file_storage()->get_unused_filename(...[...$place, $name]);
+        $record = array_combine(['contextid', 'component', 'filearea', 'itemid', 'filepath'], $place);
+        get_file_storage()->create_file_from_pathname($record + ['filename' => $name, 'userid' => $USER->id], $path);
+        return $name;
+    }
+
+    /**
      * Address of an image in an attempt.
      *
      * @param \question_attempt $qa Attempt.

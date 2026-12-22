@@ -1,0 +1,7 @@
+{
+    "mode": "tree",
+    "newick_source": "(((Chimpanzee,Human),Gorilla),Orangutan);",
+    "taxa_pool": [
+        "Macaque"
+    ]
+}

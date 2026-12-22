@@ -329,12 +329,12 @@ Feature: Answer a molecular genetics question
     And I set the field "Biology" to "1"
     And I click on "Add" "button" in the "Choose a question type to add" "dialogue"
     And I set the following fields to these values:
-      | Question name          | My gene               |
-      | Question text          | Transcribe this gene. |
-      | Random variants (JSON) | {"random_codons": 2}  |
+      | Question name                  | My gene               |
+      | Question text                  | Transcribe this gene. |
+      | Random genes: number of codons | 2                     |
     And I press "id_submitbutton"
     Then I should see "with a whole number from 3 to 50"
-    When I set the field "Random variants (JSON)" to "{\"random_codons\": 5}"
+    When I set the field "Random genes: number of codons" to "5"
     And I press "id_submitbutton"
     Then I should see "My gene"
 

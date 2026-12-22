@@ -33,8 +33,12 @@ class qtype_unibio_edit_form extends question_edit_form {
 
     #[\Override]
     protected function definition_inner($mform) {
+        global $PAGE;
         $mform->addElement('header', 'taskheader', get_string('taskheader', 'qtype_unibio'));
         $mform->setExpanded('taskheader');
+        // The editor reads and writes the fields below it. Without JavaScript, only those are shown.
+        $editor = $PAGE->get_renderer('qtype_unibio')->editor((int)$this->context->id, empty($this->question->id));
+        $mform->addElement('html', $editor);
         $this->add_json($mform, 'definition', 24);
         $mform->setDefault('definition', json::encode(starter::definition(), true));
         $mform->addRule('definition', null, 'required', null, 'client');

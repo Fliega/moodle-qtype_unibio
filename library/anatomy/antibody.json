@@ -1,0 +1,53 @@
+{
+    "mode": "anatomy",
+    "z_stack_layers": [
+        {
+            "layer_id": "drawing",
+            "filename": "antibody.png",
+            "label": "Antibody",
+            "alt": "Drawing without labels: Antibody"
+        }
+    ],
+    "entities": [
+        {
+            "label": "Heavy chain",
+            "coords": [[395, 575], [361, 575], [361, 338], [270, 214], [296, 192], [395, 325]]
+        },
+        {
+            "label": "Light chain",
+            "coords": [[324, 317], [301, 334], [206, 208], [229, 190]]
+        },
+        {
+            "label": "Variable region",
+            "coords": [[278, 172], [204, 74], [132, 108], [200, 205]]
+        },
+        {
+            "label": "Antigen",
+            "coords": [[195, 72], [138, 96], [100, 40], [155, 18]]
+        },
+        {
+            "label": "Heavy chain",
+            "coords": [[405, 575], [439, 575], [439, 338], [530, 214], [504, 192], [405, 325]]
+        },
+        {
+            "label": "Light chain",
+            "coords": [[476, 317], [499, 334], [594, 208], [571, 190]]
+        },
+        {
+            "label": "Variable region",
+            "coords": [[522, 172], [596, 74], [668, 108], [600, 205]]
+        },
+        {
+            "label": "Antigen",
+            "coords": [[605, 72], [662, 96], [700, 40], [645, 18]]
+        },
+        {
+            "label": "Disulfide bridge",
+            "coords": [[383, 340], [417, 340], [417, 385], [383, 385]]
+        }
+    ],
+    "distractor_labels": [
+        "Receptor",
+        "Phospholipid"
+    ]
+}

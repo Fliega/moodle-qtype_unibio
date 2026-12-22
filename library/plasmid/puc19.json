@@ -1,0 +1,29 @@
+{
+    "mode": "plasmid",
+    "name": "pUC19",
+    "length_bp": 2686,
+    "features": [
+        {
+            "label": "lacZ alpha",
+            "start_bp": 146,
+            "end_bp": 469,
+            "direction": "counterclockwise"
+        },
+        {
+            "label": "Origin of replication",
+            "start_bp": 867,
+            "end_bp": 1455,
+            "direction": "counterclockwise"
+        },
+        {
+            "label": "Ampicillin resistance",
+            "start_bp": 1626,
+            "end_bp": 2486,
+            "direction": "counterclockwise"
+        }
+    ],
+    "distractor_labels": [
+        "Tetracycline resistance",
+        "Telomere"
+    ]
+}

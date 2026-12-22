@@ -1,0 +1,42 @@
+{
+    "mode": "clinical",
+    "patient_vignette": "28-year-old with tiredness, pallor and brittle nails for several months. Heavy menstrual bleeding.",
+    "available_assays": [
+        {
+            "assay_id": "blood_count",
+            "label": "Blood count",
+            "cost_points": 0.1,
+            "reveal_text": "Haemoglobin 8.9 g/dl, mean corpuscular volume 70 fl, leucocytes normal."
+        },
+        {
+            "assay_id": "ferritin",
+            "label": "Ferritin and transferrin saturation",
+            "cost_points": 0.1,
+            "reveal_text": "Ferritin 5 µg/l (low), transferrin saturation 6% (low)."
+        },
+        {
+            "assay_id": "vitamin_b12",
+            "label": "Vitamin B12",
+            "cost_points": 0.1,
+            "reveal_text": "Within the normal range."
+        },
+        {
+            "assay_id": "electrophoresis",
+            "label": "Haemoglobin electrophoresis",
+            "cost_points": 0.1,
+            "reveal_text": "Normal pattern."
+        }
+    ],
+    "required_assays": [
+        "blood_count",
+        "ferritin"
+    ],
+    "diagnosis_options": [
+        "Iron deficiency anaemia",
+        "Anaemia of vitamin B12 deficiency",
+        "Beta thalassaemia minor",
+        "Anaemia of chronic disease"
+    ],
+    "expected_diagnosis": "Iron deficiency anaemia",
+    "diagnosis_weight": 2
+}

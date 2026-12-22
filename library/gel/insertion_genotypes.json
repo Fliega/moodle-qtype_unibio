@@ -1,0 +1,34 @@
+{
+    "mode": "gel",
+    "gel_calibration": {
+        "well_y": 50,
+        "dye_front_y": 550,
+        "bp_min": 100,
+        "bp_max": 2000
+    },
+    "lanes": [
+        {
+            "lane_id": "Ladder",
+            "readonly": true,
+            "bands_bp": [1500, 1000, 800, 600, 400, 200, 100]
+        },
+        {
+            "lane_id": "Without insertion",
+            "readonly": true,
+            "bands_bp": [400]
+        },
+        {
+            "lane_id": "Both copies",
+            "expected_bands_bp": [700]
+        },
+        {
+            "lane_id": "One copy",
+            "expected_bands_bp": [700, 400]
+        },
+        {
+            "lane_id": "Water",
+            "readonly": true,
+            "bands_bp": []
+        }
+    ]
+}

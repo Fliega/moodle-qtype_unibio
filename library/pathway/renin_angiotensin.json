@@ -1,0 +1,97 @@
+{
+    "mode": "pathway",
+    "entities": [
+        {
+            "id": "pressure",
+            "label": "Low blood pressure",
+            "x": 130,
+            "y": 90
+        },
+        {
+            "id": "renin",
+            "label": "Renin",
+            "x": 130,
+            "y": 260
+        },
+        {
+            "id": "ang1",
+            "label": "Angiotensin I",
+            "x": 130,
+            "y": 430
+        },
+        {
+            "id": "ang2",
+            "label": "Angiotensin II",
+            "x": 420,
+            "y": 430
+        },
+        {
+            "id": "ace",
+            "label": "ACE",
+            "x": 420,
+            "y": 260
+        },
+        {
+            "id": "aldosterone",
+            "label": "Aldosterone",
+            "x": 670,
+            "y": 430
+        },
+        {
+            "id": "sodium",
+            "label": "Sodium reabsorption",
+            "x": 670,
+            "y": 230
+        },
+        {
+            "id": "insulin",
+            "label": "Insulin",
+            "x": 420,
+            "y": 90
+        }
+    ],
+    "relations": [
+        {
+            "from": "pressure",
+            "to": "renin",
+            "interaction": "activates"
+        },
+        {
+            "from": "renin",
+            "to": "ang1",
+            "interaction": "activates"
+        },
+        {
+            "from": "ang1",
+            "to": "ang2",
+            "interaction": "activates"
+        },
+        {
+            "from": "ace",
+            "to": "ang2",
+            "interaction": "activates"
+        },
+        {
+            "from": "ang2",
+            "to": "aldosterone",
+            "interaction": "activates"
+        },
+        {
+            "from": "aldosterone",
+            "to": "sodium",
+            "interaction": "activates"
+        },
+        {
+            "from": "ang2",
+            "to": "renin",
+            "interaction": "inhibits"
+        }
+    ],
+    "misconceptions": [
+        {
+            "from": "renin",
+            "to": "aldosterone",
+            "feedback": "Renin does not act on the adrenal gland. Which hormone does?"
+        }
+    ]
+}

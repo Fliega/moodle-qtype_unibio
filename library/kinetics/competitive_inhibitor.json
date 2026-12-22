@@ -1,0 +1,20 @@
+{
+    "mode": "kinetics",
+    "subtype": "michaelis_menten",
+    "x_label": "[S] (mM)",
+    "y_label": "v (µM/s)",
+    "concentrations": [0.5, 1, 2, 4, 8, 16, 32],
+    "curves": [
+        {
+            "label": "Without inhibitor",
+            "vmax": 100,
+            "km": 2
+        },
+        {
+            "label": "With inhibitor",
+            "vmax": 100,
+            "km": 6,
+            "tolerance": 0.15
+        }
+    ]
+}

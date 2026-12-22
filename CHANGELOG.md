@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- Visual editor for all kinds of tasks: fields instead of JSON, areas and nodes to drag or move with the keyboard, trees to group.
+- Preview of the student view while editing, with the right answer if wanted, and a list of what is still missing.
+- 51 templates to start from, 31 of them with a drawing. They are free for any use (CC0).
+- The JSON fields are still there under *Edit as JSON*. Entries the editor does not know are kept.
+- Drawings that scroll can be scrolled with the keyboard, also before anything is placed on them.
+
 ## 0.6.0
 
 - New mode `clinical`: students order tests for a patient, read the results and choose a diagnosis.

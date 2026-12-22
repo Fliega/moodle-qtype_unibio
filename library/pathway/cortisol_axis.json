@@ -1,0 +1,70 @@
+{
+    "mode": "pathway",
+    "entities": [
+        {
+            "id": "stress",
+            "label": "Stress",
+            "x": 140,
+            "y": 100
+        },
+        {
+            "id": "crh",
+            "label": "CRH",
+            "x": 400,
+            "y": 100
+        },
+        {
+            "id": "acth",
+            "label": "ACTH",
+            "x": 400,
+            "y": 300
+        },
+        {
+            "id": "cortisol",
+            "label": "Cortisol",
+            "x": 400,
+            "y": 500
+        },
+        {
+            "id": "glucagon",
+            "label": "Glucagon",
+            "x": 660,
+            "y": 300
+        }
+    ],
+    "relations": [
+        {
+            "from": "stress",
+            "to": "crh",
+            "interaction": "activates"
+        },
+        {
+            "from": "crh",
+            "to": "acth",
+            "interaction": "activates"
+        },
+        {
+            "from": "acth",
+            "to": "cortisol",
+            "interaction": "activates"
+        },
+        {
+            "from": "cortisol",
+            "to": "crh",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "cortisol",
+            "to": "acth",
+            "interaction": "inhibits"
+        }
+    ],
+    "misconceptions": [
+        {
+            "from": "cortisol",
+            "to": "crh",
+            "interaction": "activates",
+            "feedback": "This is negative feedback."
+        }
+    ]
+}

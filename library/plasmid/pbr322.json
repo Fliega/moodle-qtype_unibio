@@ -1,0 +1,36 @@
+{
+    "mode": "plasmid",
+    "name": "pBR322",
+    "length_bp": 4361,
+    "features": [
+        {
+            "label": "Tetracycline resistance",
+            "start_bp": 86,
+            "end_bp": 1276,
+            "direction": "clockwise"
+        },
+        {
+            "label": "rop",
+            "start_bp": 1915,
+            "end_bp": 2106,
+            "direction": "clockwise",
+            "given": true
+        },
+        {
+            "label": "Origin of replication",
+            "start_bp": 2534,
+            "end_bp": 3122,
+            "direction": "counterclockwise"
+        },
+        {
+            "label": "Ampicillin resistance",
+            "start_bp": 3293,
+            "end_bp": 4153,
+            "direction": "counterclockwise"
+        }
+    ],
+    "distractor_labels": [
+        "lacZ alpha",
+        "Kanamycin resistance"
+    ]
+}

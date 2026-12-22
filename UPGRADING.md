@@ -2,6 +2,18 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 0.7.0
+
+No database changes. Two web services, `qtype_unibio_preview_task` and `qtype_unibio_use_template`, for use by the question form.
+Both need the right to add or edit questions in the context.
+
+- The JSON fields of the form still hold the question. The editor reads and writes them, so tests and scripts can go on filling them.
+- `editor\schema` lists the fields of each mode. A new entry of a definition needs a line there and a string `field:<name>`. A new
+  mode also needs a string `mode:<name>` and an icon `pix/modes/<name>.svg`.
+- A template is a file `library/<mode>/<name>.json` with a string `template:<name>`. If it has a drawing, that is
+  `pix/templates/<name>.png` for the question and `.svg` for the list.
+- `renderer::preview()` shows a definition without a question attempt. `Stage.clear()` empties a drawing.
+
 ## 0.6.0
 
 No database changes. There is a web service, `qtype_unibio_order_result`, for use by the question itself.

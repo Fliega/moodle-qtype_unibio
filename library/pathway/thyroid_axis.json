@@ -1,0 +1,62 @@
+{
+    "mode": "pathway",
+    "entities": [
+        {
+            "id": "cold",
+            "label": "Cold",
+            "x": 140,
+            "y": 100
+        },
+        {
+            "id": "trh",
+            "label": "TRH",
+            "x": 400,
+            "y": 100
+        },
+        {
+            "id": "tsh",
+            "label": "TSH",
+            "x": 400,
+            "y": 300
+        },
+        {
+            "id": "hormones",
+            "label": "T3 and T4",
+            "x": 400,
+            "y": 500
+        },
+        {
+            "id": "calcitonin",
+            "label": "Calcitonin",
+            "x": 660,
+            "y": 300
+        }
+    ],
+    "relations": [
+        {
+            "from": "cold",
+            "to": "trh",
+            "interaction": "activates"
+        },
+        {
+            "from": "trh",
+            "to": "tsh",
+            "interaction": "activates"
+        },
+        {
+            "from": "tsh",
+            "to": "hormones",
+            "interaction": "activates"
+        },
+        {
+            "from": "hormones",
+            "to": "trh",
+            "interaction": "inhibits"
+        },
+        {
+            "from": "hormones",
+            "to": "tsh",
+            "interaction": "inhibits"
+        }
+    ]
+}

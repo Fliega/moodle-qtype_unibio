@@ -14,10 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\deterministic_rng;
+use qtype_unibio\local\editor\schema;
+use qtype_unibio\local\editor\template_library;
 use qtype_unibio\local\image\image_files;
+use qtype_unibio\local\image\layer;
 use qtype_unibio\local\json;
 use qtype_unibio\local\mode\image_mode;
+use qtype_unibio\local\mode\mode;
 use qtype_unibio\local\mode\order_mode;
+use qtype_unibio\local\mode\registry;
 use qtype_unibio\local\order_desk;
 
 /**
@@ -39,7 +45,13 @@ class qtype_unibio_renderer extends qtype_renderer {
         $id = $qa->get_outer_question_div_unique_id() . '-unibio';
 
         $given = array_diff_key($answer, [order_mode::ORDERS => 0]);
-        $data = $question->get_mode()->export_for_template($definition, $answer) + [
+        $data = $this->task_data(
+            $question->get_mode(),
+            $definition,
+            $answer,
+            static fn(layer $layer): string => image_files::url($qa, $layer),
+            $options->rightanswer && $qa->get_state()->is_finished()
+        ) + [
             'uniqid' => $id,
             'mode' => $question->biomode,
             'readonly' => (bool)$options->readonly,
@@ -47,31 +59,117 @@ class qtype_unibio_renderer extends qtype_renderer {
             'answer' => $given ? json::encode($given) : '',
             'error' => $qa->get_state() === question_state::$invalid ? $question->get_validation_error($response) : '',
         ];
-        if ($question->get_mode() instanceof image_mode) {
-            $images = [];
-            foreach ($question->get_mode()->layers($definition, $answer) as $layerid => $layer) {
-                $images[$layerid] = ['url' => image_files::url($qa, $layer), 'alt' => $layer->description()];
-            }
-            $data['images'] = array_values($images);
-            // The areas that count are shown only where the right answer is.
-            $showanswer = $options->rightanswer && $qa->get_state()->is_finished();
-            $data['view']['solution'] = $showanswer ? $question->get_mode()->solution($definition) : [];
-        }
         if ($question->get_mode() instanceof order_mode) {
-            foreach ($data['tests'] as $index => $test) {
-                if ($test['result'] !== null) {
-                    $data['tests'][$index]['result']['image'] = $images[$test['id']] ?? null;
-                }
-            }
             $data += ['usageid' => $qa->get_usage_id(), 'slot' => $qa->get_slot()];
             if (!$options->readonly) {
                 order_desk::open($qa);
             }
         }
-        $data['view'] = json::encode($data['view']);
         $this->page->requires->js_call_amd('qtype_unibio/student_player', 'init', [$id]);
         return html_writer::div($question->format_questiontext($qa), 'qtext')
             . $this->render_from_template('qtype_unibio/' . $question->biomode, $data);
+    }
+
+    /**
+     * A task as students will see it, for the editor. It belongs to no attempt, so tests cannot be ordered in it.
+     *
+     * @param array $definition Checked definition.
+     * @param array $rules Checked rules for random variants; the first variant is shown.
+     * @param string[] $urls Addresses of the images by file name.
+     * @param bool $showanswer Whether to fill in the right answer.
+     * @return string HTML.
+     */
+    public function preview(array $definition, array $rules, array $urls, bool $showanswer): string {
+        $mode = registry::get($definition['mode']);
+        if ($rules) {
+            $definition = array_merge($definition, $mode->build_variant($rules, new deterministic_rng(crc32('unibio_1'))));
+        }
+        $answer = $showanswer ? $mode->correct_answer($definition) : [];
+        $data = $this->task_data(
+            $mode,
+            $definition,
+            $answer,
+            static fn(layer $layer): string => $urls[$layer->filename],
+            $showanswer
+        );
+        return $this->render_from_template('qtype_unibio/' . $definition['mode'], $data + [
+            'uniqid' => html_writer::random_id('qtubio-preview'),
+            'mode' => $definition['mode'],
+            'readonly' => $showanswer || $mode instanceof order_mode,
+            'inputname' => '',
+            'answer' => '',
+            'error' => '',
+        ]);
+    }
+
+    /**
+     * Data of a task that depend on its mode only.
+     *
+     * @param mode $mode Mode.
+     * @param array $definition Definition.
+     * @param array $answer Clean answer.
+     * @param Closure $url Gets a layer and returns the address of its image.
+     * @param bool $showanswer Whether the right areas may be shown.
+     * @return array
+     */
+    private function task_data(mode $mode, array $definition, array $answer, Closure $url, bool $showanswer): array {
+        $data = $mode->export_for_template($definition, $answer);
+        if ($mode instanceof image_mode) {
+            $images = [];
+            foreach ($mode->layers($definition, $answer) as $id => $layer) {
+                $images[$id] = ['url' => $url($layer), 'alt' => $layer->description()];
+            }
+            $data['images'] = array_values($images);
+            $data['view']['solution'] = $showanswer ? $mode->solution($definition) : [];
+        }
+        if ($mode instanceof order_mode) {
+            foreach ($data['tests'] as $index => $test) {
+                if ($test['result'] !== null) {
+                    $data['tests'][$index]['result']['image'] = $images[$test['id']] ?? null;
+                }
+            }
+        }
+        $data['view'] = json::encode($data['view']);
+        return $data;
+    }
+
+    /**
+     * The visual editor.
+     *
+     * @param int $contextid Context of the question category.
+     * @param bool $new Whether the question is new, so that the templates are open.
+     * @return string HTML.
+     */
+    public function editor(int $contextid, bool $new): string {
+        $schema = schema::all();
+        $templates = [];
+        foreach (template_library::all() as $name => $mode) {
+            $image = template_library::has_image($name) ? "templates/$name" : "modes/$mode";
+            $templates[] = [
+                'name' => $name,
+                'mode' => $mode,
+                'modename' => $schema[$mode]['name'],
+                'title' => get_string('template:' . $name, 'qtype_unibio'),
+                'image' => $this->image_url($image, 'qtype_unibio')->out(false),
+            ];
+        }
+        $modes = [];
+        foreach ($schema as $name => $mode) {
+            $modes[] = ['name' => $name, 'title' => $mode['name']];
+        }
+        $id = html_writer::random_id('qtubio-editor');
+        $this->page->requires->js_call_amd('qtype_unibio/editor', 'init', [$id]);
+        return $this->render_from_template('qtype_unibio/editor', [
+            'uniqid' => $id,
+            'contextid' => $contextid,
+            'schema' => json::encode($schema),
+            'modes' => $modes,
+            'templates' => $templates,
+            'new' => $new,
+            'stagelabel' => get_string('editor:stage', 'qtype_unibio'),
+            'stagehelp' => get_string('editor:stagehelp', 'qtype_unibio'),
+            'readonly' => false,
+        ]);
     }
 
     #[\Override]

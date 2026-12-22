@@ -1,0 +1,28 @@
+{
+    "mode": "gel",
+    "gel_calibration": {
+        "well_y": 50,
+        "dye_front_y": 550,
+        "bp_min": 200,
+        "bp_max": 10000
+    },
+    "lanes": [
+        {
+            "lane_id": "Ladder",
+            "readonly": true,
+            "bands_bp": [10000, 6000, 4000, 3000, 2000, 1000, 500, 250]
+        },
+        {
+            "lane_id": "EcoRI",
+            "expected_bands_bp": [4361]
+        },
+        {
+            "lane_id": "EcoRI + PstI",
+            "expected_bands_bp": [3609, 752]
+        },
+        {
+            "lane_id": "EcoRI + BamHI",
+            "expected_bands_bp": [3984, 377]
+        }
+    ]
+}

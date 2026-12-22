@@ -1,0 +1,42 @@
+{
+    "mode": "tree",
+    "newick_source": "((((Oak,Pine),Fern),Moss),Stonewort);",
+    "taxa_pool": [
+        "Mushroom"
+    ],
+    "synapomorphies": [
+        {
+            "branch_clade": [
+                "Oak",
+                "Pine",
+                "Fern",
+                "Moss"
+            ],
+            "trait": "Protected embryo"
+        },
+        {
+            "branch_clade": [
+                "Oak",
+                "Pine",
+                "Fern"
+            ],
+            "trait": "Vascular tissue"
+        },
+        {
+            "branch_clade": [
+                "Oak",
+                "Pine"
+            ],
+            "trait": "Seeds"
+        },
+        {
+            "branch_clade": [
+                "Oak"
+            ],
+            "trait": "Flowers"
+        }
+    ],
+    "distractor_labels": [
+        "Cell wall of chitin"
+    ]
+}
