@@ -1,0 +1,83 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_unibio/plasmid
+
+    A plasmid map and a field for the label of each region. The fields have no name; the script copies them into the hidden
+    field, which is the response.
+
+    Context variables required for this template:
+    * uniqid - Id of the wrapper.
+    * regions - List with id, name, given (label the map shows, or null) and options (label and selected).
+    * labels - Labels to choose from.
+    * mode - Name of the mode.
+    * view - JSON for the script that draws the task.
+    * stagelabel, stagehelp - See the template qtype_unibio/stage.
+    * readonly - Whether the question can no longer be answered.
+    * inputname - Name of the hidden field.
+    * answer - Saved response, empty if there is none.
+    * error - Message about an incomplete response, empty if there is none.
+
+    Example context (json):
+    {
+        "uniqid": "question-1-1-unibio",
+        "regions": [
+            {"id": "r1", "name": "Region 1 (200 to 800 bp)", "given": null, "options": [{"label": "AmpR", "selected": true}]},
+            {"id": "r2", "name": "Region 2 (1000 bp)", "given": {"label": "EcoRI"}, "options": []}
+        ],
+        "labels": ["AmpR", "TetR"],
+        "mode": "plasmid",
+        "view": "{}",
+        "stagelabel": "Map of the plasmid",
+        "stagehelp": "Select a region and choose a label.",
+        "readonly": false,
+        "inputname": "q1:1_answer",
+        "answer": "{}",
+        "error": ""
+    }
+}}
+<div class="qtubio-task" id="{{uniqid}}" data-qtubio-mode="{{mode}}" data-qtubio-response="regions" data-qtubio-view="{{view}}">
+    {{> qtype_unibio/stage }}
+    {{^readonly}}
+        <div class="qtubio-tiles mb-3" role="group" aria-label="{{#str}}labelsforregion, qtype_unibio{{/str}}"
+            data-qtubio-workspace data-qtubio-tiles hidden>
+            {{#labels}}
+                <button type="button" class="btn btn-secondary btn-sm" data-qtubio-tile="{{.}}">{{.}}</button>
+            {{/labels}}
+            <button type="button" class="btn btn-secondary btn-sm">{{#str}}removetile, qtype_unibio{{/str}}</button>
+        </div>
+    {{/readonly}}
+    {{#regions}}
+        <div class="mb-2">
+            {{#given}}{{name}}: <strong>{{label}}</strong>{{/given}}
+            {{^given}}
+                <label for="{{uniqid}}-{{id}}">{{name}}</label>
+                <select class="form-select custom-select qtubio-label" id="{{uniqid}}-{{id}}" data-qtubio-field="{{id}}"
+                    {{#readonly}}disabled{{/readonly}}>
+                    <option value="">{{#str}}choosedots{{/str}}</option>
+                    {{#options}}
+                        <option value="{{label}}"{{#selected}} selected{{/selected}}>{{label}}</option>
+                    {{/options}}
+                </select>
+            {{/given}}
+        </div>
+    {{/regions}}
+    {{^readonly}}
+        <input type="hidden" name="{{inputname}}" value="{{answer}}" data-qtubio-answer>
+    {{/readonly}}
+    {{#error}}<div class="validationerror">{{error}}</div>{{/error}}
+</div>

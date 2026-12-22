@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Drawing of the template with the student's strands base by base below it, and tiles for bases and amino acids.
+- Amino acid tiles: all of them, or the right ones mixed with the distractors in `distractor_codons`.
+- New mode `plasmid`: students label genes, origins and restriction sites on a plasmid map, with distractors.
+- Drawings can be used with the keyboard alone, zoomed to 300%, and read with a screen reader.
+- `distractor_codons` is checked before saving. Before, it was accepted and ignored.
+
 ## 0.1.0
 
 First version, for testing only.

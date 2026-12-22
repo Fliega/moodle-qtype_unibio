@@ -14,9 +14,10 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Keeps the response of a biology question in step with what the student enters.
+ * Keeps the response of a biology question in step with what the student enters, and starts the drawing of the task.
  *
- * The response is one hidden field with JSON. The quiz watches it and saves it automatically.
+ * The form fields hold the answer. The drawing reads and writes them, so the question also works without it. The response is
+ * one hidden field with JSON. The quiz watches it and saves it automatically.
  *
  * @module     qtype_unibio/student_player
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
@@ -24,19 +25,50 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Log from 'core/log';
+import Pending from 'core/pending';
+import {getStrings} from 'core/str';
+import {start as startPlasmid} from 'qtype_unibio/plasmid_workspace';
+import {start as startSequence} from 'qtype_unibio/sequence_workspace';
+
+/** Functions that draw a task, by the name of the mode. */
+const WORKSPACES = {
+    plasmid: startPlasmid,
+    sequence: startSequence,
+};
+
+/** Strings the drawings use. They are loaded once, so that a lost connection does not matter later. */
+const STRINGS = ['cell', 'cellempty', 'cellplaced', 'cellremoved', 'chooseregion', 'regionempty', 'regionlabelled', 'zoomed'];
+
 /**
  * Copy the fields into the response.
  *
  * @param {HTMLElement} root Wrapper of the task.
  */
 const updateResponse = (root) => {
-    const steps = {};
-    root.querySelectorAll('[data-qtubio-step]').forEach((field) => {
+    const values = {};
+    root.querySelectorAll('[data-qtubio-field]').forEach((field) => {
         if (field.value.trim() !== '') {
-            steps[field.dataset.qtubioStep] = field.value;
+            values[field.dataset.qtubioField] = field.value;
         }
     });
-    root.querySelector('[data-qtubio-answer]').value = Object.keys(steps).length ? JSON.stringify({steps}) : '';
+    root.querySelector('[data-qtubio-answer]').value = Object.keys(values).length
+        ? JSON.stringify({[root.dataset.qtubioResponse]: values})
+        : '';
+};
+
+/**
+ * Draw the task.
+ *
+ * @param {HTMLElement} root Wrapper of the task.
+ * @returns {Promise<void>}
+ */
+const openWorkspace = async(root) => {
+    await getStrings(STRINGS.map((key) => ({key, component: 'qtype_unibio'})));
+    WORKSPACES[root.dataset.qtubioMode](root, JSON.parse(root.dataset.qtubioView));
+    root.querySelectorAll('[data-qtubio-workspace]').forEach((element) => {
+        element.hidden = false;
+    });
 };
 
 /**
@@ -49,7 +81,14 @@ export const init = (id) => {
     if (!root) {
         return;
     }
-    root.addEventListener('input', () => updateResponse(root));
-    // The browser may have restored the fields before this script ran.
-    updateResponse(root);
+    if (root.querySelector('[data-qtubio-answer]')) {
+        root.addEventListener('input', () => updateResponse(root));
+        root.addEventListener('change', () => updateResponse(root));
+        // The browser may have restored the fields before this script ran.
+        updateResponse(root);
+    }
+    const pending = new Pending('qtype_unibio/workspace');
+    openWorkspace(root)
+        .catch((error) => Log.error(error))
+        .finally(() => pending.resolve());
 };

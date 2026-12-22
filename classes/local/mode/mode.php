@@ -125,6 +125,8 @@ interface mode {
     /**
      * Data for the template qtype_unibio/<mode name>.
      *
+     * The entry "view" goes to the script that draws the task: the student view, with names in the language of the user.
+     *
      * @param array $definition Definition.
      * @param array $answer Clean answer.
      * @return array

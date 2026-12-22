@@ -23,7 +23,10 @@
     Context variables required for this template:
     * uniqid - Id of the wrapper.
     * template - Bases of the template strand.
-    * steps - List with id, label, hint and value.
+    * steps - List with id, label, hint, value and tiles.
+    * mode - Name of the mode.
+    * view - JSON for the script that draws the task.
+    * stagelabel, stagehelp - See the template qtype_unibio/stage.
     * readonly - Whether the question can no longer be answered.
     * inputname - Name of the hidden field.
     * answer - Saved response, empty if there is none.
@@ -34,24 +37,39 @@
         "uniqid": "question-1-1-unibio",
         "template": "TACGGCATGTTACGAATT",
         "steps": [
-            {"id": "mrna_strand", "label": "mRNA", "hint": "Bases only, for example AUGGCU", "value": "AUGCCG"}
+            {"id": "mrna_strand", "label": "mRNA", "hint": "Bases only, for example AUGGCU", "value": "AUGCCG",
+                "tiles": ["A", "U", "G", "C", "T"]}
         ],
+        "mode": "sequence",
+        "view": "{}",
+        "stagelabel": "Template strand and your sequences",
+        "stagehelp": "Select a cell and type a letter.",
         "readonly": false,
         "inputname": "q1:1_answer",
         "answer": "{}",
         "error": ""
     }
 }}
-<div class="qtubio-task" id="{{uniqid}}">
+<div class="qtubio-task" id="{{uniqid}}" data-qtubio-mode="{{mode}}" data-qtubio-response="steps" data-qtubio-view="{{view}}">
     <p class="mb-1" id="{{uniqid}}-template">{{#str}}templatestrand, qtype_unibio{{/str}}</p>
     <p class="qtubio-strand" dir="ltr" aria-labelledby="{{uniqid}}-template" role="group">3&prime;-{{template}}-5&prime;</p>
+    {{> qtype_unibio/stage }}
     {{#steps}}
         <div class="mb-3">
             <label for="{{uniqid}}-{{id}}">{{label}}</label>
             <input type="text" class="form-control qtubio-sequence" dir="ltr" id="{{uniqid}}-{{id}}" value="{{value}}"
-                data-qtubio-step="{{id}}" aria-describedby="{{uniqid}}-{{id}}-hint" autocomplete="off"
+                data-qtubio-field="{{id}}" aria-describedby="{{uniqid}}-{{id}}-hint" autocomplete="off"
                 autocapitalize="off" spellcheck="false" maxlength="2000"{{#readonly}} readonly{{/readonly}}>
             <div class="small" id="{{uniqid}}-{{id}}-hint">{{hint}}</div>
+            {{^readonly}}
+                <div class="qtubio-tiles mt-1" role="group" aria-label="{{#str}}tilesfor, qtype_unibio, {{label}}{{/str}}" dir="ltr"
+                    data-qtubio-workspace data-qtubio-tiles="{{id}}" hidden>
+                    {{#tiles}}
+                        <button type="button" class="btn btn-secondary btn-sm" data-qtubio-tile="{{.}}">{{.}}</button>
+                    {{/tiles}}
+                    <button type="button" class="btn btn-secondary btn-sm">{{#str}}removetile, qtype_unibio{{/str}}</button>
+                </div>
+            {{/readonly}}
         </div>
     {{/steps}}
     {{^readonly}}

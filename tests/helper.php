@@ -28,7 +28,7 @@ use qtype_unibio\local\starter;
 class qtype_unibio_test_helper extends question_test_helper {
     #[\Override]
     public function get_test_questions() {
-        return ['gene'];
+        return ['gene', 'plasmid'];
     }
 
     /**
@@ -48,6 +48,41 @@ class qtype_unibio_test_helper extends question_test_helper {
             'rules' => '',
             'cascadegrading' => 1,
             'hint' => [['text' => 'RNA has U instead of T.', 'format' => FORMAT_HTML]],
+        ];
+    }
+
+    /**
+     * Form data of a question with a plasmid map.
+     *
+     * @return stdClass
+     */
+    public function get_unibio_question_form_data_plasmid(): stdClass {
+        $data = $this->get_unibio_question_form_data_gene();
+        $data->name = 'Plasmid map';
+        $data->questiontext['text'] = 'Label the map.';
+        $data->definition = json::encode(self::plasmid(), true);
+        $data->cascadegrading = 0;
+        $data->hint = [];
+        return $data;
+    }
+
+    /**
+     * Definition of a plasmid map. It is made up; region 4 crosses the origin and its label is given.
+     *
+     * @return array
+     */
+    public static function plasmid(): array {
+        return [
+            'mode' => 'plasmid',
+            'name' => 'pDemo',
+            'length_bp' => 3000,
+            'features' => [
+                ['label' => 'AmpR', 'start_bp' => 1600, 'end_bp' => 2460, 'direction' => 'counterclockwise', 'weight' => 2],
+                ['label' => 'lacZ', 'start_bp' => 2800, 'end_bp' => 200, 'direction' => 'clockwise', 'given' => true],
+                ['label' => 'ori', 'start_bp' => 800, 'end_bp' => 1400],
+                ['label' => 'EcoRI', 'start_bp' => 396],
+            ],
+            'distractor_labels' => ['TetR', 'BamHI'],
         ];
     }
 }

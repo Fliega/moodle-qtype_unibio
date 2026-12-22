@@ -22,6 +22,7 @@ defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once($CFG->dirroot . '/question/engine/tests/helpers.php');
+require_once($CFG->dirroot . '/question/type/unibio/tests/helper.php');
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\qtype_unibio_question::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\qtype_unibio_renderer::class)]
@@ -48,14 +49,20 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
      * @param string $behaviour Behaviour.
      * @param array $data Form data to replace.
      * @param int $variant Variant.
+     * @param string $which Name of the test question.
      * @return \qtype_unibio_question
      */
-    private function start(string $behaviour, array $data = [], int $variant = 1): \qtype_unibio_question {
+    private function start(
+        string $behaviour,
+        array $data = [],
+        int $variant = 1,
+        string $which = 'gene'
+    ): \qtype_unibio_question {
         $this->resetAfterTest();
         $this->setAdminUser();
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $category = $generator->create_question_category();
-        $record = $generator->create_question('unibio', 'gene', ['category' => $category->id] + $data);
+        $record = $generator->create_question('unibio', $which, ['category' => $category->id] + $data);
         $question = \question_bank::load_question($record->id);
         $this->start_attempt_at_question($question, $behaviour, 10, $variant);
         return $question;
@@ -77,7 +84,7 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->check_current_state(\question_state::$todo);
         $this->render();
         $this->assertStringContainsString('TACGGCATGTTACGAATT', $this->currentoutput);
-        foreach ([self::MRNA, 'Pro', 'expected_sequence'] as $secret) {
+        foreach ([self::MRNA, self::CHAIN, 'expected_sequence'] as $secret) {
             $this->assertStringNotContainsString($secret, $this->currentoutput);
         }
 
@@ -108,6 +115,34 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertStringContainsString(get_string('errorcarried', 'qtype_unibio'), $this->currentoutput);
         $this->assertStringContainsString('Met-Pro-Tyr-Asn-Ala-STOP', $this->currentoutput);
         $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
+    public function test_plasmid_map(): void {
+        $this->start('deferredfeedback', [], 1, 'plasmid');
+        $this->render();
+        $this->assertStringContainsString('Region 4 (2800 to 200 bp, clockwise): <strong>lacZ</strong>', $this->currentoutput);
+        $this->assertSame(3, substr_count($this->currentoutput, '<select'));
+        $this->process_submission(['answer' => '{"regions": {"r1": "EcoRI", "r2": "TetR"}}']);
+        $this->check_current_state(\question_state::$invalid);
+        $this->process_submission(['answer' => '{"regions": {"r1": "EcoRI", "r2": "TetR", "r3": "AmpR"}}']);
+        $this->check_current_state(\question_state::$complete);
+        $this->render();
+        $this->assertMatchesRegularExpression('/<option value="TetR" selected>/', $this->currentoutput);
+        $this->finish();
+        $this->check_current_mark(7.5);
+        $this->render();
+        $this->assertStringContainsString('Region 2 (800 to 1400 bp): ori', $this->currentoutput);
+        $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
+    public function test_labels_are_escaped(): void {
+        $definition = \qtype_unibio_test_helper::plasmid();
+        $definition['features'][0]['label'] = '"><i>x</i>';
+        $definition['features'][1]['label'] = "'><b>y</b>";
+        $this->start('deferredfeedback', ['definition' => json_encode($definition)], 1, 'plasmid');
+        $this->render();
+        $this->assertStringNotContainsString('<i>x', $this->currentoutput);
+        $this->assertStringNotContainsString('<b>y', $this->currentoutput);
     }
 
     public function test_blank_and_broken_responses(): void {

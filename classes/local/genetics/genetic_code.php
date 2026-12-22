@@ -151,6 +151,17 @@ final class genetic_code {
     }
 
     /**
+     * All three-letter names in alphabetical order, with the stop codon at the end.
+     *
+     * @return string[]
+     */
+    public static function all_names(): array {
+        $names = array_values(array_diff(self::NAMES, [self::NAMES[self::STOP]]));
+        sort($names, SORT_STRING);
+        return [...$names, self::NAMES[self::STOP]];
+    }
+
+    /**
      * Three-letter names of a chain.
      *
      * @param string $chain One-letter codes.

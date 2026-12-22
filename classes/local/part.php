@@ -27,6 +27,9 @@ namespace qtype_unibio\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class part {
+    /** @var int Largest weight in a definition. */
+    private const MAX_WEIGHT = 1000;
+
     /**
      * Create a part.
      *
@@ -45,6 +48,16 @@ final class part {
         /** @var bool Whether an earlier error was carried forward. */
         public readonly bool $carried = false,
     ) {
+    }
+
+    /**
+     * Whether a value from a definition can be used as a weight.
+     *
+     * @param mixed $value Value.
+     * @return bool
+     */
+    public static function is_weight(mixed $value): bool {
+        return (is_int($value) || is_float($value)) && $value > 0 && $value <= self::MAX_WEIGHT;
     }
 
     /**

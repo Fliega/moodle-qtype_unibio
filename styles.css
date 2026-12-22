@@ -12,3 +12,116 @@
     width: 100%;
     max-width: 45rem;
 }
+
+.que.unibio .formulation .qtubio-label {
+    width: auto;
+    max-width: 100%;
+}
+
+.que.unibio .qtubio-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.que.unibio .qtubio-tiles[hidden] {
+    display: none;
+}
+
+/* The drawing scrolls inside this box, so the page itself never gets wider. */
+.que.unibio .qtubio-scroll {
+    max-height: 80vh;
+    overflow: auto;
+}
+
+/* The script sets the two variables. */
+.que.unibio .qtubio-stage {
+    display: block;
+    width: calc(clamp(40rem, 100%, var(--qtubio-width, 50rem)) * var(--qtubio-zoom, 1));
+    user-select: none;
+}
+
+.que.unibio .qtubio-stage text {
+    fill: var(--bs-body-color, #1d2125);
+    font-size: 14px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.que.unibio .qtubio-stage .qtubio-start {
+    text-anchor: start;
+}
+
+.que.unibio .qtubio-stage .qtubio-end {
+    text-anchor: end;
+}
+
+.que.unibio .qtubio-stage .qtubio-decoration text {
+    font-size: 12px;
+}
+
+.que.unibio .qtubio-shape {
+    fill: var(--bs-body-bg, #fff);
+    stroke: var(--bs-secondary-color, #6a737b);
+}
+
+.que.unibio .qtubio-empty .qtubio-shape {
+    stroke-dasharray: 3 2;
+}
+
+.que.unibio .qtubio-line,
+.que.unibio .qtubio-leader,
+.que.unibio .qtubio-arc,
+.que.unibio .qtubio-site {
+    fill: none;
+    stroke: var(--bs-secondary-color, #6a737b);
+}
+
+.que.unibio .qtubio-site {
+    stroke-width: 4;
+}
+
+.que.unibio .qtubio-arrow {
+    fill: var(--bs-secondary-color, #6a737b);
+}
+
+.que.unibio .qtubio-item {
+    outline: none;
+}
+
+.que.unibio .qtubio-item[role="button"] {
+    cursor: pointer;
+}
+
+/* The selected item, which tiles and letters go to. */
+.que.unibio .qtubio-item[aria-current] .qtubio-shape {
+    stroke: var(--bs-link-color, #0f6cbf);
+    stroke-width: 2;
+    stroke-dasharray: none;
+}
+
+.que.unibio .qtubio-item[aria-current] .qtubio-arc,
+.que.unibio .qtubio-item[aria-current] .qtubio-site,
+.que.unibio .qtubio-item[aria-current] .qtubio-leader {
+    stroke: var(--bs-link-color, #0f6cbf);
+}
+
+.que.unibio .qtubio-item[aria-current] .qtubio-arrow {
+    fill: var(--bs-link-color, #0f6cbf);
+}
+
+.que.unibio .qtubio-item:focus .qtubio-shape {
+    stroke: var(--bs-body-color, #1d2125);
+    stroke-width: 3;
+    stroke-dasharray: none;
+}
+
+.que.unibio .qtubio-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

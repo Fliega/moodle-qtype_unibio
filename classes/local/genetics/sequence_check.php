@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\genetics;
 
+use qtype_unibio\local\part;
+
 /**
  * Finds problems in the definition of a transcription and translation task.
  *
@@ -52,7 +54,7 @@ final class sequence_check {
         if (!is_array($steps) || !array_is_list($steps) || !$steps || count($steps) > self::MAX_STEPS) {
             return [self::message('steps', self::MAX_STEPS)];
         }
-        $problems = [];
+        $problems = self::is_residue_list($definition['distractor_codons'] ?? []) ? [] : [self::message('distractorcodons')];
         $ids = [];
         foreach ($steps as $index => $step) {
             $problem = self::step_problem($step, $ids);
@@ -84,10 +86,12 @@ final class sequence_check {
         if (($step['polarity'] ?? '5_to_3') !== '5_to_3') {
             return self::message('polarity');
         }
-        if (!self::is_number($step['weight'] ?? 1, 1000) || ($step['weight'] ?? 1) <= 0) {
+        if (!part::is_weight($step['weight'] ?? 1)) {
             return self::message('weight');
         }
-        return self::is_number($step['minimum_similarity'] ?? 0, 1) ? null : self::message('minimumsimilarity');
+        $minimum = $step['minimum_similarity'] ?? 0;
+        $valid = (is_int($minimum) || is_float($minimum)) && $minimum >= 0 && $minimum <= 1;
+        return $valid ? null : self::message('minimumsimilarity');
     }
 
     /**
@@ -163,14 +167,17 @@ final class sequence_check {
     }
 
     /**
-     * Whether a value is a number from 0 to a limit.
+     * Whether a value is a list of names of amino acids.
      *
      * @param mixed $value Value.
-     * @param float $limit Largest accepted number.
      * @return bool
      */
-    private static function is_number(mixed $value, float $limit): bool {
-        return (is_int($value) || is_float($value)) && $value >= 0 && $value <= $limit;
+    private static function is_residue_list(mixed $value): bool {
+        if (!is_array($value) || !array_is_list($value)) {
+            return false;
+        }
+        $known = array_filter($value, static fn(mixed $name): bool => is_string($name) && genetic_code::code($name) !== null);
+        return count($known) === count($value);
     }
 
     /**

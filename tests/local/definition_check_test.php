@@ -66,6 +66,8 @@ final class definition_check_test extends \advanced_testcase {
             'no template' => [['template_dna_3_to_5' => null], 'error:template'],
             'RNA as template' => [['template_dna_3_to_5' => 'UACGGC'], 'error:template'],
             'long template' => [['template_dna_3_to_5' => str_repeat('A', 601)], 'error:template'],
+            'distractors are text' => [['distractor_codons' => 'Val'], 'error:distractorcodons'],
+            'unknown distractor' => [['distractor_codons' => ['Val', 'Xyz']], 'error:distractorcodons'],
             'steps are text' => [['steps' => 'none'], 'error:steps'],
             'no id' => [['steps' => [['step_id' => '']]], 'error:stepid'],
             'same id' => [['steps' => [1 => ['step_id' => 'mrna_strand']]], 'error:stepid'],

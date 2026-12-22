@@ -35,6 +35,9 @@ final class sequence_task {
     /** @var array<string, sequence_step> Steps by id. */
     public readonly array $steps;
 
+    /** @var string[] Names of amino acids offered next to the right ones; empty to offer all. */
+    private readonly array $distractors;
+
     /** @var string mRNA made from the template. */
     private readonly string $mrna;
 
@@ -46,6 +49,7 @@ final class sequence_task {
     public function __construct(array $definition) {
         $this->template = self::clean_bases($definition['template_dna_3_to_5']);
         $this->mrna = genetic_code::transcribe($this->template);
+        $this->distractors = $definition['distractor_codons'] ?? [];
         $sources = [];
         foreach ($definition['steps'] as $data) {
             if (isset($data['cascade_target'])) {
@@ -67,6 +71,27 @@ final class sequence_task {
      */
     public function expected(sequence_step $step): string {
         return $step->kind === sequence_step::MRNA ? $this->mrna : $this->translate($this->mrna);
+    }
+
+    /**
+     * The tiles a step is built from.
+     *
+     * Bases include T, which is right in DNA only. Amino acids are all there are, unless the teacher names distractors.
+     *
+     * @param sequence_step $step Step.
+     * @return string[] In an order that does not depend on the right answer.
+     */
+    public function tiles(sequence_step $step): array {
+        if ($step->kind === sequence_step::MRNA) {
+            return ['A', 'U', 'G', 'C', 'T'];
+        }
+        $names = genetic_code::all_names();
+        if (!$this->distractors) {
+            return $names;
+        }
+        // The stop codon is always there, so that a missing tile does not tell that the chain has no end.
+        $codes = $this->expected($step) . self::encode_residues($this->distractors) . genetic_code::STOP;
+        return array_values(array_intersect($names, genetic_code::names($codes)));
     }
 
     /**

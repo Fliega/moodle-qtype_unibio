@@ -36,14 +36,14 @@ class qtype_unibio_renderer extends qtype_renderer {
 
         $data = $question->get_mode()->export_for_template($definition, $answer) + [
             'uniqid' => $id,
+            'mode' => $question->biomode,
             'readonly' => (bool)$options->readonly,
             'inputname' => $qa->get_qt_field_name('answer'),
             'answer' => $answer ? json::encode($answer) : '',
             'error' => $qa->get_state() === question_state::$invalid ? $question->get_validation_error($response) : '',
         ];
-        if (!$options->readonly) {
-            $this->page->requires->js_call_amd('qtype_unibio/student_player', 'init', [$id]);
-        }
+        $data['view'] = json::encode($data['view']);
+        $this->page->requires->js_call_amd('qtype_unibio/student_player', 'init', [$id]);
         return html_writer::div($question->format_questiontext($qa), 'qtext')
             . $this->render_from_template('qtype_unibio/' . $question->biomode, $data);
     }

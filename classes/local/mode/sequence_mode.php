@@ -74,7 +74,12 @@ final class sequence_mode implements mode {
         $task = new sequence_task($definition);
         $steps = [];
         foreach ($task->steps as $step) {
-            $steps[] = ['id' => $step->id, 'kind' => $step->kind, 'label' => $step->label];
+            $steps[] = [
+                'id' => $step->id,
+                'kind' => $step->kind,
+                'label' => $step->label,
+                'tiles' => $task->tiles($step),
+            ];
         }
         return ['mode' => 'sequence', 'template' => $task->template, 'steps' => $steps];
     }
@@ -156,16 +161,29 @@ final class sequence_mode implements mode {
     #[\Override]
     public function export_for_template(array $definition, array $answer): array {
         $view = $this->student_view($definition);
+        $view['templatetrack'] = [
+            'name' => get_string('templatestrand', 'qtype_unibio'),
+            'caption' => get_string('caption:template', 'qtype_unibio'),
+        ];
         $steps = [];
-        foreach ((new sequence_task($definition))->steps as $id => $step) {
+        foreach (array_values((new sequence_task($definition))->steps) as $index => $step) {
+            $view['steps'][$index]['name'] = self::label($step);
+            $view['steps'][$index]['caption'] = get_string('caption:' . $step->kind, 'qtype_unibio');
             $steps[] = [
-                'id' => $id,
+                'id' => $step->id,
                 'label' => self::label($step),
+                'tiles' => $view['steps'][$index]['tiles'],
                 'hint' => get_string('hint:' . $step->kind, 'qtype_unibio'),
-                'value' => self::text($answer['steps'][$id] ?? ''),
+                'value' => self::text($answer['steps'][$step->id] ?? ''),
             ];
         }
-        return ['template' => $view['template'], 'steps' => $steps];
+        return [
+            'view' => $view,
+            'stagelabel' => get_string('sequencestage', 'qtype_unibio'),
+            'stagehelp' => get_string('stagehelp:sequence', 'qtype_unibio'),
+            'template' => $view['template'],
+            'steps' => $steps,
+        ];
     }
 
     /**

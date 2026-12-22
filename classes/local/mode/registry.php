@@ -30,6 +30,7 @@ final class registry {
     /** @var array<string, class-string<mode>> Modes by name. */
     private const MODES = [
         'sequence' => sequence_mode::class,
+        'plasmid' => plasmid_mode::class,
     ];
 
     /**

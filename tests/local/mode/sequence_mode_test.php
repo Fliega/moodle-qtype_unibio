@@ -131,12 +131,29 @@ final class sequence_mode_test extends \advanced_testcase {
     }
 
     public function test_student_view_has_no_answers(): void {
-        $definition = starter::definition() + ['distractor_codons' => ['Val'], 'note' => 'secret'];
+        $definition = starter::definition() + ['note' => 'secret'];
         $view = json_encode((new sequence_mode())->student_view($definition));
-        foreach (['AUGCCG', 'Met', 'expected', 'weight', 'secret', 'Val', 'cascade'] as $text) {
+        foreach (['AUGCCG', 'expected', 'weight', 'secret', 'cascade'] as $text) {
             $this->assertStringNotContainsString($text, $view);
         }
         $this->assertStringContainsString('TACGGCATGTTACGAATT', $view);
+    }
+
+    public function test_tiles(): void {
+        $mode = new sequence_mode();
+        $definition = starter::definition();
+        [$bases, $residues] = array_column($mode->student_view($definition)['steps'], 'tiles');
+        $this->assertSame(['A', 'U', 'G', 'C', 'T'], $bases);
+        $this->assertCount(21, $residues);
+        // Without distractors the tiles are the same for every gene.
+        $other = array_merge($definition, ['template_dna_3_to_5' => 'TACATT']);
+        $this->assertSame($residues, $mode->student_view($other)['steps'][1]['tiles']);
+        // With distractors there are fewer, in an order that says nothing about the chain.
+        $definition['distractor_codons'] = ['trp', 'Val', 'Met'];
+        $tiles = $mode->student_view($definition)['steps'][1]['tiles'];
+        $this->assertSame(['Ala', 'Asn', 'Met', 'Pro', 'Trp', 'Tyr', 'Val', 'STOP'], $tiles);
+        $open = array_merge($definition, ['template_dna_3_to_5' => 'TACGGC']);
+        $this->assertSame(['Met', 'Pro', 'Trp', 'Val', 'STOP'], $mode->student_view($open)['steps'][1]['tiles']);
     }
 
     public function test_variants_are_genes_that_can_be_solved(): void {
