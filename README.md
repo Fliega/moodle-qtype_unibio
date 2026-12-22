@@ -7,8 +7,14 @@
 A Moodle question type for biology tasks, graded on the server with partial credit. It needs no other services and makes
 no calls to other sites, so it also works in Safe Exam Browser.
 
-**Early version (alpha):** it offers molecular genetics, plasmid maps, labels on images, pathways, trees, gels, enzyme
-kinetics and clinical cases. Do not use it in real exams yet.
+It offers molecular genetics, plasmid maps, labels on images, pathways, trees, gels, enzyme kinetics and clinical cases. Before
+an exam, try your questions in a practice quiz on the devices your students use.
+
+| | |
+| --- | --- |
+| ![Drawing of a nephron with labels](docs/screenshots/anatomy.png) | ![Pathway with activating and inhibiting arrows](docs/screenshots/pathway.png) |
+| ![Strands of DNA, mRNA and amino acids in columns](docs/screenshots/sequence.png) | ![Gel with a ladder and bands](docs/screenshots/gel.png) |
+| ![Tree of vertebrates with traits on its branches](docs/screenshots/tree.png) | ![Points and curves of an enzyme with and without inhibitor](docs/screenshots/kinetics.png) |
 
 ## What it does
 
@@ -23,13 +29,14 @@ kinetics and clinical cases. Do not use it in real exams yet.
 - **Clinical cases:** students order tests for a patient, read the results and choose a diagnosis. Needless tests can cost marks.
 - **Partial credit:** each step is compared by edit distance, so one wrong or missing base costs little.
 - **Errors carried forward:** if set, a student who makes a mistake in the mRNA but translates that mRNA correctly gets
-  full marks for the translation.
+  full marks for the translation, unless the mistake makes the chain shorter.
 - **Random variants:** one rule gives 100 different genes of the length you choose. A variant is always the same gene.
 - **Checked answer keys:** a question cannot be saved with an expected sequence that does not follow from the template.
 - **No answers in the page:** the browser gets the task and the tiles to choose from, but not which one is right.
 - **Protected images:** students get a copy without hidden data, slightly tilted if wanted, with an optional watermark.
 - **Safe against lost connections:** answers that did not reach the server come back when the page is opened again.
 - **Interaction log:** if you choose it, each step of a student is recorded for questions about a grade.
+- **Response analysis:** the statistics of a quiz show what students did with each part, and how often known mistakes were made.
 - **Visual editor:** teachers fill in fields, drag areas on the image and see the student view while they work.
 - **Templates:** 51 tasks to start from, 31 of them with a drawing, from the animal cell to the nephron.
 - **Accessible:** everything in a drawing can be done with the keyboard or in ordinary form fields, and is announced to
@@ -379,8 +386,28 @@ right areas on the images if the right answer may be shown.
 The minimum of 0.6 for mRNA is there because two unrelated strands of four bases still agree in about half of their
 positions. A step below its minimum scores 0 and carries nothing forward.
 
-With errors carried forward, a mistake that puts a stop codon early in the mRNA also makes the right chain for it shorter.
-Full marks for a short chain are then possible.
+With errors carried forward, a mistake that puts a stop codon early in the mRNA also makes the right chain for it shorter. The
+score is then multiplied by the share of amino acids that are left: a chain cut from ten to two amino acids earns at most 20% of the
+step, unless it scores more when compared with the right chain. A chain that gets longer costs nothing.
+
+## Response analysis
+
+The statistics report of a quiz (*Results > Statistics*, then the name of the question) lists each part of the task, what can happen
+to it, and how many students did that.
+
+| Task | Parts and outcomes |
+| --- | --- |
+| Sequence | Each step: right, partly right, wrong, missing. For mRNA also T instead of U and wrong direction; for a chain also graded with the student's own mRNA |
+| Plasmid map | Each region: right, wrong with the label chosen, missing |
+| Anatomy | Each label: right, in the area of another label (which one), outside of all areas, missing. Distractors: used or not |
+| Pathway | Each connection: right, wrong kind, wrong direction, missing. Each entry of `misconceptions`: made or not |
+| Tree | Each group and trait: right, wrong or missing. Distractors: used or not |
+| Gel | Each band: right or missing |
+| Kinetics | Each number: right, too low, too high, missing |
+| Clinical case | The diagnosis, and for each test whether it was ordered |
+
+The part `extra` has everything else a student added, such as wrong connections, groups and bands. Parts are named after the entries of
+the definition, *Partial credit* is the share of the marks before deductions. Random variants are counted together.
 
 ## Protection of images
 

@@ -75,6 +75,15 @@ final class quantity {
     }
 
     /**
+     * Name that is the same in every language, for statistics.
+     *
+     * @return string
+     */
+    public function code(): string {
+        return rtrim($this->title . ' ' . preg_replace('/^[cs]\d+/', '', $this->id));
+    }
+
+    /**
      * Whether a number is close enough.
      *
      * @param float $value Number of the student.

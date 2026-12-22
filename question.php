@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\image\shown_image;
@@ -173,6 +174,24 @@ class qtype_unibio_question extends question_graded_automatically {
     public function grade_response(array $response) {
         $fraction = part::fraction($this->grade_parts($response));
         return [$fraction, question_state::graded_state_for_fraction($fraction)];
+    }
+
+    #[\Override]
+    public function classify_response(array $response) {
+        $answer = $this->get_answer($response);
+        return array_map(static fn(analysed_part $part): question_classified_response => $answer
+            ? $part->classified()
+            : question_classified_response::no_response(), $this->analyse($answer));
+    }
+
+    /**
+     * What a student did with each part of the task.
+     *
+     * @param array $answer Clean answer; without one, the parts still tell what can happen.
+     * @return array<string, analysed_part> Parts by name.
+     */
+    public function analyse(array $answer): array {
+        return analysed_part::by_name($this->get_mode()->analyse($this->get_definition(), $answer, $this->cascadegrading));
     }
 
     #[\Override]

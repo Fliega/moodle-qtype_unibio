@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\mode;
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\kinetics\kinetics_check;
 use qtype_unibio\local\kinetics\kinetics_task;
@@ -106,6 +107,24 @@ final class kinetics_mode implements mode {
             $value = $answer['values'][$id] ?? null;
             $right = $value !== null && $quantity->accepts((float)$value);
             $parts[] = new part($quantity->name, $right ? 1.0 : 0.0, $quantity->weight);
+        }
+        return $parts;
+    }
+
+    #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        $quantities = (new kinetics_task($definition))->quantities;
+        $total = array_sum(array_column($quantities, 'weight'));
+        $parts = [];
+        foreach ($quantities as $id => $quantity) {
+            $outcomes = ['right' => 1, 'low' => 0, 'high' => 0, 'none' => 0];
+            $part = new analysed_part($quantity->code(), $quantity->weight / $total, $outcomes);
+            $value = $answer['values'][$id] ?? null;
+            $parts[] = match (true) {
+                $value === null => $part->found('none'),
+                $quantity->accepts((float)$value) => $part->found('right', $value),
+                default => $part->found($value < $quantity->expected ? 'low' : 'high', $value),
+            };
         }
         return $parts;
     }

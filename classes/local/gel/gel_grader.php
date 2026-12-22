@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\gel;
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\part;
 
 /**
@@ -41,6 +42,12 @@ final class gel_grader {
     /** @var float Weight of the bands that are missing. */
     private float $missingweight = 0.0;
 
+    /** @var analysed_part[] Each band of the gel for the statistics. */
+    private array $bands = [];
+
+    /** @var float Weight of all bands. */
+    private readonly float $total;
+
     /**
      * Grade an answer.
      *
@@ -51,7 +58,8 @@ final class gel_grader {
     public function __construct(gel_task $task, array $answer, float $penalty) {
         $lanes = $task->open_lanes();
         $count = array_sum(array_map(static fn(lane $lane): int => count($lane->bands), $lanes));
-        $deduction = $penalty * array_sum(array_column($lanes, 'weight')) / $count;
+        $this->total = array_sum(array_column($lanes, 'weight'));
+        $deduction = $penalty * $this->total / $count;
         foreach ($lanes as $id => $lane) {
             $this->grade_lane($task, $lane, $task->read_bands($answer[$id] ?? null), $deduction);
         }
@@ -69,8 +77,12 @@ final class gel_grader {
         $weight = $lane->weight / count($lane->bands);
         foreach ($lane->bands as $size) {
             $distance = $task->distance($size);
+            $name = substr($lane->id, 1) . ': ' . $lane->title . ', ' . $size . ' bp';
+            $band = new analysed_part($name, $weight / $this->total, ['right' => 1, 'none' => 0]);
+            $this->bands[] = $band;
             $close = array_filter($given, static fn(int $band): bool => abs($band - $distance) <= $lane->tolerance);
             if (!$close) {
+                $band->found('none');
                 $this->missing++;
                 $this->missingweight += $weight;
                 continue;
@@ -78,6 +90,7 @@ final class gel_grader {
             // A second band at the same place is one too many.
             $index = array_key_first($close);
             $this->right[] = new part(self::name($lane, $given[$index]), 1.0, $weight);
+            $band->found('right');
             unset($given[$index]);
         }
         foreach ($given as $band) {
@@ -94,6 +107,17 @@ final class gel_grader {
      */
     private static function name(lane $lane, int $distance): string {
         return get_string('bandat', 'qtype_unibio', ['lane' => $lane->label, 'distance' => $distance]);
+    }
+
+    /**
+     * Each band of the gel and the bands that do not belong there, for the statistics.
+     *
+     * @return analysed_part[]
+     */
+    public function analysis(): array {
+        $extra = new analysed_part('extra', 0.0, ['used' => 0, 'unused' => 0]);
+        $names = implode('; ', array_column($this->extra, 'label'));
+        return [...$this->bands, $extra->found($names === '' ? 'unused' : 'used', $names)];
     }
 
     /**

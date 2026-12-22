@@ -22,6 +22,7 @@ use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\image\layer;
 use qtype_unibio\local\part;
 use qtype_unibio\local\pathway\edge;
+use qtype_unibio\local\pathway\pathway_analysis;
 use qtype_unibio\local\pathway\pathway_check;
 use qtype_unibio\local\pathway\pathway_task;
 
@@ -109,6 +110,12 @@ final class pathway_mode implements image_mode {
             $parts[] = new part(get_string('missingedges', 'qtype_unibio', count($missing)), 0.0, array_sum($missing));
         }
         return $parts;
+    }
+
+    #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        $task = new pathway_task($definition);
+        return (new pathway_analysis($task, self::edges($task, $answer)))->parts();
     }
 
     #[\Override]

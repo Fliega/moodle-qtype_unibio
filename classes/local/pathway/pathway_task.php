@@ -39,7 +39,7 @@ final class pathway_task {
     public readonly array $weights;
 
     /** @var array[] Known mistakes: pairs of an edge and the feedback on it. */
-    private readonly array $misconceptions;
+    public readonly array $misconceptions;
 
     /**
      * Read a checked definition.
@@ -81,11 +81,21 @@ final class pathway_task {
      */
     public function feedback(edge $edge): string {
         foreach ($this->misconceptions as [$mistake, $feedback]) {
-            if ($mistake->pair() === $edge->pair() && in_array($mistake->kind, [null, $edge->kind], true)) {
+            if ($mistake->covers($edge)) {
                 return $feedback;
             }
         }
         return '';
+    }
+
+    /**
+     * An edge with signs instead of words, for statistics.
+     *
+     * @param edge $edge Edge.
+     * @return string
+     */
+    public function code(edge $edge): string {
+        return $this->nodes[$edge->from]['label'] . ' ' . $edge->sign() . ' ' . $this->nodes[$edge->to]['label'];
     }
 
     /**

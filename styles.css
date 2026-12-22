@@ -331,6 +331,18 @@
     color: #1d2125;
 }
 
+/* High contrast modes of the system change texts and fields, but not shapes in a drawing. */
+@media (forced-colors: active) {
+    .que.unibio .qtubio-stage {
+        --bs-body-bg: Canvas;
+        --bs-body-color: CanvasText;
+        --bs-secondary-color: CanvasText;
+        --bs-tertiary-bg: Canvas;
+        --bs-link-color: Highlight;
+        forced-color-adjust: none;
+    }
+}
+
 /* The editor. Its drawing and its preview are inside .que.unibio, so the rules above apply to them. */
 .qtubio-editor .qtubio-bar {
     display: flex;

@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\definition_check;
 use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\image\watermark;
@@ -114,6 +115,18 @@ class qtype_unibio extends question_type {
     #[\Override]
     public function get_random_guess_score($questiondata) {
         return 0;
+    }
+
+    #[\Override]
+    public function get_possible_responses($questiondata) {
+        $parts = $this->make_question($questiondata)->analyse([]);
+        return array_map(static fn(analysed_part $part): array => $part->possible(), $parts);
+    }
+
+    #[\Override]
+    public function break_down_stats_and_response_analysis_by_variant($questiondata) {
+        // With 100 variants, each one would have only a few answers. Parts and outcomes are the same for all of them.
+        return false;
     }
 
     #[\Override]

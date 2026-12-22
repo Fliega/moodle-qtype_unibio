@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\mode;
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\genetics\genetic_code;
 use qtype_unibio\local\genetics\sequence_check;
@@ -123,7 +124,18 @@ final class sequence_mode implements mode {
 
     #[\Override]
     public function grade(array $definition, array $answer, bool $cascade, float $penalty = 0.0): array {
-        $task = new sequence_task($definition);
+        return array_values(self::grade_steps(new sequence_task($definition), $answer, $cascade));
+    }
+
+    /**
+     * Scores of the steps.
+     *
+     * @param sequence_task $task Task.
+     * @param array $answer Clean answer.
+     * @param bool $cascade Whether errors are carried forward.
+     * @return array<string, part> Parts by the id of the step.
+     */
+    private static function grade_steps(sequence_task $task, array $answer, bool $cascade): array {
         $given = $answer['steps'] ?? [];
         $parts = [];
         foreach ($task->steps as $id => $step) {
@@ -133,13 +145,36 @@ final class sequence_mode implements mode {
             $carried = false;
             // A source step that is too far off scores 0 and carries nothing forward.
             if ($cascade && $step->source !== null && $parts[$step->source]->score > 0) {
-                $own = self::score($step, $task->translate($given[$step->source]), $sequence);
+                $chain = $task->translate($given[$step->source]);
+                $own = self::score($step, $chain, $sequence) * sequence_task::share_of_length($task->expected($step), $chain);
                 $carried = $own > $score;
                 $score = max($score, $own);
             }
             $parts[$id] = new part(self::label($step), $score, $step->weight, $carried);
         }
-        return array_values($parts);
+        return $parts;
+    }
+
+    #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        $task = new sequence_task($definition);
+        $scores = self::grade_steps($task, $answer, $cascade);
+        $total = array_sum(array_column($scores, 'weight'));
+        $parts = [];
+        foreach ($task->steps as $id => $step) {
+            $ismrna = $step->kind === sequence_step::MRNA;
+            $special = $ismrna ? ['thymine' => 0.5, 'reversed' => 0] : ['carried' => 1];
+            $outcomes = ['right' => 1] + $special + ['close' => 0.5, 'wrong' => 0, 'none' => 0];
+            $part = new analysed_part($step->label ?: $step->id, $step->weight / $total, $outcomes);
+            $given = $answer['steps'][$id] ?? null;
+            if ($given === null) {
+                $parts[] = $part->found('none');
+                continue;
+            }
+            $outcome = self::outcome($scores[$id], $task->expected($step), $given);
+            $parts[] = $part->found($outcome, self::text($given), $scores[$id]->score);
+        }
+        return $parts;
     }
 
     #[\Override]
@@ -200,6 +235,24 @@ final class sequence_mode implements mode {
         }
         $similarity = sequence_task::similarity($expected, $given);
         return $similarity < $step->minimum ? 0.0 : $similarity;
+    }
+
+    /**
+     * What happened to a step that has an answer.
+     *
+     * @param part $part Score of the step.
+     * @param string $expected Right sequence.
+     * @param string|string[] $given Sequence of the student.
+     * @return string Id of an outcome, see {@see analysed_part}.
+     */
+    private static function outcome(part $part, string $expected, string|array $given): string {
+        return match (true) {
+            $part->carried => 'carried',
+            $part->score >= 1 => 'right',
+            $given === strtr($expected, 'U', 'T') => 'thymine',
+            $given === strrev($expected) => 'reversed',
+            default => $part->score > 0 ? 'close' : 'wrong',
+        };
     }
 
     /**

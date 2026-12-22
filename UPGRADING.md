@@ -2,6 +2,16 @@
 
 Notes for developers and site administrators moving between versions of UniBio.
 
+## 1.0.0
+
+No changes to the database. With errors carried forward, the score of a chain that an early stop codon made shorter is now multiplied by
+the share of amino acids that are left. Stored grades stay as they are until an attempt is regraded.
+
+- The interface `local\mode\mode` has a new method, `analyse()`. It returns the parts of the response analysis, also for an empty answer.
+  Each kind of outcome needs a string `outcome:<id>`.
+- The report stores the names of parts, so they must not come from language strings.
+- The analysis of all random variants is shown together.
+
 ## 0.9.0
 
 One new column, `interactionlog`, in `qtype_unibio_options`, and a new table, `qtype_unibio_telemetry`. Existing questions have no

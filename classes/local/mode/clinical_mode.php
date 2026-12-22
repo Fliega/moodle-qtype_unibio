@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\mode;
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\clinical\assay;
 use qtype_unibio\local\clinical\clinical_case;
 use qtype_unibio\local\clinical\clinical_check;
@@ -111,6 +112,24 @@ final class clinical_mode implements order_mode {
         // Names of missing tests would be hints between two tries.
         if ($missing) {
             $parts[] = new part(get_string('missingtests', 'qtype_unibio', count($missing)), 0.0, array_sum($missing));
+        }
+        return $parts;
+    }
+
+    #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        $case = new clinical_case($definition);
+        $total = $case->weight + array_sum(array_column($case->required(), 'weight'));
+        $diagnosis = new analysed_part('diagnosis', $case->weight / $total, ['right' => 1, 'wrong' => 0, 'none' => 0]);
+        $given = $answer['case']['diagnosis'] ?? null;
+        $given === null
+            ? $diagnosis->found('none')
+            : $diagnosis->found($given === $case->expected ? 'right' : 'wrong', $case->diagnoses[$given]);
+        $parts = [$diagnosis];
+        foreach ($case->assays as $id => $assay) {
+            $share = $assay->required ? $assay->weight / $total : 0.0;
+            $part = new analysed_part($assay->name, $share, ['ordered' => 1, 'notordered' => 0]);
+            $parts[] = $part->found(in_array($id, $answer[self::ORDERS] ?? [], true) ? 'ordered' : 'notordered');
         }
         return $parts;
     }

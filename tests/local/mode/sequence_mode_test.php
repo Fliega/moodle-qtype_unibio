@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace qtype_unibio\local\mode;
 
 use qtype_unibio\local\deterministic_rng;
+use qtype_unibio\local\genetics\sequence_task;
 use qtype_unibio\local\part;
 use qtype_unibio\local\starter;
 
@@ -99,6 +100,23 @@ final class sequence_mode_test extends \advanced_testcase {
         $this->assertSame(0.0, $this->grade('TACGGCATGTTACGAATT', '')[0]->score);
         // A chain without an mRNA is graded on its own.
         $this->assertSame([0.0, 1.0], array_column($this->grade('', 'Met-Pro-Tyr-Asn-Ala-STOP'), 'score'));
+    }
+
+    public function test_early_stop_codon_does_not_give_full_marks(): void {
+        // CCG became UAG: one amino acid instead of five.
+        [$mrna, $chain] = $this->grade('AUGUAGUACAAUGCUUAA', 'Met-STOP');
+        $this->assertEqualsWithDelta(16 / 18, $mrna->score, 1e-9);
+        // Two of six codes agree with the right chain, which is better than one fifth.
+        $this->assertEqualsWithDelta(2 / 6, $chain->score, 1e-9);
+        $this->assertFalse($chain->carried);
+        // GCU became UAG: four amino acids, one of them wrong because of the mRNA.
+        [, $chain] = $this->grade('AUGCAGUACAAUUAGUAA', 'Met-Gln-Tyr-Asn-STOP');
+        $this->assertEqualsWithDelta(4 / 5, $chain->score, 1e-9);
+        $this->assertTrue($chain->carried);
+        // A stop codon that is lost makes the chain longer, which costs nothing.
+        [, $chain] = $this->grade('AUGCCGUACAAUGCUCAA', 'Met-Pro-Tyr-Asn-Ala-Gln');
+        $this->assertSame(1.0, $chain->score);
+        $this->assertSame(0.0, sequence_task::share_of_length('MP*', '*'));
     }
 
     public function test_unknown_names_never_match(): void {

@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\mode;
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\part;
 
@@ -105,6 +106,18 @@ interface mode {
      * @return part[]
      */
     public function grade(array $definition, array $answer, bool $cascade, float $penalty = 0.0): array;
+
+    /**
+     * What a student did with each part of the task, for the statistics of a quiz.
+     *
+     * Parts and their outcomes depend on the definition only. Deductions are not shown, because they belong to no part.
+     *
+     * @param array $definition Definition.
+     * @param array $answer Clean answer; it may be empty.
+     * @param bool $cascade Whether errors are carried forward.
+     * @return analysed_part[] Always the same parts in the same order.
+     */
+    public function analyse(array $definition, array $answer, bool $cascade): array;
 
     /**
      * An answer as plain text for reports.

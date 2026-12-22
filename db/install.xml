@@ -8,7 +8,7 @@
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="biomode" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="sequence" SEQUENCE="false" COMMENT="sequence, plasmid, anatomy, pathway, tree, gel_kinetics or clinical"/>
+        <FIELD NAME="biomode" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="sequence" SEQUENCE="false" COMMENT="sequence, plasmid, anatomy, pathway, tree, gel, kinetics or clinical"/>
         <FIELD NAME="canvaswidth" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="800" SEQUENCE="false"/>
         <FIELD NAME="canvasheight" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="600" SEQUENCE="false"/>
         <FIELD NAME="definition" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="JSON definition of the task, with the answer key"/>

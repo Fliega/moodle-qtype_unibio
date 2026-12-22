@@ -101,6 +101,11 @@ final class gel_mode implements mode {
     }
 
     #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        return (new gel_grader(new gel_task($definition), $answer['lanes'] ?? [], 0.0))->analysis();
+    }
+
+    #[\Override]
     public function summarise(array $definition, array $answer): string {
         $task = new gel_task($definition);
         $texts = [];

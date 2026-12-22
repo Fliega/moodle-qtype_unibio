@@ -95,11 +95,30 @@ final class edge {
     }
 
     /**
+     * Whether another edge is the same one. Without a kind, this edge stands for both kinds.
+     *
+     * @param self $edge Edge of a student.
+     * @return bool
+     */
+    public function covers(self $edge): bool {
+        return $this->pair() === $edge->pair() && in_array($this->kind, [null, $edge->kind], true);
+    }
+
+    /**
+     * Sign of the kind.
+     *
+     * @return string Both signs if the edge has no kind.
+     */
+    public function sign(): string {
+        return array_search($this->kind, self::SIGNS, true) ?: '-> / -|';
+    }
+
+    /**
      * The edge as it is stored in answers.
      *
      * @return string
      */
     public function text(): string {
-        return $this->from . ' ' . array_search($this->kind, self::SIGNS, true) . ' ' . $this->to;
+        return $this->from . ' ' . $this->sign() . ' ' . $this->to;
     }
 }

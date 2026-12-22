@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\mode;
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\deterministic_rng;
 use qtype_unibio\local\part;
 use qtype_unibio\local\plasmid\plasmid_check;
@@ -100,6 +101,22 @@ final class plasmid_mode implements mode {
         foreach ((new plasmid_map($definition))->open_regions() as $id => $region) {
             $score = ($answer['regions'][$id] ?? null) === $region->label ? 1.0 : 0.0;
             $parts[] = new part($region->name(), $score, $region->weight, false);
+        }
+        return $parts;
+    }
+
+    #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        $regions = (new plasmid_map($definition))->open_regions();
+        $total = array_sum(array_column($regions, 'weight'));
+        $parts = [];
+        foreach ($regions as $id => $region) {
+            $name = $region->number . ': ' . $region->label;
+            $given = $answer['regions'][$id] ?? null;
+            $part = new analysed_part($name, $region->weight / $total, ['right' => 1, 'wrong' => 0, 'none' => 0]);
+            $parts[] = $given === null
+                ? $part->found('none')
+                : $part->found($given === $region->label ? 'right' : 'wrong', $given);
         }
         return $parts;
     }

@@ -118,6 +118,20 @@ final class sequence_task {
     }
 
     /**
+     * How much of the right length a chain made from the student's own mRNA has.
+     *
+     * An early stop codon makes a short chain, which is less work than the task asks for.
+     *
+     * @param string $expected Right chain in one-letter codes.
+     * @param string $own Chain that follows from the student's mRNA.
+     * @return float From 0 to 1, where 1 also stands for longer chains. The stop codon does not count.
+     */
+    public static function share_of_length(string $expected, string $own): float {
+        $length = strlen(rtrim($expected, genetic_code::STOP));
+        return min(1.0, strlen(rtrim($own, genetic_code::STOP)) / max($length, 1));
+    }
+
+    /**
      * Bases in capitals without spaces, hyphens, digits and prime signs.
      *
      * @param string $text Text.

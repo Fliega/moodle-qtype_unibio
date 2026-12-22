@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace qtype_unibio\local\mode;
 
 use qtype_unibio\local\deterministic_rng;
+use qtype_unibio\local\tree\tree_analysis;
 use qtype_unibio\local\tree\tree_answer;
 use qtype_unibio\local\tree\tree_check;
 use qtype_unibio\local\tree\tree_grader;
@@ -91,6 +92,12 @@ final class tree_mode implements mode {
     public function grade(array $definition, array $answer, bool $cascade, float $penalty = 0.0): array {
         $task = new tree_task($definition);
         return (new tree_grader($task, new tree_answer($task, $answer['tree'] ?? []), $penalty))->parts();
+    }
+
+    #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        $task = new tree_task($definition);
+        return (new tree_analysis($task, new tree_answer($task, $answer['tree'] ?? [])))->parts();
     }
 
     #[\Override]

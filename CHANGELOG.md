@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+
+- Response analysis: the statistics of a quiz show for each part of a task what students did, with known mistakes in pathways and typical
+  mistakes in sequences.
+- Changed grading: with errors carried forward, an early stop codon in the mRNA no longer gives full marks for a very short chain. The
+  score falls with the length of the chain.
+- Drawings keep their contrast in the high contrast modes of the operating system.
+- First stable version.
+
 ## 0.9.0
 
 - Answers that did not reach the server, for example after a lost connection, are restored when the question is opened again in

@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio\local\mode;
 
+use qtype_unibio\local\analysed_part;
 use qtype_unibio\local\anatomy\anatomy_check;
 use qtype_unibio\local\anatomy\anatomy_task;
 use qtype_unibio\local\anatomy\pin;
@@ -116,6 +117,32 @@ final class anatomy_mode implements image_mode {
         // Names of missing labels would tell which ones are distractors.
         if ($missing) {
             $parts[] = new part(get_string('missinglabels', 'qtype_unibio', count($missing)), 0.0, array_sum($missing));
+        }
+        return $parts;
+    }
+
+    #[\Override]
+    public function analyse(array $definition, array $answer, bool $cascade): array {
+        $task = new anatomy_task($definition);
+        $total = array_sum($task->weights);
+        $parts = [];
+        foreach ($task->labels as $id => $label) {
+            $belongs = isset($task->weights[$label]);
+            $outcomes = $belongs ? ['right' => 1, 'elsewhere' => 0, 'outside' => 0, 'none' => 0] : ['used' => 0, 'unused' => 0];
+            $part = new analysed_part($label, ($task->weights[$label] ?? 0.0) / $total, $outcomes);
+            $parts[] = $part;
+            $pin = pin::read($answer['pins'][$id] ?? null, count($task->layers));
+            if ($pin === null) {
+                $part->found($belongs ? 'none' : 'unused');
+                continue;
+            }
+            $area = $task->label_at($pin);
+            $outcome = match (true) {
+                !$belongs => 'used',
+                $area === $label => 'right',
+                default => $area === null ? 'outside' : 'elsewhere',
+            };
+            $part->found($outcome, $area ?? get_string('outcome:outside', 'qtype_unibio'));
         }
         return $parts;
     }
