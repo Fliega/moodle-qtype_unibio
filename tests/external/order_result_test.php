@@ -325,4 +325,104 @@ final class order_result_test extends \advanced_testcase {
         $this->expectExceptionMessage(get_string('error:orderclosed', 'qtype_unibio'));
         $this->order('a3');
     }
+
+    /**
+     * Start an attempt at a quiz with two clinical cases, each on its own page.
+     *
+     * @param array $settings Settings of the quiz.
+     * @param bool $preview Whether a teacher previews the quiz, not a student.
+     * @return int Id of the quiz attempt.
+     */
+    private function start_quiz(array $settings, bool $preview = false): int {
+        global $CFG, $USER;
+        require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', $settings + [
+            'course' => $course->id,
+            'preferredbehaviour' => 'deferredfeedback',
+            'questionsperpage' => 1,
+        ]);
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+        $category = $questiongenerator->create_question_category([
+            'contextid' => \context_module::instance($quiz->cmid)->id,
+        ]);
+        foreach ([1, 2] as $page) {
+            $question = $questiongenerator->create_question('unibio', 'clinical', ['category' => $category->id]);
+            quiz_add_quiz_question($question->id, $quiz, $page);
+        }
+        $this->setUser($generator->create_and_enrol($course, $preview ? 'editingteacher' : 'student'));
+        $quizobj = quiz_settings::create((int)$quiz->id, (int)$USER->id);
+        $quizobj->get_grade_calculator()->recompute_quiz_sumgrades();
+        $attempt = quiz_prepare_and_start_new_attempt($quizobj, 1, false);
+        $this->assertSame($preview, (bool)$attempt->preview);
+        $this->usageid = (int)$attempt->uniqueid;
+        $this->slot = 1;
+        $this->show();
+        return (int)$attempt->id;
+    }
+
+    /**
+     * Check that nothing can be ordered now.
+     */
+    private function assert_closed(): void {
+        try {
+            $this->order('a3');
+            $this->fail('This cannot be ordered any more.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('error:orderclosed', $e->errorcode);
+        }
+        $this->assertNull($this->load()->get_question_attempt($this->slot)->get_metadata('unibio_a3'));
+    }
+
+    public function test_no_orders_when_time_is_up(): void {
+        global $DB;
+        $attemptid = $this->start_quiz(['timelimit' => 600]);
+        $this->assertSame('No findings.', $this->order('a1')['text']);
+        $DB->set_field('quiz_attempts', 'timestart', time() - 700, ['id' => $attemptid]);
+        $this->assert_closed();
+    }
+
+    public function test_no_orders_after_the_quiz_has_closed(): void {
+        global $DB;
+        $this->start_quiz([]);
+        $DB->set_field('quiz', 'timeclose', time() - 10);
+        $this->assert_closed();
+    }
+
+    public function test_no_orders_on_an_earlier_page_of_a_sequential_quiz(): void {
+        global $DB;
+        $attemptid = $this->start_quiz(['navmethod' => 'sequential']);
+        $this->assertSame('No findings.', $this->order('a1')['text']);
+        $DB->set_field('quiz_attempts', 'currentpage', 1, ['id' => $attemptid]);
+        $this->assert_closed();
+        // The question on the current page is open.
+        $this->slot = 2;
+        $this->show();
+        $this->assertSame('No findings.', $this->order('a1')['text']);
+    }
+
+    public function test_earlier_pages_stay_open_with_free_navigation(): void {
+        global $DB;
+        $attemptid = $this->start_quiz(['navmethod' => 'free', 'timelimit' => 600]);
+        $DB->set_field('quiz_attempts', 'currentpage', 1, ['id' => $attemptid]);
+        $this->assertSame('No findings.', $this->order('a1')['text']);
+    }
+
+    public function test_no_orders_without_the_right_to_attempt(): void {
+        global $DB;
+        $this->start_quiz([]);
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+        assign_capability('mod/quiz:attempt', CAP_PROHIBIT, $roleid, \context_system::instance()->id, true);
+        $this->assert_closed();
+    }
+
+    public function test_teachers_can_order_in_a_preview(): void {
+        global $DB;
+        $attemptid = $this->start_quiz(['timelimit' => 600], true);
+        $DB->set_field('quiz_attempts', 'timestart', time() - 700, ['id' => $attemptid]);
+        $this->assertSame('No findings.', $this->order('a1')['text']);
+    }
 }

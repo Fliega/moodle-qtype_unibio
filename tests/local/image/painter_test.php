@@ -71,6 +71,19 @@ final class painter_test extends \advanced_testcase {
         return ob_get_clean();
     }
 
+    public function test_far_too_large_images_are_not_drawn(): void {
+        // One bit for each pixel, all of them black: a small file for 36 million pixels.
+        [$width, $height] = [9000, 4000];
+        $chunk = static fn(string $type, string $data): string =>
+            pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+        $content = "\x89PNG\r\n\x1a\n" . $chunk('IHDR', pack('NNCCCCC', $width, $height, 1, 0, 0, 0, 0))
+            . $chunk('IDAT', gzcompress(str_repeat("\0", $height * (1 + intdiv($width, 8))))) . $chunk('IEND', '');
+        $source = $this->source('huge.png', $content);
+        $this->assertSame([$width, $height], [$source->width, $source->height]);
+        $this->expectExceptionObject(new \moodle_exception('error:imagebroken', 'qtype_unibio', '', 'huge.png'));
+        painter::paint($source, null, '');
+    }
+
     /**
      * Middle of the dark pixels near a point.
      *

@@ -479,7 +479,7 @@ this. The image is drawn for each request and not stored.
   orders nothing.
 - With several tries, regrading a clinical case applies all orders to every try, so a grade can change.
 - Interaction logs are not part of course backups. One attempt at a question can have up to 1000 batches, normally one for each
-  minute with changes.
+  minute with changes, and up to 5 million characters. After that, nothing more is recorded.
 - No introns, reverse strands or other genetic codes.
 - The Moodle app is not supported.
 

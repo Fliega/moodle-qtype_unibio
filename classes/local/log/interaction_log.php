@@ -45,6 +45,15 @@ final class interaction_log {
     /** @var int Most batches for one question attempt, so that nobody can fill the database. */
     public const MAX_BATCHES = 1000;
 
+    /** @var int Most characters of a batch, as JSON. */
+    public const MAX_BATCH = 262144;
+
+    /** @var int Most characters of all batches for one question attempt, because the report reads them all at once. */
+    public const MAX_TOTAL = 5242880;
+
+    /** @var int Largest time a browser can report, in milliseconds; far in the future, but safe to calculate with. */
+    public const MAX_TIME = 10 ** 14;
+
     /** @var int Seconds a log is kept, unless the administrator chose something else. */
     public const RETENTION = 180 * DAYSECS;
 
@@ -99,13 +108,18 @@ final class interaction_log {
         if ($DB->count_records(self::TABLE, ['questionattemptid' => $attemptid]) >= self::MAX_BATCHES) {
             throw new \moodle_exception('error:logclosed', 'qtype_unibio');
         }
+        $json = json_encode(self::clean($actions), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $length = \core_text::strlen($json);
+        if ($length > self::MAX_BATCH || $length + self::stored_length($attemptid) > self::MAX_TOTAL) {
+            throw new \moodle_exception('error:logclosed', 'qtype_unibio');
+        }
         $received = time();
         try {
             $DB->insert_record(self::TABLE, $key + [
                 'contextid' => $contextid,
                 'userid' => $USER->id,
                 'clockoffset' => $received * 1000 - $sent,
-                'actions' => json_encode(self::clean($actions), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'actions' => $json,
                 'timereceived' => $received,
             ]);
         } catch (\dml_write_exception $e) {
@@ -114,6 +128,18 @@ final class interaction_log {
                 throw $e;
             }
         }
+    }
+
+    /**
+     * Characters stored for an attempt.
+     *
+     * @param int $attemptid Id of the question attempt.
+     * @return int
+     */
+    private static function stored_length(int $attemptid): int {
+        global $DB;
+        $sum = 'SUM(' . $DB->sql_length('actions') . ')';
+        return (int)$DB->get_field_select(self::TABLE, $sum, 'questionattemptid = ?', [$attemptid]);
     }
 
     /**

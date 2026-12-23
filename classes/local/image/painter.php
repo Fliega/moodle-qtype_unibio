@@ -63,9 +63,13 @@ final class painter {
      * @param tilt|null $tilt Tilt.
      * @param string $mark Text of the watermark, or an empty string.
      * @return string Content of a file, JPEG if the uploaded one is, otherwise PNG.
-     * @throws \moodle_exception If the file cannot be read.
+     * @throws \moodle_exception If the file cannot be read or is far too large.
      */
     public static function paint(source $source, ?tilt $tilt, string $mark): string {
+        // The size is in the first bytes of the file. Files from a backup have not been checked before.
+        if ($source->width * $source->height > image_files::MAX_DRAWN_PIXELS) {
+            throw new \moodle_exception('error:imagebroken', 'qtype_unibio', '', $source->file->get_filename());
+        }
         raise_memory_limit(MEMORY_EXTRA);
         // Damaged files lead to a warning in addition to the return value.
         $image = @imagecreatefromstring($source->file->get_content());

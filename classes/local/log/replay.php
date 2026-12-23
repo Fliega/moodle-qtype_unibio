@@ -74,8 +74,10 @@ final class replay {
         foreach ($batches as $batch) {
             foreach (json_decode($batch->actions, true) ?: [] as [$time, $kind, $field, $value]) {
                 $answer = self::apply($answer, $kind, $field, $value);
+                // A time that is out of range cannot be converted; the server knows at least when the entry arrived.
+                $known = is_int($time) && abs($time) <= interaction_log::MAX_TIME;
                 $entries[] = [
-                    'time' => intdiv((int)$time + (int)$batch->clockoffset, 1000),
+                    'time' => $known ? intdiv($time + (int)$batch->clockoffset, 1000) : (int)$batch->timereceived,
                     'received' => (int)$batch->timereceived,
                     'kind' => $kind,
                     'field' => $field,

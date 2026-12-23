@@ -49,6 +49,9 @@ final class image_files {
     /** @var int Most pixels. Images are drawn anew for each attempt, which takes about 15 bytes of memory per pixel. */
     public const MAX_PIXELS = 16000000;
 
+    /** @var int Most pixels of an image that is drawn. Questions from before the limit for uploads can have larger images. */
+    public const MAX_DRAWN_PIXELS = 2 * self::MAX_PIXELS;
+
     /** @var string[] Accepted types. SVG is missing because its text can be read in the browser. */
     private const TYPES = ['.png', '.jpg', '.jpeg', '.gif'];
 

@@ -94,6 +94,17 @@ final class shown_image_test extends \advanced_testcase {
         $this->assertSame([400, 300], array_slice(getimagesizefromstring($image->paint()), 0, 2));
     }
 
+    public function test_images_of_a_user_are_drawn_one_after_the_other(): void {
+        global $CFG, $DB, $USER;
+        $image = $this->image($this->start(\context_system::instance(), 'anatomy'));
+        $CFG->lock_factory = \core\lock\db_record_lock_factory::class;
+        $image->paint();
+        $lock = $DB->get_record('lock_db', ['resourcekey' => "qtype_unibio_paint_{$USER->id}"], '*', MUST_EXIST);
+        // It is free again for the next image.
+        $this->assertNull($lock->owner);
+        $this->assertNotEmpty($image->paint());
+    }
+
     public function test_page_has_the_frame(): void {
         global $PAGE;
         $PAGE->set_url('/');
