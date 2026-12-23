@@ -20,6 +20,7 @@ namespace qtype_unibio\backup;
 
 use mod_quiz\quiz_attempt;
 use mod_quiz\quiz_settings;
+use qtype_unibio\local\definition_check;
 use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\json;
 
@@ -113,6 +114,52 @@ final class backup_test extends \advanced_testcase {
         }
         $this->assertCount(2, array_filter($hashes[0]));
         $this->assertSame($hashes[0], $hashes[1]);
+    }
+
+    public function test_unusable_settings_in_a_backup_are_replaced(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+        $category = $questiongenerator->create_question_category([
+            'contextid' => \context_module::instance($quiz->cmid)->id,
+        ]);
+        $names = ['No JSON', 'Unknown kind', 'Wrong steps', 'Wrong rules'];
+        $definitions = ['broken', '{"mode": "unknown"}', '{"mode": "sequence", "steps": "none"}', null];
+        foreach ($names as $index => $name) {
+            $question = $questiongenerator->create_question('unibio', 'gene', ['category' => $category->id, 'name' => $name]);
+            quiz_add_quiz_question($question->id, $quiz);
+            // This is what somebody could write into the file.
+            if ($definitions[$index] !== null) {
+                $DB->set_field('qtype_unibio_options', 'definition', $definitions[$index], ['questionid' => $question->id]);
+            }
+            $DB->set_field('qtype_unibio_options', 'rules', '{"random_codons": "many"}', ['questionid' => $question->id]);
+            $DB->set_field('qtype_unibio_options', 'negativepenalty', 99, ['questionid' => $question->id]);
+        }
+        $newcourseid = $this->backup_and_restore((int)$course->id);
+
+        $newquiz = $DB->get_record('quiz', ['course' => $newcourseid], '*', MUST_EXIST);
+        $structure = quiz_settings::create((int)$newquiz->id)->get_structure();
+        $restored = [];
+        foreach ($structure->get_slots() as $slot) {
+            $restored[] = (int)$structure->get_question_in_slot($slot->slot)->questionid;
+        }
+        $this->assertCount(4, $restored);
+        foreach ($restored as $id) {
+            $question = \question_bank::load_question($id);
+            $this->assertSame([], definition_check::definition($question->definition));
+            $this->assertNull($question->rules);
+            $this->assertEquals(0, $question->negativepenalty);
+            $quba = \question_engine::make_questions_usage_by_activity('qtype_unibio', \context_system::instance());
+            $quba->set_preferred_behaviour('deferredfeedback');
+            $slot = $quba->add_question($question, 1);
+            $quba->start_question($slot);
+            $html = $quba->render_question($slot, new \question_display_options());
+            $this->assertStringContainsString('TACGGCATGTTACGAATT', $html);
+        }
     }
 
     /**

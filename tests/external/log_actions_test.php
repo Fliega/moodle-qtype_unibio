@@ -212,10 +212,11 @@ final class log_actions_test extends \advanced_testcase {
         global $DB;
         $this->start();
         $this->show();
-        $this->send(1, array_fill(0, 150, [0, 'change', 'mrna_strand', str_repeat('A', interaction_log::MAX_VALUE + 5)]));
+        $long = [[0, 'change', 'mrna_strand', str_repeat('A', interaction_log::MAX_VALUE + 5)]];
+        $this->send(1, array_merge($long, array_fill(0, 150, [0, 'change', 'mrna_strand', 'A'])));
         $entries = (new replay((int)$this->attempt()->get_database_id()))->entries;
         $this->assertCount(interaction_log::MAX_ACTIONS, $entries);
-        $this->assertSame(interaction_log::MAX_VALUE, strlen($entries[0]['value']));
+        $this->assertSame(interaction_log::MAX_VALUE, max(array_map('strlen', array_column($entries, 'value'))));
 
         $record = $DB->get_record(interaction_log::TABLE, []);
         $record->actions = '[]';
@@ -226,6 +227,63 @@ final class log_actions_test extends \advanced_testcase {
         $DB->insert_records(interaction_log::TABLE, $records);
         $this->expectExceptionMessage(get_string('error:logclosed', 'qtype_unibio'));
         $this->send(1, [[0, 'open']], 'def');
+    }
+
+    public function test_total_size_is_limited(): void {
+        global $DB;
+        $this->start();
+        $this->show();
+        $value = str_repeat('A', interaction_log::MAX_VALUE);
+        $refused = function (int $batch, int $actions) use ($value): void {
+            try {
+                $this->send($batch, array_fill(0, $actions, [0, 'change', 'mrna_strand', $value]));
+                $this->fail('The batch is too large.');
+            } catch (\moodle_exception $e) {
+                $this->assertSame('error:logclosed', $e->errorcode);
+            }
+        };
+        // A batch alone.
+        $refused(1, interaction_log::MAX_ACTIONS);
+        $this->assertSame(0, $DB->count_records(interaction_log::TABLE));
+        $this->send(1, array_fill(0, 20, [0, 'change', 'mrna_strand', $value]));
+
+        // All batches of an attempt together.
+        $record = $DB->get_record(interaction_log::TABLE, []);
+        unset($record->id);
+        $count = intdiv(interaction_log::MAX_TOTAL, \core_text::strlen($record->actions));
+        $records = [];
+        for ($batch = 2; $batch <= $count; $batch++) {
+            $records[] = ['batch' => $batch] + (array)$record;
+        }
+        $DB->insert_records(interaction_log::TABLE, $records);
+        $refused($count + 1, 20);
+        $this->assertSame($count, $DB->count_records(interaction_log::TABLE));
+    }
+
+    public function test_impossible_times(): void {
+        global $DB, $PAGE;
+        $this->start();
+        $this->show();
+        foreach ([PHP_INT_MAX, PHP_INT_MIN, interaction_log::MAX_TIME + 1] as $time) {
+            $action = ['time' => $time, 'kind' => 'open', 'field' => '', 'value' => '{"steps":{}}'];
+            try {
+                log_actions::execute($this->usageid, $this->slot, 'abc', 1, time() * 1000, [$action]);
+                $this->fail('The time is out of range.');
+            } catch (\invalid_parameter_exception $e) {
+                $this->assertSame(0, $DB->count_records(interaction_log::TABLE));
+            }
+        }
+        // Such a time may have been stored before it was checked.
+        $this->send(1, [[-9, 'open', '', '{"steps":{}}'], [-5, 'change', 'mrna_strand', 'aug']], 'abc', 3600);
+        $actions = json_encode([[PHP_INT_MAX, 'open', '', '{"steps":{}}'], [PHP_INT_MAX, 'change', 'mrna_strand', 'gga']]);
+        $DB->set_field(interaction_log::TABLE, 'actions', $actions);
+        $replay = new replay((int)$this->attempt()->get_database_id());
+        $this->assertCount(2, $replay->entries);
+        $this->assertSame($replay->entries[1]['received'], $replay->entries[1]['time']);
+        $this->setAdminUser();
+        $attempt = attempt_access::find($this->usageid, $this->slot);
+        $html = $PAGE->get_renderer('qtype_unibio')->log($this->attempt(), $attempt, $replay, 0);
+        $this->assertStringContainsString('mrna_strand: gga', $html);
     }
 
     public function test_page_name_is_checked(): void {

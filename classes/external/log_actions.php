@@ -76,7 +76,10 @@ class log_actions extends external_api {
             'actions' => $actions,
         ]);
         $inrange = $params['batch'] >= 1 && $params['batch'] <= interaction_log::MAX_BATCHES;
-        if (!preg_match('/^.{1,20}$/', $params['page']) || !$inrange || abs($params['sent']) > 10 ** 14) {
+        foreach ([$params['sent'], ...array_column($params['actions'], 'time')] as $time) {
+            $inrange = $inrange && abs($time) <= interaction_log::MAX_TIME;
+        }
+        if (!preg_match('/^.{1,20}$/', $params['page']) || !$inrange) {
             throw new \invalid_parameter_exception('The page, the batch or the time is out of range.');
         }
         $contextid = $DB->get_field('question_usages', 'contextid', ['id' => $params['usageid']], MUST_EXIST);

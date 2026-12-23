@@ -117,6 +117,33 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
     }
 
+    public function test_feedback_follows_the_review_options(): void {
+        $this->start('deferredfeedback', [], 1, 'pathway');
+        $this->process_submission(['answer' => '{"edges": {"list": "4 -> 1\n4 -> 2"}}']);
+        $this->finish();
+        $this->displayoptions->rightanswer = \question_display_options::HIDDEN;
+        $verdict = '~<span class="(in|partially)?correct">~';
+        $this->render();
+        $this->assertStringContainsString('Renin does not act on it directly.', $this->currentoutput);
+        $this->assertMatchesRegularExpression($verdict, $this->currentoutput);
+        $this->assertStringContainsString('% match', $this->currentoutput);
+        $this->assertStringContainsString('% deducted', $this->currentoutput);
+
+        $this->displayoptions->marks = \question_display_options::MAX_ONLY;
+        $this->render();
+        $this->assertMatchesRegularExpression($verdict, $this->currentoutput);
+        $this->assertStringNotContainsString('% match', $this->currentoutput);
+        $this->assertStringNotContainsString('% deducted', $this->currentoutput);
+
+        $this->displayoptions->correctness = \question_display_options::HIDDEN;
+        $this->render();
+        $this->assertStringContainsString('Renin does not act on it directly.', $this->currentoutput);
+        $this->assertDoesNotMatchRegularExpression($verdict, $this->currentoutput);
+        $this->assertStringNotContainsString('% match', $this->currentoutput);
+        $this->assertStringNotContainsString('% deducted', $this->currentoutput);
+        $this->assertStringNotContainsString('Missing connections', $this->currentoutput);
+    }
+
     public function test_plasmid_map(): void {
         $this->start('deferredfeedback', [], 1, 'plasmid');
         $this->render();

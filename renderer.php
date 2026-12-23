@@ -43,6 +43,9 @@ class qtype_unibio_renderer extends qtype_renderer {
     /** @var int Entries on a page of the interaction log. */
     private const LOG_PAGE = 100;
 
+    /** @var question_display_options|null Display options while the feedback of a question is rendered. */
+    private ?question_display_options $feedbackoptions = null;
+
     #[\Override]
     public function formulation_and_controls(question_attempt $qa, question_display_options $options) {
         /** @var qtype_unibio_question $question */
@@ -296,6 +299,16 @@ class qtype_unibio_renderer extends qtype_renderer {
     }
 
     #[\Override]
+    public function feedback(question_attempt $qa, question_display_options $options) {
+        $this->feedbackoptions = $options;
+        try {
+            return parent::feedback($qa, $options);
+        } finally {
+            $this->feedbackoptions = null;
+        }
+    }
+
+    #[\Override]
     public function specific_feedback(question_attempt $qa) {
         /** @var qtype_unibio_question $question */
         $question = $qa->get_question();
@@ -303,22 +316,30 @@ class qtype_unibio_renderer extends qtype_renderer {
         if (!$question->is_gradable_response($response)) {
             return '';
         }
+        // Verdicts and scores are shown only if the activity shows them for the whole question.
+        $showverdict = (bool)$this->feedbackoptions?->correctness;
+        $showscore = $this->feedbackoptions?->marks >= question_display_options::MARK_AND_MAX;
         $parts = [];
         $gradedparts = $question->grade_parts($response);
         $total = array_sum(array_column($gradedparts, 'weight'));
         foreach ($gradedparts as $part) {
+            if (!$showverdict && !$showscore && (string)$part->feedback === '') {
+                continue;
+            }
             $state = question_state::graded_state_for_fraction($part->score);
+            $verdict = ['text' => $state->default_string(true), 'class' => $state->get_feedback_class()];
+            $score = ['percent' => format_float(100 * $part->score, 1, true, true)];
+            $extra = $part->weight > 0 ? null : ['percent' => format_float(100 * $part->deduction / $total, 1, true, true)];
             $parts[] = [
                 'label' => $part->label,
-                'verdict' => $state->default_string(true),
-                'percent' => format_float(100 * $part->score, 1, true, true),
-                'class' => $state->get_feedback_class(),
-                'carried' => $part->carried,
-                'extra' => $part->weight > 0 ? null : ['percent' => format_float(100 * $part->deduction / $total, 1, true, true)],
+                'verdict' => $showverdict ? $verdict : null,
+                'score' => $showscore && $extra === null ? $score : null,
+                'carried' => $showverdict && $extra === null && $part->carried,
+                'extra' => $showscore ? $extra : null,
                 'feedback' => $part->feedback,
             ];
         }
-        return $this->render_from_template('qtype_unibio/parts', ['parts' => $parts]);
+        return $parts ? $this->render_from_template('qtype_unibio/parts', ['parts' => $parts]) : '';
     }
 
     #[\Override]

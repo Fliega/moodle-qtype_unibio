@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1
+
+- Security: tests of a clinical case can only be ordered while the quiz would also accept an answer. Orders are refused when the time is
+  up, on earlier pages of a quiz with sequential navigation, and without the right to attempt the quiz.
+- Security: the feedback on the parts of an answer follows the review options. Verdicts are shown only with *Whether correct*, and
+  percentages only with *Marks*.
+- Security: settings are checked when a question is restored from a backup. A definition that cannot be used is replaced by the
+  example task, and the log of the restore says so.
+- The interaction log has a size limit for each batch and each attempt, and refuses impossible times, which could make the report fail.
+- Images above 32 megapixels, which could only come from a backup, are not drawn, and each user gets one image drawn at a time.
+
 ## 1.0.0
 
 - Response analysis: the statistics of a quiz show for each part of a task what students did, with known mistakes in pathways and typical

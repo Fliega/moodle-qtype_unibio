@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\definition_check;
+use qtype_unibio\local\image\watermark;
+use qtype_unibio\local\json;
+use qtype_unibio\local\starter;
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
@@ -31,9 +36,43 @@ class restore_qtype_unibio_plugin extends restore_qtype_extrafields_plugin {
     /**
      * Restore the settings of a question.
      *
+     * A backup is a file that anybody can edit, so the settings get the same checks as in the form.
+     *
      * @param array $data Data from the backup.
      */
     public function process_unibio($data): void {
+        $data = $this->checked((array)$data);
         $this->really_process_extra_question_fields($data);
+    }
+
+    /**
+     * Replace settings the question cannot work with.
+     *
+     * @param array $data Data from the backup.
+     * @return array Data that are safe to use.
+     */
+    private function checked(array $data): array {
+        $data['rules'] = trim((string)($data['rules'] ?? '')) === '' ? null : $data['rules'];
+        $problems = definition_check::definition($data['definition'] ?? null);
+        if ($problems) {
+            // Without a task the question cannot be opened, not even to correct it.
+            $data['definition'] = json::encode(starter::definition());
+            $data['rules'] = null;
+        }
+        $ruleproblems = definition_check::rules($data['rules'], $data['definition']);
+        if ($ruleproblems) {
+            $data['rules'] = null;
+        }
+        $penaltyproblems = definition_check::penalty($data['negativepenalty'] ?? 0);
+        if ($penaltyproblems) {
+            $data['negativepenalty'] = 0;
+        }
+        $data['biomode'] = json::decode($data['definition'])['mode'];
+        $data['watermark'] = watermark::clean($data['watermark'] ?? null);
+        foreach ([...$problems, ...$ruleproblems, ...$penaltyproblems] as $problem) {
+            $message = 'Biology question ' . $this->get_new_parentid('question') . ': settings were replaced. ' . $problem;
+            $this->task->log($message, backup::LOG_WARNING);
+        }
+        return $data;
     }
 }

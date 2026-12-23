@@ -116,7 +116,7 @@ final class order_desk {
         $quba = \question_engine::load_questions_usage_by_activity($usageid);
         $qa = $quba->get_question_attempt($slot);
         $question = $qa->get_question();
-        if (!$qa->get_state()->is_active() || !self::is_activity_open($quba)) {
+        if (!$qa->get_state()->is_active() || !self::is_activity_open($quba, $slot)) {
             throw new \moodle_exception('error:orderclosed', 'qtype_unibio');
         }
         $mode = $question instanceof \qtype_unibio_question ? $question->get_mode() : null;
@@ -144,15 +144,26 @@ final class order_desk {
      * A page that is still open could belong to an attempt that was closed in the meantime. Quizzes finish the questions
      * only when an attempt is submitted, so an overdue or abandoned attempt still has active ones.
      *
+     * The time can also be up before the attempt is closed, and in a quiz with sequential navigation a student cannot go back to
+     * an earlier page. As for answers, a preview has no time limit.
+     *
      * @param \question_usage_by_activity $quba Question usage.
+     * @param int $slot Slot of the question.
      * @return bool
      */
-    private static function is_activity_open(\question_usage_by_activity $quba): bool {
+    private static function is_activity_open(\question_usage_by_activity $quba, int $slot): bool {
         global $USER;
         if ($quba->get_owning_component() !== 'mod_quiz') {
             return true;
         }
         $attempt = quiz_attempt::create_from_usage_id($quba->get_id());
-        return (int)$attempt->get_userid() === (int)$USER->id && $attempt->get_state() === quiz_attempt::IN_PROGRESS;
+        if ((int)$attempt->get_userid() !== (int)$USER->id || $attempt->get_state() !== quiz_attempt::IN_PROGRESS) {
+            return false;
+        }
+        if (!$attempt->is_preview_user() && !$attempt->has_capability('mod/quiz:attempt')) {
+            return false;
+        }
+        $due = $attempt->is_preview() ? false : $attempt->get_due_date();
+        return ($due === false || time() <= $due) && $attempt->check_page_access((int)$attempt->get_question_page($slot));
     }
 }

@@ -29,6 +29,9 @@ namespace qtype_unibio\local\image;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class shown_image {
+    /** @var int Seconds to wait until another image of the same user is drawn. */
+    private const TIMEOUT = 30;
+
     /** @var bool Whether the current request asks for an image, not only whether it may be seen. */
     private static bool $requested = false;
 
@@ -94,10 +97,24 @@ final class shown_image {
     /**
      * Draw the image for the current user.
      *
+     * Large images take the server a moment, and nothing is stored that could be sent again. So only one image is drawn at a time
+     * for each user, and nobody can keep the server busy with many requests at once.
+     *
      * @return string Content of the file.
+     * @throws \moodle_exception If other images of the user take too long.
      */
     public function paint(): string {
-        return painter::paint($this->source, $this->tilt, $this->mark());
+        global $USER;
+        $factory = \core\lock\lock_config::get_lock_factory('qtype_unibio');
+        $lock = $factory->get_lock("paint_{$USER->id}", self::TIMEOUT);
+        if (!$lock) {
+            throw new \moodle_exception('locktimeout');
+        }
+        try {
+            return painter::paint($this->source, $this->tilt, $this->mark());
+        } finally {
+            $lock->release();
+        }
     }
 
     /**
