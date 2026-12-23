@@ -1,0 +1,302 @@
+# Task definitions
+
+Reference for the JSON definition of each kind of task, with all entries and limits.
+
+## Sequence tasks
+
+A question is stored as JSON, which *Edit as JSON* shows. New questions start with this example:
+
+```json
+{
+    "mode": "sequence",
+    "subtype": "transcription_translation",
+    "template_dna_3_to_5": "TACGGCATGTTACGAATT",
+    "steps": [
+        {
+            "step_id": "mrna_strand",
+            "polarity": "5_to_3",
+            "expected_sequence": "AUGCCGUACAAUGCUUAA",
+            "weight": 0.5,
+            "cascade_target": "polypeptide_chain"
+        },
+        {
+            "step_id": "polypeptide_chain",
+            "expected_sequence": ["Met", "Pro", "Tyr", "Asn", "Ala", "STOP"],
+            "weight": 0.5,
+            "cascade_from": "mrna_strand"
+        }
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `template_dna_3_to_5` | Template strand, up to 600 bases |
+| `step_id` | Name of the step: small letters, digits and underscores |
+| `kind` | `mrna` or `polypeptide`; without it, a list as expected sequence means `polypeptide` |
+| `label` | Label of the field; optional |
+| `expected_sequence` | Optional; worked out from the template if missing |
+| `weight` | Share of the grade relative to the other steps; 1 if missing |
+| `minimum_similarity` | Similarity from 0 to 1 below which the step scores 0; 0.6 for mRNA and 0 for amino acids if missing |
+| `distractor_codons` | Entry of the definition, not of a step: names of wrong amino acids, for example `["Val", "Trp"]` |
+| `cascade_target`, `cascade_from` | Links an mRNA step to the chain its errors are carried forward to; one of the two is enough |
+
+Without `distractor_codons`, students can choose from all amino acids. With it, the tiles are the amino acids of the
+right chain, the distractors and STOP. That is easier, because it tells which amino acids can occur. A student who made
+a mistake in the mRNA may not find a tile for it, but can still type every amino acid into the text field.
+
+Entries the plugin does not know are ignored. For random variants, enter for example `{"random_codons": 6}`. The
+template and the expected sequences of the definition are then replaced.
+
+## Plasmid maps
+
+```json
+{
+    "mode": "plasmid",
+    "name": "pDemo",
+    "length_bp": 3000,
+    "features": [
+        {"label": "EcoRI", "start_bp": 396},
+        {"label": "ori", "start_bp": 800, "end_bp": 1400},
+        {"label": "AmpR", "start_bp": 1600, "end_bp": 2460, "direction": "counterclockwise", "weight": 2},
+        {"label": "lacZ", "start_bp": 2800, "end_bp": 200, "direction": "clockwise", "given": true}
+    ],
+    "distractor_labels": ["TetR", "BamHI"]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `name` | Name in the middle of the map; optional |
+| `length_bp` | Length of the plasmid, from 100 to 1000000 |
+| `features` | Up to 20 features, in any order |
+| `label` | Right label, up to 60 characters; several features may have the same one |
+| `start_bp`, `end_bp` | First and last base pair; an end before the start crosses the origin; without an end it is a site |
+| `direction` | `clockwise` or `counterclockwise`, shown as an arrowhead; optional |
+| `given` | `true` if the map shows the label instead of asking for it |
+| `weight` | Share of the grade relative to the other features; 1 if missing |
+| `distractor_labels` | Up to 20 wrong labels; optional |
+
+Students see where each region is, but not what it is, so the question text has to say what they need to know. Plasmid
+maps have no random variants.
+
+## Anatomy tasks
+
+Upload the images in the field *Images* (PNG, JPEG or GIF, up to 6 files with up to 8000 pixels per side and 16
+megapixels). The definition refers to them by file name.
+
+```json
+{
+    "mode": "anatomy",
+    "z_stack_layers": [
+        {"layer_id": "4x", "filename": "nephron_4x.png"},
+        {"layer_id": "40x", "filename": "glomerulus_40x.png", "label": "Detail", "alt": "Section of the renal cortex"}
+    ],
+    "entities": [
+        {"label": "Glomerulus", "z_layer": "40x", "coords": [[200, 120], [400, 120], [400, 280], [200, 280]], "weight": 2},
+        {"label": "Glomerulus", "z_layer": "4x", "x": 200, "y": 150, "tolerance": 20},
+        {"label": "Bowman's capsule", "z_layer": "40x", "coords": [[150, 80], [450, 80], [450, 320], [150, 320]]}
+    ],
+    "distractor_labels": ["Loop of Henle", "Ureter"]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `z_stack_layers` | 1 to 6 images |
+| `layer_id` | Name of the image in this definition; shown to students if there is no `label` |
+| `filename` | Exact name of an uploaded file |
+| `label`, `alt` | Name of the image for students, and its text alternative; optional. Do not give away answers here |
+| `entities` | Up to 40 areas that count |
+| `z_layer` | Image the area is on; not needed if there is only one |
+| `coords` | Corners of a polygon, in pixels from the left and the top of the image |
+| `x`, `y`, `tolerance` | Instead of `coords`: a point and the distance from it that still counts |
+| `weight` | Share of the grade relative to the other labels; 1 if missing |
+| `distractor_labels` | Up to 20 labels that belong nowhere; optional |
+
+Where areas overlap, the smallest one counts, so a glomerulus can lie inside its capsule. Areas with the same label are
+alternatives: any of them is right, and the largest of their weights counts. Students are told how many labels belong on
+the images.
+
+## Pathways
+
+```json
+{
+    "mode": "pathway",
+    "entities": [
+        {"id": "renin", "label": "Renin", "x": 120, "y": 120},
+        {"id": "angiotensin", "label": "Angiotensin II", "x": 420, "y": 120},
+        {"id": "aldosterone", "label": "Aldosterone", "x": 420, "y": 400}
+    ],
+    "relations": [
+        {"from": "renin", "to": "angiotensin", "interaction": "activates"},
+        {"from": "angiotensin", "to": "aldosterone", "interaction": "activates"},
+        {"from": "aldosterone", "to": "renin", "interaction": "inhibits"}
+    ],
+    "misconceptions": [
+        {"from": "renin", "to": "aldosterone", "feedback": "Renin does not act on aldosterone directly."}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `entities` | 2 to 30 nodes with an `id`, a unique `label` and the position of their centre |
+| `x`, `y` | Up to 800 and 600, or a position in pixels if there is an image |
+| `relations` | Up to 60 right connections; `interaction` is `activates` or `inhibits`, and `weight` is optional |
+| `misconceptions` | Known mistakes with `feedback`; without `interaction`, every wrong kind counts. Optional |
+| `z_stack_layers` | One image behind the pathway, as in anatomy tasks; optional |
+
+Nodes without any connection serve as distractors. Students see all nodes, numbered in alphabetical order.
+
+## Trees
+
+```json
+{
+    "mode": "tree",
+    "newick_source": "(((Pan_troglodytes,Homo_sapiens),Gorilla_gorilla),Pongo_pygmaeus);",
+    "taxa_pool": ["Macaca_mulatta"],
+    "synapomorphies": [
+        {"branch_clade": ["Homo_sapiens"], "trait": "Upright walking", "weight": 2},
+        {"branch_clade": ["Pan_troglodytes", "Homo_sapiens", "Gorilla_gorilla"], "trait": "African origin"}
+    ],
+    "distractor_labels": ["Prehensile tail"]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `newick_source` | Right tree in Newick format with 3 to 30 taxa; branch lengths, comments and names of groups are ignored |
+| `expected_tree` | The same as nested lists, `{"children": [{"label": "Pan"}, ...]}`; one of the two is enough |
+| `taxa_pool` | Up to 50 names to choose from; those that are not in the tree are distractors. Optional |
+| `synapomorphies` | Up to 20 traits to put on branches; optional |
+| `trait` | Text of the trait; each one can be used once |
+| `branch_clade` | All taxa behind the right branch: one taxon, a group of the tree, or all of them |
+| `weight` | Share of the grade relative to the other traits and to the groups, which have 1 each; 1 if missing |
+| `distractor_labels` | Up to 20 traits that belong nowhere; optional |
+
+Underscores are shown as spaces. Where the relationships are not known, give a group more than two branches. Students
+are told how many taxa and traits belong on the tree.
+
+## Gels
+
+```json
+{
+    "mode": "gel",
+    "gel_calibration": {"well_y": 50, "dye_front_y": 550, "bp_min": 100, "bp_max": 10000},
+    "lanes": [
+        {"lane_id": "Ladder", "readonly": true, "bands_bp": [10000, 5000, 3000, 1000, 500, 100]},
+        {"lane_id": "EcoRI", "expected_bands_bp": [4200, 1800], "tolerance_px": 10, "weight": 2},
+        {"lane_id": "HindIII", "expected_bands_bp": [6000]}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `well_y`, `dye_front_y` | Only the difference counts: the length of the gel, from 100 to 1000 |
+| `bp_max`, `bp_min` | Fragments that stay at the wells and that move as far as the dye front, up to 1000000 |
+| `lanes` | 1 to 12 lanes from left to right |
+| `lane_id`, `label` | Name of the lane; students see the `label`, or the `lane_id` if there is none. Do not give away answers here |
+| `readonly` | `true` for a lane that is shown, such as the ladder |
+| `bands_bp` | Fragments of a lane that is shown; `[]` for an empty control |
+| `expected_bands_bp` | 1 to 20 right fragments of a lane that students fill in |
+| `tolerance_px` | Distance from the right position that still counts, from 1 to 50; 12 if missing |
+| `weight` | Share of the grade relative to the other lanes, divided among the bands of the lane; 1 if missing |
+
+Positions are distances from the wells, which fall evenly with the logarithm of the size. Two right bands of a lane must
+be more than twice the tolerance apart; enter fragments that run together as one band. Students are not told how many
+bands a lane has.
+
+## Enzyme kinetics
+
+```json
+{
+    "mode": "kinetics",
+    "subtype": "michaelis_menten",
+    "x_label": "[S] (mM)",
+    "y_label": "v (µM/s)",
+    "concentrations": [0.5, 1, 2, 4, 8, 16],
+    "curves": [
+        {"label": "No inhibitor", "vmax": 100, "km": 2},
+        {"label": "Inhibitor", "vmax": 100, "km": 6, "tolerance": 0.2}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `x_label`, `y_label` | Names of the axes with their units; optional |
+| `concentrations` | 4 to 12 substrate concentrations; the rates are worked out from `vmax` and `km` |
+| `curves` | 1 to 3 curves, each with a `label` of its own |
+| `vmax`, `km` | Right numbers; `km` must lie between the smallest and the largest concentration |
+| `tolerance` | Largest error that still counts, as a share of the right number, from 0.01 to 0.5; 0.1 if missing |
+| `weight` | Share of the grade relative to the other curves, half for each number; 1 if missing |
+
+## ELISA
+
+```json
+{
+    "mode": "kinetics",
+    "subtype": "elisa",
+    "x_label": "Antibody (ng/ml)",
+    "y_label": "OD 450 nm",
+    "concentrations": [1, 5, 10, 50, 100, 500],
+    "standard_curve": {"bottom": 0.05, "top": 2.5, "ec50": 40, "slope": 1.2},
+    "samples": [
+        {"label": "Patient 1", "concentration": 25},
+        {"label": "Patient 2", "concentration": 120, "tolerance": 0.15}
+    ]
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `concentrations` | 4 to 12 concentrations of the standards, shown on a logarithmic axis |
+| `standard_curve` | Lowest and highest absorbance, concentration in the middle, and steepness. A negative `slope` gives a falling curve |
+| `show_curve` | `false` to show only the points of the standards; `true` if missing |
+| `samples` | 1 to 10 samples; students see the absorbance that follows from the `concentration` |
+| `tolerance`, `weight` | As for enzyme kinetics, for each sample |
+
+A sample is refused where the standard curve is too flat to read it.
+
+## Clinical cases
+
+```json
+{
+    "mode": "clinical",
+    "patient_vignette": "34-year-old with fever every 48 hours after a journey.",
+    "available_assays": [
+        {
+            "assay_id": "thick_blood_smear",
+            "cost_points": 0.05,
+            "reveal_text": "Enlarged infected erythrocytes with fine dots.",
+            "reveal_image": "smear.png",
+            "image_alt": "Erythrocytes, some with a ring inside"
+        },
+        {"assay_id": "elisa_hiv", "label": "HIV ELISA", "cost_points": 0.1, "reveal_text": "Negative, optical density below 0.08."}
+    ],
+    "required_assays": ["thick_blood_smear"],
+    "diagnosis_options": ["Plasmodium vivax", "Plasmodium falciparum", "Trypanosoma brucei"],
+    "expected_diagnosis": "Plasmodium vivax",
+    "diagnosis_weight": 3
+}
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `patient_vignette` | Description of the patient as plain text, up to 5000 characters |
+| `available_assays` | 1 to 20 tests students can order |
+| `assay_id`, `label` | Name of the test; students see the `label`, or the `assay_id` with spaces if there is none |
+| `cost_points` | Share of the marks the test costs if it is not needed, from 0 to 1; 0 if missing. Students see it before they order |
+| `reveal_text` | Result as plain text, up to 2000 characters |
+| `reveal_image`, `image_alt` | Name of an uploaded image for the result, and its text alternative; optional. Up to 6 images per question |
+| `required_assays` | The `assay_id` of each test the diagnosis needs; these cost nothing. Optional |
+| `weight` | Share of the grade for ordering a required test; 1 if missing |
+| `diagnosis_options` | 2 to 20 diagnoses to choose from |
+| `expected_diagnosis` | The right one |
+| `diagnosis_weight` | Share of the grade for the diagnosis; 1 if missing |
+
+Tests and diagnoses are shown in alphabetical order. The server records an order before it sends the result, so an order
+counts even if the student closes the page, and it cannot be undone. Give tests that are not needed a cost: free ones
+can all be ordered without a loss. Give the required ones a cost too, or their price tells students which they are.
