@@ -133,6 +133,13 @@
     user-select: none;
 }
 
+/* The question area of Boost is a little narrower than 40rem: the whole drawing fits without scrolling sideways. */
+@media (min-width: 768px) {
+    .que.unibio .qtubio-stage {
+        width: calc(clamp(36rem, 100%, var(--qtubio-width, 50rem)) * var(--qtubio-zoom, 1));
+    }
+}
+
 .que.unibio .qtubio-stage text {
     fill: var(--bs-body-color, #1d2125);
     font-size: 14px;

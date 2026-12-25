@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Drawings such as plasmid maps fit into the question on wide screens. The labels at the right edge were cut off until one
+  scrolled sideways.
+
 ## 1.0.1
 
 - Security: tests of a clinical case can only be ordered while the quiz would also accept an answer. Orders are refused when the time is
