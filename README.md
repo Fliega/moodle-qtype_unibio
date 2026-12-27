@@ -160,7 +160,7 @@ The question itself and its editing form use these functions. They are available
 - The browser keeps a copy of each answer, in the session storage of the tab and in IndexedDB, in case it cannot be
   sent. A copy is deleted as soon as the quiz has saved the answer automatically, after the quiz was submitted in the
   same login, and whenever a biology question is opened: copies of answers that have arrived there, copies of finished
-  attempts, copies older than one day, and copies of other users. If no such question is opened again in this browser, a
+  attempts, copies older than one day (up to two days if the clock of the computer was set back), and copies of other users. If no such question is opened again in this browser, a
   copy stays until its data is cleared. On shared computers, let students use guest or exam accounts that are cleaned
   after use.
 - A watermark can show the name, username, ID number or email address of the person who looks at an image, if the
@@ -200,6 +200,8 @@ Placing labels on images needs sight, because the keyboard and the fields work w
   lost.
 - If the server takes more than 30 seconds to answer an automatic save, an answer changed in the meantime may not come back
   after a lost connection. The same can happen if the clock of the computer is put forward before the page is opened again.
+- After the clock of the computer was set back, an older answer that never arrived can replace something newer that was saved
+  on another device. The question says that it has restored an answer.
 - Introns, reverse strands and other genetic codes are not supported.
 - The templates are public, with their answers, and their texts are in English.
 

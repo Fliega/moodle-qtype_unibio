@@ -29,13 +29,14 @@ restored, and if the answer was changed in another tab or on another device in t
 
 The copy is deleted when the quiz has saved the answer automatically, after the quiz was submitted in the same login,
 and whenever a biology question is opened: if the answer has arrived there, if the attempt is finished, if the copy is older than one
-day, or if it belongs to somebody else. If nobody opens a biology question in this browser again, it stays until the
+day (up to two days if the clock of the computer was set back), or if it belongs to somebody else. If nobody opens a biology question in this browser again, it stays until the
 data of the browser is cleared.
 
-Three cases can still lose an answer. Changes in a page that is outdated, because the attempt was continued elsewhere, are not
+Four cases can still lose an answer. Changes in a page that is outdated, because the attempt was continued elsewhere, are not
 saved by Moodle. And if the server takes more than 30 seconds to answer an automatic save, a change made in the meantime may
 not come back after a lost connection. The same can happen if the clock of the computer is put forward before the page is
-opened again.
+opened again. After the clock was set back, an older answer that never arrived can replace something newer that was saved on
+another device.
 
 With **Interaction log** (off for new questions), the question also records each change with its time, when the page was
 opened, when an answer was restored, and when the browser lost its connection. Students see a note about it. When
