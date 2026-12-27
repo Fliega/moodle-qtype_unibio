@@ -20,7 +20,7 @@
 - Review on phones: a long sequence in the line with the right answer made the page wider than the screen. It wraps now.
 - Interaction log and *Find the attempt of a watermark*: an activity or course named `A & B` was shown as `A &amp; B`.
 - Moodle 4.5: there is a gap again between the field for the code of a watermark and its button. The heading of the
-  table with measurements is no longer larger than the question.
+  table with measurements is no longer larger than the question and is easier to read.
 
 ## 1.0.2
 

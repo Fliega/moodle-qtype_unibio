@@ -332,8 +332,9 @@
     overflow-wrap: anywhere;
 }
 
-/* Captions of tables are large and bold in Moodle 4.5. */
+/* Captions of tables are large, bold and too pale for small text in Moodle 4.5. */
 .que.unibio .formulation caption {
+    color: var(--bs-secondary-color, #495057);
     font-size: inherit;
     font-weight: inherit;
     line-height: inherit;
