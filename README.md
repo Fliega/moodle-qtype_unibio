@@ -76,7 +76,7 @@ practice quiz on the devices that students use.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.2 (stable) |
+| Release | 1.0.3 (stable) |
 | Dependencies | None |
 
 Images are drawn with the GD extension of PHP. Watermarks need GD with FreeType, and photos that phones store on their
@@ -86,7 +86,7 @@ side need the `exif` extension.
 
 | What | How much, version 1.0.3 |
 | --- | --- |
-| Unit tests | 382 tests with 124,758 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Unit tests | 383 tests with 124,762 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
 | Browser tests | 26 scenarios with 606 steps in Chrome on Moodle 5.3, among them keyboard and accessibility checks |
 | Marks compared | 7,724 marks compared with an own calculation; one difference, a gel band exactly at the edge of the tolerance, was corrected in this version |
 | Trial with realistic data | 300 students, 52 questions of all eight kinds, two quizzes with 298 attempts each: marks, reports, backup and two restores, copy, course reset and deletion of personal data |
@@ -158,10 +158,11 @@ The question itself and its editing form use these functions. They are available
   data are part of the privacy export, are deleted with the data of the user, and are deleted by a daily task when they
   are too old or the attempt is gone.
 - The browser keeps a copy of each answer, in the session storage of the tab and in IndexedDB, in case it cannot be
-  sent. A copy is deleted as soon as the quiz has saved the answer automatically, after the quiz was submitted, and
-  whenever a biology question is opened: copies of answers that have arrived there, copies of finished attempts, copies
-  older than one day, and copies of other users. If no such question is opened again in this browser, a copy stays until
-  its data is cleared. On shared computers, let students use guest or exam accounts that are cleaned after use.
+  sent. A copy is deleted as soon as the quiz has saved the answer automatically, after the quiz was submitted in the
+  same login, and whenever a biology question is opened: copies of answers that have arrived there, copies of finished
+  attempts, copies older than one day, and copies of other users. If no such question is opened again in this browser, a
+  copy stays until its data is cleared. On shared computers, let students use guest or exam accounts that are cleaned
+  after use.
 - A watermark can show the name, username, ID number or email address of the person who looks at an image, if the
   teacher chooses this. The image is drawn for each request and not stored.
 - Neither tilting nor a watermark can prevent photos of the screen, and an interaction log proves nothing: it is what
@@ -195,6 +196,10 @@ Placing labels on images needs sight, because the keyboard and the fields work w
   diagnosis but orders nothing. With several tries, regrading applies all orders to every try, so a grade can change.
 - One attempt at a question can have up to 1000 batches in the interaction log, normally one for each minute with
   changes, and up to 5 million characters. After that, nothing more is recorded.
+- Answers changed in a page that is outdated, because the attempt was continued elsewhere, are not saved by Moodle and may be
+  lost.
+- If the server takes more than 30 seconds to answer an automatic save, an answer changed in the meantime may not come back
+  after a lost connection.
 - Introns, reverse strands and other genetic codes are not supported.
 - The templates are public, with their answers, and their texts are in English.
 

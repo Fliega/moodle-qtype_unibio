@@ -8,8 +8,8 @@
   a server that does not reply within a minute.
 - Answers that had not reached the server were lost when a student logged in again after the end of the session, because Moodle 5.3
   empties the storage of the tab at that moment. They come back now if nothing newer has been saved. The copies in the browser are
-  deleted after submission, and with the next biology question that somebody opens there: those that have arrived, that are older than a
-  day or that belong to somebody else.
+  deleted after submission in the same login, and with the next biology question that somebody opens there: those that have
+  arrived, that are older than a day or that belong to somebody else.
 - An answer that a student had saved in one browser and then removed on another device came back when the first browser was used
   again. This no longer happens.
 - Two Moodle sites on the same host no longer share the copies of answers and the waiting entries of the interaction log.

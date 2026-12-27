@@ -126,9 +126,12 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   *Next page*. Open the page on the computer again: the field is still empty, no message. The same if nobody presses
   *Next page*, but waits until the quiz has saved the answers by itself. (automatic)
 - [ ] TP-58 Submit a quiz whose review is switched off. Under *Application > Storage* of the developer tools, no copy of the
-  answers is left. (automatic)
+  answers is left. If the session ends before the submission, the copies go when such a question is opened again. (partly
+  automatic)
 - [ ] TP-59 Write an mRNA, close the browser at once, without sending, and set the clock of the computer one hour
   forward. Open the attempt again: the field is back. After more than a day it is not, and no copy is left.
+- [ ] TP-67 Make the submission of a quiz fail after the answers were sent, for example with a full disk of the database or an
+  exception in an observer. The attempt is still open, and the copies of its answers are still in the browser. (automatic)
 
 ## Authoring, as a teacher
 
