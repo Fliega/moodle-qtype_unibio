@@ -128,10 +128,15 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-58 Submit a quiz whose review is switched off. Under *Application > Storage* of the developer tools, no copy of the
   answers is left. If the session ends before the submission, the copies go when such a question is opened again. (partly
   automatic)
-- [ ] TP-59 Write an mRNA, close the browser at once, without sending, and set the clock of the computer one hour
-  forward. Open the attempt again: the field is back. After more than a day it is not, and no copy is left.
-- [ ] TP-67 Make the submission of a quiz fail after the answers were sent, for example with a full disk of the database or an
-  exception in an observer. The attempt is still open, and the copies of its answers are still in the browser. (automatic)
+- [ ] TP-59 Write an mRNA, close the browser at once, without sending, and log in again in the same browser: the text is back. It
+  is the same with a clock of the computer that is three hours fast or slow all the time, and if it is set back by three
+  hours before the browser is opened again. If it is put forward by more than a day, nothing comes back and no copy is left.
+  (partly automatic)
+- [ ] TP-67 Quiz with a time limit of 45 seconds. Let the database refuse the grade, for example with a trigger on
+  `quiz_grades` that raises an error. Write an mRNA and wait until the time is up: the submission ends with an error, the
+  attempt is still open, and the server has no answer. Remove the trigger, give the student more time with an override and
+  open the attempt again: the answer is back, with a message. Submit it: it is on the server, no copy is left. (partly
+  automatic)
 
 ## Authoring, as a teacher
 

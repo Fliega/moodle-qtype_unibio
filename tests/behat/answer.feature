@@ -496,6 +496,36 @@ Feature: Answer a molecular genetics question
     Then the field "mRNA (5′ to 3′)" matches value ""
     And I should not see "They were restored from this browser"
 
+  Scenario: An answer that was not sent comes back after the clock of the computer was set back
+    Given the following "users" exist:
+      | username |
+      | student  |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+    And the following "activities" exist:
+      | activity | name     | course | idnumber |
+      | quiz     | Genetics | C1     | quiz1    |
+    And quiz "Genetics" contains the following questions:
+      | question   | page |
+      | Short gene | 1    |
+    And I am on the "Genetics" "mod_quiz > View" page logged in as "student"
+    And I press "Attempt quiz"
+    And I set the field "mRNA (5′ to 3′)" to "augccg"
+    When I am on the "Genetics" "mod_quiz > View" page
+    And the clock of the computer is set back by "3" hours on the biology page
+    And I press "Continue your attempt"
+    Then I should see "They were restored from this browser"
+    And the field "mRNA (5′ to 3′)" matches value "augccg"
+    # Now it is sent, and the clock is set back again.
+    When I press "Finish attempt ..."
+    And the clock of the computer is set back by "3" hours on the biology page
+    And "student" empties the biology answer on another device
+    And I am on the "Genetics" "mod_quiz > View" page
+    And I press "Continue your attempt"
+    Then I should not see "They were restored from this browser"
+    And the field "mRNA (5′ to 3′)" matches value ""
+
   Scenario: An answer that was changed on another device does not come back, and no copy is left after submission
     Given the following "users" exist:
       | username |

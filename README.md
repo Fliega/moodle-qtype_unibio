@@ -87,7 +87,7 @@ side need the `exif` extension.
 | What | How much, version 1.0.3 |
 | --- | --- |
 | Unit tests | 383 tests with 124,762 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
-| Browser tests | 26 scenarios with 606 steps in Chrome on Moodle 5.3, among them keyboard and accessibility checks |
+| Browser tests | 27 scenarios with 630 steps in Chrome on Moodle 5.3, among them keyboard and accessibility checks |
 | Marks compared | 7,724 marks compared with an own calculation; one difference, a gel band exactly at the edge of the tolerance, was corrected in this version |
 | Trial with realistic data | 300 students, 52 questions of all eight kinds, two quizzes with 298 attempts each: marks, reports, backup and two restores, copy, course reset and deletion of personal data |
 | Update | Update from 1.0.2 with these attempts: marks and texts compared before and after, and 30,680 answers regraded, no mark changed |
@@ -199,7 +199,7 @@ Placing labels on images needs sight, because the keyboard and the fields work w
 - Answers changed in a page that is outdated, because the attempt was continued elsewhere, are not saved by Moodle and may be
   lost.
 - If the server takes more than 30 seconds to answer an automatic save, an answer changed in the meantime may not come back
-  after a lost connection.
+  after a lost connection. The same can happen if the clock of the computer is put forward before the page is opened again.
 - Introns, reverse strands and other genetic codes are not supported.
 - The templates are public, with their answers, and their texts are in English.
 

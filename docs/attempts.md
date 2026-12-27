@@ -32,9 +32,10 @@ and whenever a biology question is opened: if the answer has arrived there, if t
 day, or if it belongs to somebody else. If nobody opens a biology question in this browser again, it stays until the
 data of the browser is cleared.
 
-Two cases can still lose an answer. Changes in a page that is outdated, because the attempt was continued elsewhere, are not
+Three cases can still lose an answer. Changes in a page that is outdated, because the attempt was continued elsewhere, are not
 saved by Moodle. And if the server takes more than 30 seconds to answer an automatic save, a change made in the meantime may
-not come back after a lost connection.
+not come back after a lost connection. The same can happen if the clock of the computer is put forward before the page is
+opened again.
 
 With **Interaction log** (off for new questions), the question also records each change with its time, when the page was
 opened, when an answer was restored, and when the browser lost its connection. Students see a note about it. When
