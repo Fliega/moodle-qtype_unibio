@@ -25,9 +25,9 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 import Pending from 'core/pending';
+import {callService} from 'qtype_unibio/request';
 import {text} from 'qtype_unibio/stage';
 
 /**
@@ -89,10 +89,11 @@ const order = async(root, button) => {
     const item = button.closest('[data-qtubio-test]');
     const test = item.dataset.qtubioTest;
     try {
-        const result = await Ajax.call([{
-            methodname: 'qtype_unibio_order_result',
-            args: {usageid: root.dataset.qtubioUsage, slot: root.dataset.qtubioSlot, test},
-        }])[0];
+        const result = await callService('qtype_unibio_order_result', {
+            usageid: root.dataset.qtubioUsage,
+            slot: root.dataset.qtubioSlot,
+            test,
+        });
         showResult(item, result);
         const field = root.querySelector('[data-qtubio-field="ordered"]');
         field.value = `${field.value} ${test}`.trim();

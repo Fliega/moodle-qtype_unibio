@@ -96,6 +96,20 @@ final class gel_mode_test extends \advanced_testcase {
         }
     }
 
+    public function test_a_band_exactly_at_the_edge_of_the_tolerance_counts(): void {
+        $definition = [
+            'mode' => 'gel',
+            'gel_calibration' => ['well_y' => 0, 'dye_front_y' => 463, 'bp_min' => 183, 'bp_max' => 27817],
+            'lanes' => [['label' => 'Cut', 'expected_bands_bp' => [183], 'tolerance_px' => 1]],
+        ];
+        $this->assertSame([], definition_check::definition(json::encode($definition)));
+        // The logarithms put this band at 463.00000000000006.
+        foreach (['462' => 1.0, '461' => 0.0] as $band => $fraction) {
+            $parts = (new gel_mode())->grade($definition, ['lanes' => ['n1' => (string)$band]], false);
+            $this->assertSame($fraction, part::fraction($parts), (string)$band);
+        }
+    }
+
     public function test_missing_and_wrong_bands(): void {
         $parts = $this->grade(['n2' => '100, 300', 'n3' => '55']);
         $labels = ['Lane 2: EcoRI, band at 100', 'Lane 3: HindIII, band at 55', 'Missing bands (1)', 'Lane 2: EcoRI, band at 300'];

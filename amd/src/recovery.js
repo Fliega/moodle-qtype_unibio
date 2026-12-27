@@ -80,12 +80,17 @@ export class Recovery {
     /**
      * Put the kept answer into the fields if the server does not have it yet.
      *
+     * @param {boolean} isTouched Whether the student has changed something on this page already. That is newer.
      * @returns {boolean} Whether a field changed.
      */
-    restore() {
+    restore(isTouched) {
         const saved = this.box.dataset.qtubioSaved;
         const kept = read(this.name);
         this.states = [fingerprint(saved), fingerprint(this.input.value)];
+        if (isTouched) {
+            this.keep();
+            return false;
+        }
         this.last = this.input.value;
         if (!kept || kept.answer === saved || !kept.states.includes(fingerprint(saved)) || !this.fill(kept.answer)) {
             this.forget();

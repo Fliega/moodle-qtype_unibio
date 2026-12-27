@@ -80,7 +80,9 @@ Feature: Answer a molecular genetics question
     Then the field "Region 1 (396 bp)" matches value "EcoRI"
     When I set the field "Region 2 (800 to 1400 bp)" to "TetR"
     Then "Region 2 (800 to 1400 bp): TetR" "qtype_unibio > Item" should exist
-    When I click on "Region 2 (800 to 1400 bp): TetR" "qtype_unibio > Item"
+    # Chrome clicks the middle of the box around a region, which can be beside a long arc.
+    When I click on "Region 1 (396 bp): EcoRI" "qtype_unibio > Item"
+    And I press the right key
     And I type "o"
     And I press the right key
     And I press the enter key
@@ -381,6 +383,13 @@ Feature: Answer a molecular genetics question
     And I should see "Enlarged erythrocytes with fine dots."
     And I should not see "Negative, optical density"
 
+  Scenario: The page stays open when a test is ordered after the session has ended
+    When I am on the "My patient" "core_question > preview" page logged in as "teacher"
+    And I set the field "Diagnosis" to "Plasmodium vivax"
+    And I press "Order Chest X-ray" after the session of the biology page has ended
+    Then the field "Diagnosis" matches value "Plasmodium vivax"
+    And "Order Chest X-ray" "button" should exist
+
   Scenario: Answers that were not saved come back, and the log shows what happened
     Given the following "users" exist:
       | username |
@@ -456,3 +465,33 @@ Feature: Answer a molecular genetics question
     Then I should see "Version 2"
     # The drawing appears only if the images can be loaded.
     And "1" "qtype_unibio > Picture" should exist
+
+  Scenario: An answer that was not sent comes back after a new login, but not for somebody else
+    Given the following "users" exist:
+      | username |
+      | student  |
+      | other    |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+      | other   | C1     | student |
+    And the following "activities" exist:
+      | activity | name     | course | idnumber |
+      | quiz     | Genetics | C1     | quiz1    |
+    And quiz "Genetics" contains the following questions:
+      | question   | page |
+      | Short gene | 1    |
+    And I am on the "Genetics" "mod_quiz > View" page logged in as "student"
+    And I press "Attempt quiz"
+    And I set the field "mRNA (5′ to 3′)" to "augccg"
+    When the session behind the biology page ends
+    And I am on the "Genetics" "mod_quiz > View" page logged in as "student"
+    And the browser tab forgets the biology page
+    And I press "Continue your attempt"
+    Then I should see "They were restored from this browser"
+    And the field "mRNA (5′ to 3′)" matches value "augccg"
+    When the session behind the biology page ends
+    And I am on the "Genetics" "mod_quiz > View" page logged in as "other"
+    And I press "Attempt quiz"
+    Then the field "mRNA (5′ to 3′)" matches value ""
+    And I should not see "They were restored from this browser"

@@ -22,7 +22,6 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
 import {eventTypes} from 'core_form/events';
 import Log from 'core/log';
 import Notification from 'core/notification';
@@ -30,6 +29,7 @@ import Pending from 'core/pending';
 import {getStrings} from 'core/str';
 import {Canvas} from 'qtype_unibio/editor_canvas';
 import {Fields, make} from 'qtype_unibio/editor_fields';
+import {callService} from 'qtype_unibio/request';
 import {text} from 'qtype_unibio/stage';
 import {init as startPlayer} from 'qtype_unibio/student_player';
 
@@ -246,7 +246,7 @@ class Editor {
         const {qtubioTemplate: name, qtubioTitle: title} = button.dataset;
         try {
             const args = {contextid: Number(this.root.dataset.qtubioContext), name, draftid: Number(this.images.value)};
-            const result = await Ajax.call([{methodname: 'qtype_unibio_use_template', args}])[0];
+            const result = await callService('qtype_unibio_use_template', args);
             this.replace(JSON.parse(result.definition));
             this.touched = false;
             this.library.open = false;
@@ -293,7 +293,7 @@ class Editor {
         };
         let result = null;
         try {
-            result = await Ajax.call([{methodname: 'qtype_unibio_preview_task', args}])[0];
+            result = await callService('qtype_unibio_preview_task', args);
         } catch (error) {
             Log.error(error);
         }
