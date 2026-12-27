@@ -80,7 +80,8 @@ final class gel_grader {
             $name = substr($lane->id, 1) . ': ' . $lane->title . ', ' . $size . ' bp';
             $band = new analysed_part($name, $weight / $this->total, ['right' => 1, 'none' => 0]);
             $this->bands[] = $band;
-            $close = array_filter($given, static fn(int $band): bool => abs($band - $distance) <= $lane->tolerance);
+            // The distance is a result of logarithms and can be off in the last digit, also at the edge of the tolerance.
+            $close = array_filter($given, static fn(int $band): bool => abs($band - $distance) <= $lane->tolerance + 1e-6);
             if (!$close) {
                 $band->found('none');
                 $this->missing++;

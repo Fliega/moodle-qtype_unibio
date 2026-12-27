@@ -78,7 +78,7 @@ final class log_actions_test extends \advanced_testcase {
     private function start(string $template = 'gene', array $data = ['interactionlog' => 1]): \stdClass {
         $this->resetAfterTest();
         $this->setAdminUser();
-        $course = $this->getDataGenerator()->create_course();
+        $course = $this->getDataGenerator()->create_course(['fullname' => 'Cells & <b>genes']);
         $context = \context_course::instance($course->id);
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
         $category = $generator->create_question_category();
@@ -309,6 +309,7 @@ final class log_actions_test extends \advanced_testcase {
         $html = $renderer->log($qa, $attempt, new replay((int)$qa->get_database_id()), 0);
         $this->assertStringContainsString(fullname($attempt['user']), $html);
         $this->assertStringContainsString('mrna_strand: &lt;b&gt;aug', $html);
+        $this->assertStringContainsString('>Cells &amp; genes</a>', $html);
         $this->assertStringContainsString('never arrived: 1', $html);
         $this->assertStringContainsString('Nothing was recorded', $renderer->log($qa, $attempt, new replay(0), 0));
 

@@ -116,3 +116,13 @@ Feature: Edit biology questions in the visual editor
     And I press "Group selected"
     Then the field "Right tree" matches value "(((Pan_troglodytes,Homo_sapiens),Gorilla_gorilla),(Pongo_pygmaeus,Hylobates lar));"
     And I should see "The task is complete."
+
+  Scenario: The form stays open when the session has ended
+    When I am on the "My tree" "core_question > edit" page logged in as "teacher"
+    And I should see "The task is complete."
+    And I set the field "Question name" to "Apes"
+    And the session behind the biology page ends
+    And I set the field "Name of a new taxon" to "Hylobates lar"
+    And I press "Add taxon"
+    Then I should see "The preview could not be loaded."
+    And the field "Question name" matches value "Apes"

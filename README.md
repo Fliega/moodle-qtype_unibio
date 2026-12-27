@@ -56,7 +56,7 @@ practice quiz on the devices that students use.
 
 - The page contains the task and the choices, but not which of them is right
 - Students get a copy of each image without hidden data, slightly tilted if wanted, with an optional watermark
-- Answers that did not reach the server come back when the page is opened again in the same tab
+- Answers that did not reach the server come back when the page is opened again in the same browser
 - Optional interaction log of each step of a student
 
 ## Screenshots
@@ -76,11 +76,28 @@ practice quiz on the devices that students use.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.2 (stable) |
+| Release | 1.0.3 (stable) |
 | Dependencies | None |
 
 Images are drawn with the GD extension of PHP. Watermarks need GD with FreeType, and photos that phones store on their
 side need the `exif` extension.
+
+## Quality
+
+| What | How much, version 1.0.3 |
+| --- | --- |
+| Unit tests | 383 tests with 124,763 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Browser tests | 27 scenarios with 630 steps in Chrome on Moodle 5.3, among them keyboard and accessibility checks |
+| Marks compared | 7,724 marks compared with an own calculation; one difference, a gel band exactly at the edge of the tolerance, was corrected in this version |
+| Trial with realistic data | 300 students, 52 questions of all eight kinds, two quizzes with 298 attempts each: marks, reports, backup and two restores, copy, course reset and deletion of personal data |
+| Update | Update from 1.0.2 with these attempts: marks and texts compared before and after, and 30,680 answers regraded, no mark changed |
+| Outages | Slow, hanging and refusing server and an ended session, on attempts, orders of tests and the editing form |
+| Security | Pages, logs, images and web services called as teacher, tutor of one group, teacher without a group, student and visitor |
+
+Not tested: Safari, real phones and tablets (only their emulation in Chrome), screen readers, Moodle on Windows servers,
+and 300 students at the same moment. The figures do not replace a trial on your own site. The [test
+plan](https://github.com/Fliega/moodle-qtype_unibio/blob/main/docs/TEST_PLAN.md) describes all cases, the test data
+and the measured times.
 
 ## Installation
 
@@ -140,7 +157,12 @@ The question itself and its editing form use these functions. They are available
 - An interaction log stores what the student did and when, with the user, the attempt and the time of receipt. These
   data are part of the privacy export, are deleted with the data of the user, and are deleted by a daily task when they
   are too old or the attempt is gone.
-- Answers that are not saved yet are kept in the session storage of the browser tab.
+- The browser keeps a copy of each answer, in the session storage of the tab and in IndexedDB, in case it cannot be
+  sent. A copy is deleted as soon as the quiz has saved the answer automatically, after the quiz was submitted in the
+  same login, and whenever a biology question is opened: copies of answers that have arrived there, copies of finished
+  attempts, copies older than one day (up to two days if the clock of the computer was set back), and copies of other users. If no such question is opened again in this browser, a
+  copy stays until its data is cleared. On shared computers, let students use guest or exam accounts that are cleaned
+  after use.
 - A watermark can show the name, username, ID number or email address of the person who looks at an image, if the
   teacher chooses this. The image is drawn for each request and not stored.
 - Neither tilting nor a watermark can prevent photos of the screen, and an interaction log proves nothing: it is what
@@ -174,6 +196,12 @@ Placing labels on images needs sight, because the keyboard and the fields work w
   diagnosis but orders nothing. With several tries, regrading applies all orders to every try, so a grade can change.
 - One attempt at a question can have up to 1000 batches in the interaction log, normally one for each minute with
   changes, and up to 5 million characters. After that, nothing more is recorded.
+- Answers changed in a page that is outdated, because the attempt was continued elsewhere, are not saved by Moodle and may be
+  lost.
+- If the server takes more than 30 seconds to answer an automatic save, an answer changed in the meantime may not come back
+  after a lost connection. The same can happen if the clock of the computer is put forward before the page is opened again.
+- After the clock of the computer was set back, an older answer that never arrived can replace something newer that was saved
+  on another device. The question says that it has restored an answer.
 - Introns, reverse strands and other genetic codes are not supported.
 - The templates are public, with their answers, and their texts are in English.
 

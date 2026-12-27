@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.3
+
+- Clinical cases: a student who ordered a test after the session had ended was sent to the login page, and answers on the page that
+  were not saved yet were lost. The page now stays open with a message.
+- Editing form: the same happened to authors with the next change on the form. The form now stays open too. It also stops waiting for
+  a server that does not reply within a minute.
+- Answers that had not reached the server were lost when a student logged in again after the end of the session, because Moodle 5.3
+  empties the storage of the tab at that moment. They come back now if nothing newer has been saved. After the clock of the computer was set
+  back, the time of a copy says nothing: then an answer that never arrived comes back even if something newer was saved on
+  another device. The copies in the browser are deleted after submission in the same login, and with the next biology question
+  that somebody opens there: those that have arrived, that are older than a day (up to two days if the clock was set back) or
+  that belong to somebody else.
+- An answer that a student had saved in one browser and then removed on another device came back when the first browser was used
+  again. This no longer happens.
+- Two Moodle sites on the same host no longer share the copies of answers and the waiting entries of the interaction log.
+- Gels: a band exactly at the edge of the tolerance could count as wrong because of rounding. It counts as right now. A regrade can
+  only raise marks through this.
+- Review on phones: a long sequence in the line with the right answer made the page wider than the screen. It wraps now.
+- Interaction log and *Find the attempt of a watermark*: an activity or course named `A & B` was shown as `A &amp; B`.
+- Moodle 4.5: there is a gap again between the field for the code of a watermark and its button. The heading of the
+  table with measurements is no longer larger than the question and is easier to read.
+
 ## 1.0.2
 
 - Drawings such as plasmid maps fit into the question on wide screens. The labels at the right edge were cut off until one

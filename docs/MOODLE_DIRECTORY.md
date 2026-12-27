@@ -44,7 +44,7 @@ One sequence task can produce 100 random variants from a single rule.
 
 ### For exams
 
-The page does not contain the right answers. Students receive a copy of each image without the hidden data of the original file, slightly tilted if you wish. A watermark can show a code of the attempt or the name of the person looking at it. This discourages photos of the screen but cannot prevent them. If a connection drops, unsent answers come back when the page is opened again in the same browser tab. Try the questions on the devices of your students in a practice quiz first.
+The page does not contain the right answers. Students receive a copy of each image without the hidden data of the original file, slightly tilted if you wish. A watermark can show a code of the attempt or the name of the person looking at it. This discourages photos of the screen but cannot prevent them. If a connection drops, unsent answers come back when the page is opened again in the same browser. Try the questions on the devices of your students in a practice quiz first.
 
 ### Interaction log: check before you use it
 

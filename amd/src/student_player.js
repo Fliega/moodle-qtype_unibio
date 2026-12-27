@@ -83,23 +83,26 @@ const updateResponse = (root) => {
 };
 
 /**
+ * Open what the browser has kept, and take over the entries of earlier logs before a new one starts.
+ *
+ * @param {HTMLElement} box Data of the attempt.
+ * @returns {Promise<void>}
+ */
+const openStorage = async(box) => {
+    await startStorage(box.dataset.qtubioUser);
+    startLogs();
+};
+
+/**
  * Watch the fields.
  *
  * @param {HTMLElement} root Wrapper of the task.
  * @param {HTMLElement|null} box Data of the attempt, or null if it is not stored on the server.
+ * @returns {Promise<void>} Done when an unsent answer is back.
  */
-const watchFields = (root, box) => {
-    // The browser may have restored the fields before this script ran.
-    const values = updateResponse(root);
-    const recovery = box ? new Recovery(root, box) : null;
-    const log = box && 'qtubioLog' in box.dataset ? new InteractionLog(root, box) : null;
-    log?.whole('open', values);
-    // This happens before the drawing starts, so the drawing shows the restored answer.
-    if (recovery?.restore()) {
-        log?.whole('restore', updateResponse(root));
-        recovery.keep();
-        recovery.announce();
-    }
+const watchFields = async(root, box) => {
+    let recovery = null;
+    let log = null;
     const update = () => {
         const current = updateResponse(root);
         recovery?.keep();
@@ -107,6 +110,23 @@ const watchFields = (root, box) => {
     };
     root.addEventListener('input', update);
     root.addEventListener('change', update);
+    // The browser may have restored the fields before this script ran.
+    updateResponse(root);
+    if (!box) {
+        return;
+    }
+    const input = root.querySelector('[data-qtubio-answer]');
+    const before = input.value;
+    await openStorage(box);
+    recovery = new Recovery(root, box);
+    log = 'qtubioLog' in box.dataset ? new InteractionLog(root, box) : null;
+    log?.whole('open', updateResponse(root));
+    // This happens before the drawing starts, so the drawing shows the restored answer.
+    if (recovery.restore(input.value !== before)) {
+        log?.whole('restore', updateResponse(root));
+        recovery.keep(recovery.time);
+        recovery.announce();
+    }
 };
 
 /**
@@ -127,6 +147,22 @@ const openWorkspace = async(root) => {
 };
 
 /**
+ * Take care of the answer.
+ *
+ * @param {HTMLElement} root Wrapper of the task.
+ * @param {HTMLElement|null} box Data of the attempt, or null if it is not stored on the server.
+ * @returns {Promise<void>}
+ */
+const startAttempt = async(root, box) => {
+    if (root.querySelector('[data-qtubio-answer]')) {
+        await watchFields(root, box);
+    } else if (box) {
+        await openStorage(box);
+        new Recovery(root, box).forget();
+    }
+};
+
+/**
  * Start a question.
  *
  * @param {string} id Id of the wrapper.
@@ -137,17 +173,9 @@ export const init = (id) => {
         return;
     }
     const box = document.getElementById(`${id}-attempt`);
-    if (box) {
-        startStorage(box.dataset.qtubioUser);
-        startLogs();
-    }
-    if (root.querySelector('[data-qtubio-answer]')) {
-        watchFields(root, box);
-    } else if (box) {
-        new Recovery(root, box).forget();
-    }
     const pending = new Pending('qtype_unibio/workspace');
-    openWorkspace(root)
+    startAttempt(root, box)
+        .then(() => openWorkspace(root))
         .catch((error) => Log.error(error))
         .finally(() => pending.resolve());
 };

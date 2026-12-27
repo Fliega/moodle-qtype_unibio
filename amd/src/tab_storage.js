@@ -14,10 +14,10 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Keeps data of biology questions in the session storage of the tab.
+ * Keeps data of biology questions in the session storage of the tab, and answers also in the database of the browser.
  *
- * The browser deletes it with the tab. Data of another user are deleted as soon as a question is opened, because the next student
- * may use the same tab. Storage can be full or switched off; the question then works without it.
+ * Data of another user are deleted as soon as a question is opened, because the next student may use the same
+ * computer. Storage can be full or switched off; the question then works without it.
  *
  * @module     qtype_unibio/tab_storage
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
@@ -25,12 +25,21 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Config from 'core/config';
 import Log from 'core/log';
+import {dropAll, dropUntil, isFresh, load, put} from 'qtype_unibio/database';
 
-const PREFIX = 'qtype_unibio/';
+/** Start of the keys on this site. The character at the end cannot be part of an address. */
+const PREFIX = `qtype_unibio/${Config.wwwroot}|`;
+
+/** Entries with this start have a second copy, which outlives a new login. The log does without: two tabs must not send it. */
+const COPIED = 'answer/';
 
 /** Id of the user, set by {@link start}. */
 let owner = '';
+
+/** @type {Promise<void>|null} Done when the answers of the database are back in the tab. */
+let ready = null;
 
 /**
  * Names of all entries.
@@ -50,12 +59,16 @@ export const names = () => {
  * Delete an entry.
  *
  * @param {string} name Name.
+ * @param {number} until Time up to which changes are of no use any more. Another tab may have written a newer copy.
  */
-export const remove = (name) => {
+export const remove = (name, until = Infinity) => {
     try {
         window.sessionStorage.removeItem(PREFIX + name);
     } catch (error) {
         Log.debug(error);
+    }
+    if (name.startsWith(COPIED)) {
+        dropUntil(PREFIX + name, until);
     }
 };
 
@@ -76,12 +89,12 @@ export const read = (name) => {
 };
 
 /**
- * Write an entry.
+ * Write an entry into the storage of the tab.
  *
  * @param {string} name Name.
  * @param {*} data Data.
  */
-export const write = (name, data) => {
+const writeToTab = (name, data) => {
     try {
         window.sessionStorage.setItem(PREFIX + name, JSON.stringify({user: owner, data}));
     } catch (error) {
@@ -90,11 +103,56 @@ export const write = (name, data) => {
 };
 
 /**
- * Set the user and delete what belongs to others.
+ * Write an entry.
+ *
+ * @param {string} name Name.
+ * @param {*} data Data.
+ */
+export const write = (name, data) => {
+    writeToTab(name, data);
+    if (name.startsWith(COPIED)) {
+        put(PREFIX + name, owner, data);
+    }
+};
+
+/**
+ * Whether an entry is of no use any more.
+ *
+ * @param {string} name Name.
+ * @returns {boolean} True if it belongs to somebody else, or is an old answer.
+ */
+const isUseless = (name) => {
+    const data = read(name);
+    return data === null || (name.startsWith(COPIED) && !isFresh(data.time));
+};
+
+/**
+ * Set the user, delete what belongs to others, and put back the answers that a new login has removed from the tab. If there
+ * are two copies, the newer one counts.
  *
  * @param {string} user Id of the user.
+ * @returns {Promise<void>}
  */
 export const start = (user) => {
-    owner = user;
-    names().filter((name) => read(name) === null).forEach(remove);
+    if (!ready || owner !== user) {
+        owner = user;
+        names().filter(isUseless).forEach((name) => remove(name));
+        // Only once: an answer that is removed later must not come back.
+        ready = load(PREFIX, user).then((copies) => copies.map(([key, data]) => [key.slice(PREFIX.length), data])
+            .filter(([name, data]) => !(read(name)?.time >= data.time))
+            .forEach(([name, data]) => writeToTab(name, data)));
+    }
+    return ready;
+};
+
+/**
+ * Delete the answers of submitted attempts.
+ *
+ * @param {number[]} usages Ids of the question usages.
+ * @returns {Promise<void>}
+ */
+export const forget = (usages) => {
+    const starts = usages.map((usage) => `${COPIED}${usage}-`);
+    names().filter((name) => starts.some((start) => name.startsWith(start))).forEach((name) => remove(name));
+    return dropAll(starts.map((start) => PREFIX + start));
 };

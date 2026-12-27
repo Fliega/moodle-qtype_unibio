@@ -43,7 +43,7 @@
 <p>{{#str}}trace_help, qtype_unibio{{/str}}</p>
 <form method="get" action="{{url}}" class="mb-3">
     <label for="qtubio-code">{{#str}}watermark:code, qtype_unibio{{/str}}</label>
-    <div class="d-flex gap-2">
+    <div class="qtubio-search d-flex gap-2">
         <input type="text" class="form-control w-auto" id="qtubio-code" name="code" value="{{code}}" maxlength="30"
             dir="ltr" autocomplete="off" required>
         <button type="submit" class="btn btn-primary">{{#str}}search{{/str}}</button>

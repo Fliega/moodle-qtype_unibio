@@ -24,6 +24,7 @@
     * userid - Id of the user who looks at the question.
     * usageid, slot - Where the question is.
     * saved - Last response the server has, exactly as it was sent.
+    * received - Hashes and ages of the last responses the server got, as JSON.
     * readonly - Whether the question can no longer be answered.
     * log - Whether the steps are logged.
     * logurl - Address of the log for people who may see it, or null.
@@ -35,13 +36,14 @@
         "usageid": 1,
         "slot": 1,
         "saved": "{}",
+        "received": "[[\"1a2b3c4d\", 60]]",
         "readonly": false,
         "log": true,
         "logurl": null
     }
 }}
 <div id="{{uniqid}}-attempt" data-qtubio-user="{{userid}}" data-qtubio-usage="{{usageid}}" data-qtubio-slot="{{slot}}"
-    data-qtubio-saved="{{saved}}"{{#readonly}} data-qtubio-readonly{{/readonly}}{{#log}} data-qtubio-log{{/log}}>
+    data-qtubio-saved="{{saved}}" data-qtubio-received="{{received}}"{{#readonly}} data-qtubio-readonly{{/readonly}}{{#log}} data-qtubio-log{{/log}}>
     {{^readonly}}
         <div role="status" data-qtubio-restored="{{#str}}restored, qtype_unibio{{/str}}"></div>
     {{/readonly}}
