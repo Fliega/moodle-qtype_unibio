@@ -85,6 +85,8 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-24 Question 5: choose a region and a label. Swap two labels: only these two regions are wrong.
 - [ ] TP-25 Enter letters that are no bases, 5,000 letters, and only blanks. The page stays usable, the answer is wrong or
   missing.
+- [ ] TP-26 Open the review of question 4 at a width of 390 pixels with the right answer shown. The mRNA and the chain wrap,
+  the page does not scroll sideways.
 
 ## Images, pathways and trees, as a student
 
@@ -164,6 +166,9 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-77 Reset the course with "Remove all quiz attempts". No attempts are left, the questions work.
 - [ ] TP-78 Export and delete the data of one student under *Data requests*. Answers and logs are in the export.
   Afterwards the attempts of this student are gone.
+- [ ] TP-79 Rename the quiz to `Cells & genes` and open the interaction log and *Find the attempt of a watermark* as
+  `...teacher`. Both show the name as it was typed. (partly automatic) On Moodle 4.5, look at the gap between the field for the code and
+  the button too.
 
 ## Refused access
 

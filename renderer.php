@@ -177,7 +177,7 @@ class qtype_unibio_renderer extends qtype_renderer {
         return [
             'user' => fullname($attempt['user'], has_capability('moodle/site:viewfullnames', $context)),
             'userurl' => (new moodle_url('/user/profile.php', ['id' => $attempt['user']->id]))->out(false),
-            'activity' => $context->get_context_name(false),
+            'activity' => $context->get_context_name(false, false, false),
             'activityurl' => $context->get_url()->out(false),
             'question' => format_string($attempt['question'], true, ['context' => $context]),
             'time' => userdate($attempt['time']),

@@ -327,6 +327,23 @@
     white-space: nowrap;
 }
 
+/* Sequences have no spaces, and the behaviour shows the right answer outside of the drawing. */
+.que.unibio .rightanswer {
+    overflow-wrap: anywhere;
+}
+
+/* Captions of tables are large and bold in Moodle 4.5. */
+.que.unibio .formulation caption {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+}
+
+/* Moodle 4.5 has no .gap-2. */
+.qtubio-search {
+    gap: 0.5rem;
+}
+
 /* Moodle 4.5 has no .form-select. Where it exists, its rules win over this one. */
 :where(.qtubio-select) {
     display: block;

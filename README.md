@@ -86,7 +86,7 @@ side need the `exif` extension.
 
 | What | How much, version 1.0.3 |
 | --- | --- |
-| Unit tests | 383 tests with 124,762 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Unit tests | 383 tests with 124,763 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
 | Browser tests | 27 scenarios with 630 steps in Chrome on Moodle 5.3, among them keyboard and accessibility checks |
 | Marks compared | 7,724 marks compared with an own calculation; one difference, a gel band exactly at the edge of the tolerance, was corrected in this version |
 | Trial with realistic data | 300 students, 52 questions of all eight kinds, two quizzes with 298 attempts each: marks, reports, backup and two restores, copy, course reset and deletion of personal data |
