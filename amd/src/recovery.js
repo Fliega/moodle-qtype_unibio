@@ -26,6 +26,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {isUnsent, onAutosave} from 'qtype_unibio/received';
 import {read, remove, write} from 'qtype_unibio/tab_storage';
 
 /** Most states to remember. After more changes without the server, an answer is no longer restored. */
@@ -68,6 +69,9 @@ export class Recovery {
         this.input = root.querySelector('[data-qtubio-answer]');
         this.states = [];
         this.last = null;
+        /** Time of the last change that is kept. */
+        this.time = null;
+        onAutosave((start) => this.time && this.time <= start && remove(this.name, start));
     }
 
     /**
@@ -78,7 +82,7 @@ export class Recovery {
     }
 
     /**
-     * Put the kept answer into the fields if the server does not have it yet.
+     * Put the kept answer into the fields if the server has neither got it nor something newer.
      *
      * @param {boolean} isTouched Whether the student has changed something on this page already. That is newer.
      * @returns {boolean} Whether a field changed.
@@ -92,11 +96,14 @@ export class Recovery {
             return false;
         }
         this.last = this.input.value;
-        if (!kept || kept.answer === saved || !kept.states.includes(fingerprint(saved)) || !this.fill(kept.answer)) {
+        const isNewer = kept && kept.answer !== saved && kept.states.includes(fingerprint(saved))
+            && isUnsent(kept.answer, kept.time, JSON.parse(this.box.dataset.qtubioReceived));
+        if (!isNewer || !this.fill(kept.answer)) {
             this.forget();
             return false;
         }
         this.states = [...kept.states, ...this.states];
+        this.time = kept.time;
         return true;
     }
 
@@ -132,14 +139,17 @@ export class Recovery {
 
     /**
      * Keep the current answer.
+     *
+     * @param {number|null} time When it was changed, null for now.
      */
-    keep() {
+    keep(time = null) {
         const answer = this.input.value;
         if (answer === this.last) {
             return;
         }
         this.last = answer;
+        this.time = time ?? Date.now();
         this.states = [...this.states, fingerprint(answer)].slice(-MAX_STATES);
-        write(this.name, {answer, states: this.states});
+        write(this.name, {answer, states: this.states, time: this.time});
     }
 }

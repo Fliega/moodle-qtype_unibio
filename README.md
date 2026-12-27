@@ -86,8 +86,8 @@ side need the `exif` extension.
 
 | What | How much, version 1.0.3 |
 | --- | --- |
-| Unit tests | 378 tests with 124,743 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
-| Browser tests | 24 scenarios with 564 steps in Chrome on Moodle 5.3, among them keyboard and accessibility checks |
+| Unit tests | 382 tests with 124,758 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Browser tests | 26 scenarios with 606 steps in Chrome on Moodle 5.3, among them keyboard and accessibility checks |
 | Marks compared | 7,724 marks compared with an own calculation; one difference, a gel band exactly at the edge of the tolerance, was corrected in this version |
 | Trial with realistic data | 300 students, 52 questions of all eight kinds, two quizzes with 298 attempts each: marks, reports, backup and two restores, copy, course reset and deletion of personal data |
 | Update | Update from 1.0.2 with these attempts: marks and texts compared before and after, and 30,680 answers regraded, no mark changed |
@@ -157,8 +157,11 @@ The question itself and its editing form use these functions. They are available
 - An interaction log stores what the student did and when, with the user, the attempt and the time of receipt. These
   data are part of the privacy export, are deleted with the data of the user, and are deleted by a daily task when they
   are too old or the attempt is gone.
-- Answers that are not saved yet are kept in the browser, in the session storage of the tab and in IndexedDB, for one day at
-  most. They are deleted when another user opens a biology question.
+- The browser keeps a copy of each answer, in the session storage of the tab and in IndexedDB, in case it cannot be
+  sent. A copy is deleted as soon as the quiz has saved the answer automatically, after the quiz was submitted, and
+  whenever a biology question is opened: copies of answers that have arrived there, copies of finished attempts, copies
+  older than one day, and copies of other users. If no such question is opened again in this browser, a copy stays until
+  its data is cleared. On shared computers, let students use guest or exam accounts that are cleaned after use.
 - A watermark can show the name, username, ID number or email address of the person who looks at an image, if the
   teacher chooses this. The image is drawn for each request and not stored.
 - Neither tilting nor a watermark can prevent photos of the screen, and an interaction log proves nothing: it is what

@@ -495,3 +495,58 @@ Feature: Answer a molecular genetics question
     And I press "Attempt quiz"
     Then the field "mRNA (5′ to 3′)" matches value ""
     And I should not see "They were restored from this browser"
+
+  Scenario: An answer that was changed on another device does not come back, and no copy is left after submission
+    Given the following "users" exist:
+      | username |
+      | student  |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+    # The review does not show the attempt.
+    And the following "activities" exist:
+      | activity | name     | course | idnumber | attemptimmediately | attemptopen | attemptclosed |
+      | quiz     | Genetics | C1     | quiz1    | 0                  | 0           | 0             |
+    And quiz "Genetics" contains the following questions:
+      | question   | page |
+      | Short gene | 1    |
+    And I am on the "Genetics" "mod_quiz > View" page logged in as "student"
+    And I press "Attempt quiz"
+    And I set the field "mRNA (5′ to 3′)" to "augccg"
+    And I press "Finish attempt ..."
+    And "student" empties the biology answer on another device
+    When I am on the "Genetics" "mod_quiz > View" page
+    And I press "Continue your attempt"
+    Then I should not see "They were restored from this browser"
+    And the field "mRNA (5′ to 3′)" matches value ""
+    And the browser should have no copies of biology answers
+    When I set the field "mRNA (5′ to 3′)" to "augccg"
+    And I press "Finish attempt ..."
+    And I press "Submit all and finish"
+    And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
+    Then the browser should have no copies of biology answers
+
+  Scenario: An answer that was only saved automatically does not come back after it was changed on another device
+    Given the following config values are set as admin:
+      | autosaveperiod | 1 | quiz |
+    And the following "users" exist:
+      | username |
+      | student  |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+    And the following "activities" exist:
+      | activity | name     | course | idnumber |
+      | quiz     | Genetics | C1     | quiz1    |
+    And quiz "Genetics" contains the following questions:
+      | question   | page |
+      | Short gene | 1    |
+    And I am on the "Genetics" "mod_quiz > View" page logged in as "student"
+    And I press "Attempt quiz"
+    And I set the field "mRNA (5′ to 3′)" to "augccg"
+    # The quiz has saved the answer by itself.
+    And the browser should have no copies of biology answers
+    When "student" empties the biology answer on another device without leaving the page
+    And I reload the page
+    Then I should not see "They were restored from this browser"
+    And the field "mRNA (5′ to 3′)" matches value ""

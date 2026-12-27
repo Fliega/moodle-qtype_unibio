@@ -22,6 +22,7 @@ use qtype_unibio\local\image\attempt_code;
 use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\image\layer;
 use qtype_unibio\local\image\shown_image;
+use qtype_unibio\local\browser_copies;
 use qtype_unibio\local\json;
 use qtype_unibio\local\log\interaction_log;
 use qtype_unibio\local\log\replay;
@@ -105,11 +106,15 @@ class qtype_unibio_renderer extends qtype_renderer {
         if ($writes) {
             interaction_log::open($qa);
         }
+        if (!$readonly) {
+            browser_copies::remember($qa);
+        }
         $reads = $logged && $readonly && interaction_log::exists($attemptid) && attempt_access::find(...$place);
         return $this->render_from_template('qtype_unibio/attempt', $place + [
             'uniqid' => $id,
             'userid' => (int)$USER->id,
             'saved' => (string)$qa->get_last_qt_var('answer'),
+            'received' => json::encode(browser_copies::export_received($qa, 'answer')),
             'readonly' => $readonly,
             'log' => $writes,
             'logurl' => $reads ? $this->log_url(...$place)->out(false) : null,

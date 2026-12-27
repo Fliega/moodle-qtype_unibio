@@ -122,6 +122,13 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   With a server that accepts the request but never answers, the message comes after one minute.
 - [ ] TP-56 Open the attempt in two tabs, save another answer in the second one and reload the first. The saved answer is
   shown.
+- [ ] TP-57 Write an mRNA on a computer and press *Next page*. Open the attempt on a phone, empty the field and press
+  *Next page*. Open the page on the computer again: the field is still empty, no message. The same if nobody presses
+  *Next page*, but waits until the quiz has saved the answers by itself. (automatic)
+- [ ] TP-58 Submit a quiz whose review is switched off. Under *Application > Storage* of the developer tools, no copy of the
+  answers is left. (automatic)
+- [ ] TP-59 Write an mRNA, close the browser at once, without sending, and set the clock of the computer one hour
+  forward. Open the attempt again: the field is back. After more than a day it is not, and no copy is left.
 
 ## Authoring, as a teacher
 

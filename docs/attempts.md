@@ -24,9 +24,13 @@ Neither setting can prevent photos of the screen, and a watermark can be removed
 ## Lost connections and the interaction log
 
 Each change is kept in the browser at once. If the page is opened again in the same browser before the quiz has saved
-the answer, also after a new login, the question restores it and says so. If the answer was changed in another tab or on another device in the
-meantime, the saved one counts. The kept answer is deleted after one day, or when somebody else opens a biology question, so
-other users of the same computer do not see it. After the end of an attempt nothing is restored.
+the answer, also after a new login, the question restores it and says so. An answer that the server has got before is not
+restored, and if the answer was changed in another tab or on another device in the meantime, the saved one counts.
+
+The copy is deleted when the quiz has saved the answer automatically, after the quiz was submitted, and whenever a
+biology question is opened: if the answer has arrived there, if the attempt is finished, if the copy is older than one
+day, or if it belongs to somebody else. If nobody opens a biology question in this browser again, it stays until the
+data of the browser is cleared.
 
 With **Interaction log** (off for new questions), the question also records each change with its time, when the page was
 opened, when an answer was restored, and when the browser lost its connection. Students see a note about it. When

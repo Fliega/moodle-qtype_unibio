@@ -124,7 +124,7 @@ const watchFields = async(root, box) => {
     // This happens before the drawing starts, so the drawing shows the restored answer.
     if (recovery.restore(input.value !== before)) {
         log?.whole('restore', updateResponse(root));
-        recovery.keep();
+        recovery.keep(recovery.time);
         recovery.announce();
     }
 };
