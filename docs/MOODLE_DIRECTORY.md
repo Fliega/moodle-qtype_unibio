@@ -1,4 +1,4 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
@@ -6,63 +6,67 @@ UniBio: biology question type
 
 ## Short summary
 
-Biology question type for the Moodle quiz, 4.5 to 5.3: DNA transcription and translation, anatomy labelling, plasmid maps, pathways, cladograms, gels, enzyme kinetics and clinical cases, with automatic marking and partial credit.
+Biology question type for Moodle quizzes: DNA transcription and translation, anatomy labelling, plasmid maps, pathways, cladograms, gels, enzyme kinetics and clinical cases. Automatic marks with partial credit. For Moodle 4.5 to 5.3.
 
 ## Description
 
-### One wrong base should not cost everything
+Eighteen bases, one of them wrong. A student has written U where an A belongs, and because of that the third amino acid is Phe instead of Tyr. In a text question of a Moodle quiz, both answers are simply wrong: no marks.
 
-A student transcribes a DNA strand of thirty bases and makes one slip. In a short answer question, the text does not match and the mark is zero. If the protein sequence is built on that mRNA, the second mark is gone as well.
+UniBio is a question type that looks closer. It marks sequences, labelled images and several kinds of drawings in biology and medicine step by step, so that a small slip costs a small part.
 
-UniBio compares sequences base by base. A slip costs its share. If you allow errors to be carried forward, a correct translation of the student's own mRNA still earns full marks, unless the mistake shortens the chain.
+**What the wrong base costs**
 
-### Eight kinds of tasks
+17 of 18 bases are right, which gives 94 percent for the mRNA. For the protein you have a choice. Compared with the gene, five of six amino acids are right: 83 percent. But the student has translated their own mRNA without a mistake. Switch on Carry errors forward, and the protein earns full marks. If both steps count the same, that is 97 percent instead of 89.
 
-1. Transcription and translation: write the mRNA and the amino acids below a template strand
-2. Labels on images: anatomy, histology or microscopy, also at several magnifications
-3. Plasmid map: genes, origins and restriction sites on a ring
-4. Pathway: connect nodes with activating and inhibiting arrows
-5. Tree: build a cladogram and place traits on its branches
-6. Gel: put the bands of a digest into lanes beside a ladder
-7. Enzyme kinetics and ELISA: find Vmax and Km, or read a concentration from a standard curve
-8. Clinical case: order tests for a patient, read the results and choose a diagnosis
+New questions start without this option, so remember to switch it on if you want it. A slip that creates an early stop codon does not make life easier: the marks go down with the length of the chain.
 
-### What earns marks
+**Eight kinds of tasks**
 
-Marking is automatic for all eight. Credit is given for each correct label, connection, group, band or number, and by similarity for sequences. Wrong additions can cost marks, and so can tests in a clinical case that the patient did not need. After the quiz, the statistics show how often each known mistake was made.
+- transcription and translation
+- labels on microscopy and anatomy images
+- plasmid maps
+- pathways with activating and inhibiting arrows
+- phylogenetic trees
+- gels, with bands beside a ladder
+- enzyme kinetics and ELISA curves
+- clinical cases
 
-### Start from a template
+In the clinical cases, students order tests, read the results and choose a diagnosis. You can give each unnecessary test a price in marks, so ordering everything is not a good idea. In a pathway, an arrow in the wrong direction and a missing arrow are counted as different mistakes, and the quiz statistics show you which one your class makes.
 
-The plugin includes 51 templates, 31 of them with a drawing such as a cell, a nephron or a heart. They are released under CC0, so you can change and reuse them freely. The texts are in English.
+**Where do the pictures come from?**
 
-1. Install the plugin under Site administration > Plugins > Install plugins. No other plugin is needed.
-2. Create a question of the type Biology in a question bank.
-3. Choose a template, or upload your own image and draw the areas on it.
-4. Look at the preview of the student view and save.
+You can upload your own and draw the areas on them. Or start from one of the 51 templates; 31 have a drawing, for example a cell or a nephron, and you may use them for anything. Their texts are in English. Everybody can look up the templates and their answers, so change them before an exam. For sequences, one rule makes 100 variants, so students get different genes.
 
-One sequence task can produce 100 random variants from a single rule.
+**Using it in an exam**
 
-### For exams
+The page does not reveal which label is right. Images are drawn again for each student, slightly turned, and can carry a watermark. That makes copying less convenient, but nobody can stop a phone camera. If the connection breaks, the unsent answer comes back when the page is opened again in the same browser. On shared computers this copy is a reason to use exam accounts that are cleaned afterwards.
 
-The page does not contain the right answers. Students receive a copy of each image without the hidden data of the original file, slightly tilted if you wish. A watermark can show a code of the attempt or the name of the person looking at it. This discourages photos of the screen but cannot prevent them. If a connection drops, unsent answers come back when the page is opened again in the same browser. Try the questions on the devices of your students in a practice quiz first.
+**What biologists will miss**
 
-### Interaction log: check before you use it
+There are no introns, no reverse strands and only the standard genetic code. Gels show where a band is, not how strong it is. Students who cannot see the image cannot place labels on it; the other drawings also work with the keyboard. The Moodle app is not supported.
 
-A question can record each step of a student with its time. It is off unless the teacher turns it on, and students see a note when it is on. Administrators can forbid it for the whole site and set how long logs are kept, 180 days by default. A log shows what the browser reported and is no evidence of cheating.
+I compared 7,724 marks with a separate calculation and ran two quizzes with 300 test students. I have not used a real phone, Safari or a screen reader.
 
-### Roles and data protection
+**Installation**
 
-There are no new capabilities. Question authors need the usual question bank rights. Interaction logs can be read by people who may see all grades in the activity, by default teachers and managers, and separate groups are respected.
+Upload the ZIP file and run the upgrade. In the question bank, the type is called Biology. It does not depend on other plugins. The server needs the GD extension of PHP for images, with FreeType if you want watermarks.
 
-Answers and ordered tests are stored with the quiz attempt in Moodle. Interaction logs, if used, are stored by the plugin; the Privacy API exports and deletes them. All data stay on your server.
+**The log of steps, and other data**
 
-### Limits
+A question can record each step a student takes. This is off for new questions, and students are told when it is on. It shows what the browser reported and is no evidence of cheating. Under Site administration > Plugins > Question types > Biology you can forbid it for the whole site, or change how long logs are kept, which is 180 days at first.
 
-- The Moodle app is not supported, and drawings scroll sideways on narrow screens.
-- Placing labels on an image needs sight. The other drawings can be used with a keyboard and a screen reader.
-- Introns, reverse strands and other genetic codes are not covered.
-- Images need the GD extension of PHP, and watermarks need its FreeType support.
-- Clinical cases need JavaScript and a working connection.
+Answers are kept with the quiz attempt, logs in a table of the plugin. The privacy tools of Moodle export and delete both. Nothing goes to a server outside.
+
+## Pictures
+
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. UniBio. A DNA strand of 18 bases is transcribed with one wrong base: U instead of A. The third amino acid becomes Phe instead of Tyr. Marks: 94% for the mRNA, 100% for the amino acids, because they are right for this mRNA.
+2. A tree of life built by a learner in a quiz: six animals on the branches, and traits such as feathers or four limbs where they appeared.
+3. A gel in a quiz question: the learner draws the bands that each enzyme digest would give, next to a ladder with sizes.
+4. Enzyme kinetics: the learner reads Vmax and Km from two curves, with and without inhibitor.
+5. A regulation pathway of blood pressure that the learner connects with arrows for activates and inhibits.
+6. A drawing of the nephron with six labels that the learner has placed.
 
 ## Tags
 
