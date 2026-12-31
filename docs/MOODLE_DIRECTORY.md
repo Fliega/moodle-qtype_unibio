@@ -10,7 +10,7 @@ Biology question type for Moodle quizzes: DNA transcription and translation, ana
 
 ## Description
 
-`Question type` `question/type/unibio`
+`Question type [question/type/unibio]`
 
 Biology tasks that students do rather than tick. UniBio is a Moodle question type with eight kinds of tasks, and one wrong base does not cost the whole answer. It needs no other plugin.
 
