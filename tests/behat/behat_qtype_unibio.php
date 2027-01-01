@@ -174,4 +174,24 @@ class behat_qtype_unibio extends behat_base {
         // Moodle removes the closed window from the page a moment later.
         $this->ensure_element_does_not_exist('.moodle-dialogue-exception', 'css_element');
     }
+
+    /**
+     * Checks that the search for the code of a watermark is closed for the person who is logged in.
+     *
+     * The page is asked for in the background, because an error page ends a scenario.
+     *
+     * @Then /^the search for biology watermarks is refused$/
+     */
+    public function the_search_for_watermarks_is_refused(): void {
+        $url = json_encode((new moodle_url('/question/type/unibio/trace.php'))->out(false));
+        $page = (string)$this->evaluate_script("(() => {
+            const request = new XMLHttpRequest();
+            request.open('GET', {$url}, false);
+            request.send();
+            return request.responseText;
+        })()");
+        if (!str_contains($page, 'do not currently have permissions')) {
+            throw new ExpectationException('The search for watermarks is open.', $this->getSession());
+        }
+    }
 }

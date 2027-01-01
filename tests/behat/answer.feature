@@ -179,6 +179,22 @@ Feature: Answer a molecular genetics question
     Then I should see "No attempt found."
     And the page should meet accessibility standards
 
+  Scenario Outline: The search for a watermark is closed for people who may see no grades
+    Given the following "users" exist:
+      | username |
+      | learner  |
+      | newcomer |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | learner | C1     | student |
+    When I log in as "<user>"
+    Then the search for biology watermarks is refused
+
+    Examples:
+      | user     |
+      | learner  |
+      | newcomer |
+
   Scenario: Connect a pathway with the mouse and with the keyboard
     When I am on the "My pathway" "core_question > preview" page logged in as "teacher"
     And I click on "4: Renin" "qtype_unibio > Item"

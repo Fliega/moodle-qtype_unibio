@@ -70,14 +70,14 @@ Moodle 5.1 `public/question/type/unibio`). Then create a question of the type *B
 ## Quality
 
 <details>
-<summary>397 unit tests, and 7,724 marks compared with a separate calculation. Not tried on Safari, real phones or with a screen reader.</summary>
+<summary>402 unit tests, and 7,724 marks compared with a separate calculation. Not tried on Safari, real phones or with a screen reader.</summary>
 
 <br>
 
-| What | How much (version 1.0.4; rows marked * are from 1.0.3) |
+| What | How much (version 1.0.5; rows marked * are from 1.0.3) |
 |---|---|
-| Unit tests | 397 tests with 125,012 checks, on Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
-| Browser tests | 31 scenarios with 701 steps in Chrome on Moodle 4.5 and 5.3, with keyboard and accessibility checks |
+| Unit tests | 402 tests with 125,041 checks, on Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Browser tests | 33 scenarios with 719 steps in Chrome on Moodle 4.5 and 5.3, with keyboard and accessibility checks |
 | JavaScript tests | 54 tests in Node.js 22, among them lost answers, a silent server and an ended login |
 | Marks compared * | 7,724 marks; one difference, a gel band exactly at the edge of the tolerance, was corrected |
 | Realistic trial * | 300 students, 52 questions of all eight kinds, two quizzes with 298 attempts each: marks, reports, backup and two restores, copy, course reset, deletion of personal data |

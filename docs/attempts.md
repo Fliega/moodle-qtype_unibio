@@ -17,7 +17,8 @@ two settings:
 Names and numbers in a watermark are those of the person who looks at the image. A student sees their own, a teacher who
 reviews an attempt sees the teacher's. The code stands for the attempt: under *Find the attempt of a watermark*
 (`/question/type/unibio/trace.php`, linked in the question form), people who may see the grades of the activity get the
-user, the question and the time. Codes change when a course is restored from a backup.
+user, the question and the time. People who may see grades nowhere have no permission to open the page. Codes change when
+a course is restored from a backup.
 
 Neither setting can prevent photos of the screen, and a watermark can be removed with some effort.
 

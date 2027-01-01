@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+- *Find the attempt of a watermark* opened for every user, who then found nothing. People who may not see the grades of any
+  course or activity now get the message that they have no permission, and the question form does not show them the link.
+- Templates and styles name the copyright and the licence.
+
 ## 1.0.4
 
 - Gels: a position with decimals, such as `175.5`, made all bands of the lane count as missing. It is rounded now.
