@@ -39,7 +39,7 @@ require_once($CFG->dirroot . '/question/type/unibio/backup/moodle2/restore_qtype
  * Tests of backup and restore.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \backup_qtype_unibio_plugin
@@ -162,6 +162,36 @@ final class backup_test extends \advanced_testcase {
         }
     }
 
+    public function test_settings_the_database_cannot_hold_are_replaced(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $quiz = $generator->create_module('quiz', ['course' => $course->id]);
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+        $category = $questiongenerator->create_question_category([
+            'contextid' => \context_module::instance($quiz->cmid)->id,
+        ]);
+        $question = $questiongenerator->create_question('unibio', 'gene', ['category' => $category->id]);
+        quiz_add_quiz_question($question->id, $quiz);
+        $this->backup_and_restore((int)$course->id, [
+            '<canvaswidth>800</canvaswidth>' => '<canvaswidth>1e30</canvaswidth>',
+            '<canvasheight>600</canvasheight>' => '<canvasheight>-5</canvasheight>',
+            '<cascadegrading>1</cascadegrading>' => '<cascadegrading>99999999999</cascadegrading>',
+            '<interactionlog>0</interactionlog>' => '<interactionlog>often</interactionlog>',
+        ]);
+        $newid = (int)$DB->get_field_sql('SELECT MAX(id) FROM {question} WHERE qtype = ?', ['unibio']);
+        $this->assertNotEquals((int)$question->id, $newid);
+        $options = $DB->get_record('qtype_unibio_options', ['questionid' => $newid], '*', MUST_EXIST);
+        $this->assertEquals([800, 600, 1, 0], [
+            $options->canvaswidth,
+            $options->canvasheight,
+            $options->cascadegrading,
+            $options->interactionlog,
+        ]);
+    }
+
     /**
      * Start an attempt and save the right answer.
      *
@@ -187,11 +217,19 @@ final class backup_test extends \advanced_testcase {
      * Back up a course with its users and restore it into a new course.
      *
      * @param int $courseid Course id.
+     * @param array $changes Texts to replace in the file with the questions.
      * @return int Id of the new course.
      */
-    private function backup_and_restore(int $courseid): int {
+    private function backup_and_restore(int $courseid, array $changes = []): int {
         global $USER;
         $folder = $this->backup($courseid);
+        $file = make_backup_temp_directory($folder) . '/questions.xml';
+        $questions = file_get_contents($file);
+        foreach ($changes as $from => $to) {
+            $this->assertStringContainsString($from, $questions);
+            $questions = str_replace($from, $to, $questions);
+        }
+        file_put_contents($file, $questions);
         $course = get_course($courseid);
         $newcourseid = \restore_dbops::create_new_course(
             $course->fullname . ' copy',

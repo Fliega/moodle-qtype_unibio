@@ -25,7 +25,7 @@ use qtype_unibio\local\mode\registry;
  * Checks the JSON a teacher enters, for the form, imports and saving.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

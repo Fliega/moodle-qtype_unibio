@@ -24,7 +24,7 @@ namespace qtype_unibio\local\kinetics;
  * Michaelis-Menten tasks ask for Vmax and Km of each curve, ELISA tasks for the concentration of samples.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

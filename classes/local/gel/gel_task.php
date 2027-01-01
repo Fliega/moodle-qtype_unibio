@@ -24,7 +24,7 @@ namespace qtype_unibio\local\gel;
  * Positions are distances from the wells. The distance a fragment moves falls with the logarithm of its size.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -99,12 +99,13 @@ final class gel_task {
      * @return int[] Different distances from the wells, sorted.
      */
     public function read_bands(mixed $value): array {
-        if (!is_string($value) || !preg_match('/^[\d\s,;]+$/D', $value)) {
+        if (!is_string($value) || !preg_match('/^[\d\s,;.]+$/D', $value)) {
             return [];
         }
-        preg_match_all('/\d+/', $value, $found);
-        $bands = array_filter($found[0], fn(string $number): bool => strlen($number) <= 5 && $number <= $this->length);
-        $bands = array_unique(array_map('intval', $bands));
+        // Somebody who measures writes 142.5. The comma separates two bands.
+        preg_match_all('/\d+(?:\.\d+)?/', $value, $found);
+        $bands = array_filter($found[0], fn(string $number): bool => (float)$number <= $this->length);
+        $bands = array_unique(array_map(static fn(string $number): int => (int)round((float)$number), $bands));
         sort($bands);
         return array_slice($bands, 0, self::MAX_BANDS);
     }

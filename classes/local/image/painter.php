@@ -22,7 +22,7 @@ namespace qtype_unibio\local\image;
  * Draws an uploaded image anew: upright, tilted, with a watermark, and without anything else that was in the file.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

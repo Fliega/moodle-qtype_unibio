@@ -24,7 +24,7 @@ namespace qtype_unibio\local\pathway;
  * Nodes are numbered in alphabetical order, so that neither ids nor order hint at the pathway.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

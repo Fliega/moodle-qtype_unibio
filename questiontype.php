@@ -30,7 +30,7 @@ require_once($CFG->dirroot . '/question/engine/lib.php');
  * Loads, saves, imports and exports biology questions.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -48,6 +48,31 @@ class qtype_unibio extends question_type {
         'watermark' => null,
         'interactionlog' => 0,
     ];
+
+    /** @var int Largest side of the drawing area that fits into its column. */
+    private const MAX_CANVAS = 99999;
+
+    /**
+     * Settings that the form offers only as a choice, made safe for the database.
+     *
+     * Files for import and backups can be edited by anybody. A number that is too large, or a word, would end with an error
+     * of the database.
+     *
+     * @param array $settings Settings by column.
+     * @return array The same settings with values the columns can hold.
+     */
+    public static function clean_settings(array $settings): array {
+        foreach (['canvaswidth', 'canvasheight'] as $name) {
+            $value = $settings[$name] ?? null;
+            $fits = is_numeric($value) && $value >= 1 && $value <= self::MAX_CANVAS;
+            $settings[$name] = $fits ? (int)$value : self::OPTION_FIELDS[$name];
+        }
+        foreach (['cascadegrading', 'obfuscateimage', 'interactionlog'] as $name) {
+            $value = $settings[$name] ?? self::OPTION_FIELDS[$name];
+            $settings[$name] = (int)(is_numeric($value) ? $value != 0 : filter_var($value, FILTER_VALIDATE_BOOLEAN));
+        }
+        return $settings;
+    }
 
     #[\Override]
     public function extra_question_fields() {
@@ -84,6 +109,9 @@ class qtype_unibio extends question_type {
         $question->biomode = json::decode($question->definition)['mode'];
         $question->rules = trim((string)($question->rules ?? '')) === '' ? null : $question->rules;
         $question->watermark = watermark::clean($question->watermark ?? null);
+        foreach (self::clean_settings(array_intersect_key((array)$question, self::OPTION_FIELDS)) as $name => $value) {
+            $question->$name = $value;
+        }
         parent::save_question_options($question);
         if ($draftid) {
             image_files::save($draftid, (int)$question->context->id, (int)$question->id);

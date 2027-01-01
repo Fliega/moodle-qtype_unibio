@@ -24,7 +24,7 @@ use qtype_unibio\local\attempt_access;
  * The code of an attempt in watermarks, for example 1042-3-7FA: question usage, slot and three letters against typing errors.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

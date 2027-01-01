@@ -21,7 +21,7 @@
  * this tab never saw, the answer was changed elsewhere, and the server is right. No clocks are compared.
  *
  * @module     qtype_unibio/recovery
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

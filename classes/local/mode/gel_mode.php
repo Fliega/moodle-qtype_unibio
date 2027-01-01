@@ -27,7 +27,7 @@ use qtype_unibio\local\gel\gel_task;
  * Gels: students put bands into lanes next to a ladder.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

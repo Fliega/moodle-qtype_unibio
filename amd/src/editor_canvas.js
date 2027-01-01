@@ -17,7 +17,7 @@
  * The drawing of the visual editor: areas on images, and the positions of the nodes of a pathway.
  *
  * @module     qtype_unibio/editor_canvas
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

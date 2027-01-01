@@ -38,7 +38,7 @@ require_once($CFG->dirroot . '/question/type/questionbase.php');
  * step of an attempt stores what the random variant changed, so later changes to the rules do not affect it.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -167,7 +167,9 @@ class qtype_unibio_question extends question_graded_automatically {
 
     #[\Override]
     public function summarise_response(array $response) {
-        return $this->get_mode()->summarise($this->get_definition(), $this->get_answer($response)) ?: null;
+        $summary = $this->get_mode()->summarise($this->get_definition(), $this->get_answer($response));
+        // An emptied answer is an empty text. With null, the history of the attempt would show "Saved: {$a}".
+        return $summary === '' && !array_key_exists('answer', $response) ? null : $summary;
     }
 
     #[\Override]

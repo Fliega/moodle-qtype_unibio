@@ -30,7 +30,7 @@ require_once($CFG->dirroot . '/question/type/unibio/tests/helper.php');
  * Tests of whole attempts.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_unibio_question
@@ -374,6 +374,72 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
             new \question_display_options()
         );
         $this->assertStringNotContainsString(self::MRNA, json_encode($data));
+    }
+
+    /**
+     * The attempt at the question.
+     *
+     * @return \question_attempt
+     */
+    public function test_history_of_an_emptied_answer(): void {
+        $this->start('deferredfeedback');
+        $this->process_submission($this->response(self::MRNA, self::CHAIN));
+        $this->process_submission(['answer' => '']);
+        $this->finish();
+        $this->check_current_state(\question_state::$gaveup);
+        $this->displayoptions->history = \question_display_options::VISIBLE;
+        $this->render();
+        $this->assertStringContainsString('Saved: mRNA', $this->currentoutput);
+        $this->assertStringNotContainsString('{$a}', $this->currentoutput);
+        $this->assertStringNotContainsString('data-qtubio-answer', $this->currentoutput);
+    }
+
+    /**
+     * Kinds of tasks with the name of their answer.
+     *
+     * @return array
+     */
+    public static function kinds_provider(): array {
+        return [
+            'Strand' => ['gene', 'steps', 'mrna_strand'],
+            'Map' => ['plasmid', 'regions', 'r1'],
+            'Images' => ['anatomy', 'pins', 'l1'],
+            'Pathway' => ['pathway', 'edges', 'list'],
+            'Tree' => ['tree', 'tree', 'newick'],
+            'Gel' => ['gel', 'lanes', 'n2'],
+            'Diagram' => ['kinetics', 'values', 'c1vmax'],
+            'Samples' => ['elisa', 'values', 's1'],
+            'Case' => ['clinical', 'case', 'diagnosis'],
+        ];
+    }
+
+    /**
+     * Whatever a browser sends, the page can be shown and the attempt be finished.
+     *
+     * @dataProvider kinds_provider
+     * @param string $which Example of the test helper.
+     * @param string $name Name of the answer.
+     * @param string $field Name of a field in it.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('kinds_provider')]
+    public function test_manipulated_answers(string $which, string $name, string $field): void {
+        $this->start('deferredfeedback', [], 1, $which);
+        $values = [
+            null, true, -1, 1.5, [], [[['x']]], '1e308', '-1e999', 'NAN', str_repeat('(', 3000), str_repeat('1,', 30000),
+            '<script>alert(1)</script>', "\u{0}\u{202e}", '９９', '1 -> 999999999999999999999',
+        ];
+        $answers = ['[', '[]', '"x"', '1', 'null', '{"' . $name . '": 1}', "\xff\xfe", str_repeat('[', 70000)];
+        foreach ($values as $value) {
+            $answers[] = json_encode([$name => [$field => $value, 'other' => $value]]);
+        }
+        foreach ($answers as $answer) {
+            $this->process_submission(['answer' => $answer]);
+            $this->render();
+            $this->assertStringNotContainsString('<script>alert', $this->currentoutput);
+        }
+        $this->finish();
+        $this->render();
+        $this->assertEqualsWithDelta(0, (float)$this->quba->get_question_mark($this->slot), 0.0001);
     }
 
     /**

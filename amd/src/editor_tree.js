@@ -17,7 +17,7 @@
  * The field for a tree: taxa that are joined into groups, and the same tree in Newick format.
  *
  * @module     qtype_unibio/editor_tree
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

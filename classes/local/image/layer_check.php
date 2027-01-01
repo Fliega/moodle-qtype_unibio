@@ -24,7 +24,7 @@ use qtype_unibio\local\label;
  * Finds problems in the list of images of a definition. The files themselves are checked by {@see image_files}.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

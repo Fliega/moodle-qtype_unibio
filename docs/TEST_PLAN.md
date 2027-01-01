@@ -50,11 +50,12 @@ afterwards to remove everything except the people.
 |---|---|---|
 | Unit tests | `vendor/bin/phpunit --testsuite qtype_unibio_testsuite` | no failures, no deprecations |
 | One test | `vendor/bin/phpunit --filter test_a_band_exactly_at_the_edge_of_the_tolerance_counts` | no failures |
+| JavaScript tests, in the folder of the plugin, Node.js 22.15 or later | `node --test 'tests/js/*.test.mjs'` | `fail 0` |
 | Browser tests | `php admin/tool/behat/cli/run.php --tags=@qtype_unibio` | all scenarios pass |
 | Style | `moodle-plugin-ci phpcs --max-warnings 0 question/type/unibio` | no output |
 | JavaScript and styles | `npx grunt amd stylelint` in the plugin | no changes in `amd/build` |
 
-Cases marked (automatic) are also covered by a unit or browser test. Try them by hand after changes to the page.
+Cases marked (automatic) are also covered by a unit, JavaScript or browser test. Try them by hand after changes to the page.
 
 ## Short round
 
@@ -87,6 +88,9 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   missing.
 - [ ] TP-26 Open the review of question 4 at a width of 390 pixels with the right answer shown. The mRNA and the chain wrap,
   the page does not scroll sideways.
+- [ ] TP-27 Save an answer, empty it, save again, and show the response history in the preview. The emptied answer has an
+  entry of its own, without `{$a}`. (automatic)
+- [ ] TP-28 Put questions 4 and 43 twice each on one page and answer one of each. The others stay empty. (automatic)
 
 ## Images, pathways and trees, as a student
 
@@ -109,6 +113,11 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   asks before it is ordered. (automatic)
 - [ ] TP-45 Press *Order* twice quickly. The test is ordered and charged once.
 - [ ] TP-46 Order tests, then reload without saving. The results are still there. (automatic)
+- [ ] TP-47 Question 46: type `175.5` into lane 3. One band appears at 176, other bands of the lane stay. (automatic)
+- [ ] TP-48 Question 51: close the question about the costs with *Cancel*, with Escape and with the cross. Nothing is ordered, and
+  the button works again each time. (automatic)
+- [ ] TP-49 Question 51: switch the network off and order a test. A plain message appears, and the order works once the network is
+  back. (automatic)
 
 ## Several tries, drafts and failures
 
@@ -139,6 +148,10 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   attempt is still open, and the server has no answer. Remove the trigger, give the student more time with an override and
   open the attempt again: the answer is back, with a message. Submit it: it is on the server, no copy is left. (partly
   automatic)
+- [ ] TP-68 Question with an interaction log: log out in a second tab, put the first one into the background for a few minutes,
+  and log in again in the second one. The new login stays. The first tab sends its log when it is opened again. (automatic)
+- [ ] TP-69 The same question while the server accepts requests but does not reply for some minutes. The log is complete
+  afterwards. (automatic)
 
 ## Authoring, as a teacher
 
@@ -151,6 +164,14 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-64 Name an image in the definition that is not uploaded. The form names the file.
 - [ ] TP-65 Import a question with `<negativepenalty>-3</negativepenalty>`. It is refused with a message. (automatic)
 - [ ] TP-66 Open the form as `...tutor`. Refused.
+
+- [ ] TP-84 Question 48: write the concentrations as `0,5 1 2,5 4 8 16`, `0.5, 1, 2.5` and `1, 2, 5, 10`. The preview shows
+  exactly these numbers. (automatic)
+- [ ] TP-85 Choose another kind of task after a change, and close the question with *Cancel*, Escape and the cross. The list shows
+  the old kind again. (automatic)
+- [ ] TP-86 Import a file in which `canvaswidth` is `1e30` and `interactionlog` is `yes`, and restore a course with such a file.
+  Both work, with usual settings. (automatic)
+- [ ] TP-87 Export and import labels such as `p<0.05`, `A & B` and `<b>Ann</b>`. They are the same afterwards. (automatic)
 
 ## Reports, regrading and copies, as a teacher
 
@@ -176,6 +197,8 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
   without a login. Nobody sees it. (partly automatic)
 - [ ] TP-81 Order a test or send a log for the attempt of somebody else. Both are refused. (automatic)
 - [ ] TP-82 Order a test after the quiz has closed. Refused. (automatic)
+- [ ] TP-83 Send `[`, `null`, 70,000 brackets or a list instead of a text as the answer of each kind of task. The page can still be
+  shown and the attempt be finished, without marks. (automatic)
 
 ## Real test
 

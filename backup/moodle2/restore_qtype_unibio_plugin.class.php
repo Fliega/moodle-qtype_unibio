@@ -28,7 +28,7 @@ require_once($CFG->dirroot . '/backup/moodle2/restore_qtype_extrafields_plugin.c
  * Restores the settings of biology questions. Responses contain no ids, so they need no recoding.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -69,6 +69,7 @@ class restore_qtype_unibio_plugin extends restore_qtype_extrafields_plugin {
         }
         $data['biomode'] = json::decode($data['definition'])['mode'];
         $data['watermark'] = watermark::clean($data['watermark'] ?? null);
+        $data = qtype_unibio::clean_settings($data);
         foreach ([...$problems, ...$ruleproblems, ...$penaltyproblems] as $problem) {
             $message = 'Biology question ' . $this->get_new_parentid('question') . ': settings were replaced. ' . $problem;
             $this->task->log($message, backup::LOG_WARNING);

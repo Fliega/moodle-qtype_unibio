@@ -22,7 +22,7 @@ namespace qtype_unibio\local\anatomy;
  * Position of a label on an image, written as "2: 450, 300" (image 2) or "450, 300" if there is only one image.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
