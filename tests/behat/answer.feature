@@ -580,3 +580,41 @@ Feature: Answer a molecular genetics question
     And I reload the page
     Then I should not see "They were restored from this browser"
     And the field "mRNA (5′ to 3′)" matches value ""
+
+  Scenario: Closing the question about the costs of a test orders nothing, and the test can be ordered later
+    When I am on the "My patient" "core_question > preview" page logged in as "teacher"
+    And I press "Order HIV ELISA"
+    And I click on "Close" "button" in the "Order this test?" "dialogue"
+    Then "Order this test?" "dialogue" should not exist
+    And the "Order HIV ELISA" "button" should be enabled
+    When I press "Order HIV ELISA"
+    Then I should see "it costs 10% of the marks" in the "Order this test?" "dialogue"
+    When I press the escape key
+    Then "Order this test?" "dialogue" should not exist
+    When I press "Order HIV ELISA"
+    And I click on "Order" "button" in the "Order this test?" "dialogue"
+    Then I should see "Negative, optical density"
+    And I press "Save"
+    And I reload the page
+    And I should see "Negative, optical density"
+    And "Order HIV ELISA" "button" should not exist
+
+  Scenario: Bands that were measured with decimals count, and an emptied answer has an entry of its own
+    When I am on the "My gel" "core_question > preview" page logged in as "teacher"
+    And I expand all fieldsets
+    And I set the field "How questions behave" to "Deferred feedback"
+    And I set the field "Response history" to "Shown"
+    And I press "Save preview options and start again"
+    And I set the field "Lane 2: EcoRI" to "93.5; 186.4"
+    And I set the field "Lane 3: HindIII" to "55"
+    And I press "Save"
+    Then the field "Lane 2: EcoRI" matches value "94, 186"
+    When I set the field "Lane 2: EcoRI" to ""
+    And I set the field "Lane 3: HindIII" to ""
+    And I press "Save"
+    And I set the field "Lane 2: EcoRI" to "94.2, 186"
+    And I set the field "Lane 3: HindIII" to "55"
+    And I press "Submit and finish"
+    Then I should see "Correct" in the ".que .state" "css_element"
+    And I should see "Saved: Lane 2: EcoRI"
+    And I should not see "{$a}"

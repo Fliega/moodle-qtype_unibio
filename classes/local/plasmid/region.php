@@ -22,7 +22,7 @@ namespace qtype_unibio\local\plasmid;
  * One gene, origin or restriction site on a plasmid map.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -24,7 +24,7 @@ namespace qtype_unibio\local\plasmid;
  * Regions are numbered by position, so neither their order in the definition nor their ids say anything about the labels.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

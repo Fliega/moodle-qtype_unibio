@@ -17,7 +17,7 @@
  * The form of the visual editor. It is built from the list of fields that the server sends for each mode.
  *
  * @module     qtype_unibio/editor_fields
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -70,6 +70,17 @@ export const listOf = (value) => (Array.isArray(value) ? value : []);
  */
 const readNumbers = (value) => value.split(/[\s,;]+/).filter(Boolean)
     .map((part) => (Number.isFinite(Number(part)) ? Number(part) : part));
+
+/**
+ * Read numbers that can have decimals. In "0,5 1 2,5" the commas are decimal commas, in "1, 2, 5" and "1,2,5" they separate.
+ *
+ * @param {string} value Text.
+ * @returns {Array}
+ */
+const readDecimals = (value) => {
+    const isSeparatedOtherwise = /[\s;]/.test(value.trim()) && !/,(?!\d)/.test(value) && !/,\d+,/.test(value);
+    return readNumbers(isSeparatedOtherwise ? value.replace(/(\d),(\d)/g, '$1.$2') : value);
+};
 
 /**
  * The form for one definition.
@@ -274,7 +285,8 @@ export class Fields {
                 read: (value) => value.split('\n').map((name) => name.trim()).filter(Boolean),
                 value: () => listOf(data[field.key]).join('\n'),
             }),
-            numbers: () => ({input: line(), read: readNumbers, value: () => listOf(data[field.key]).join(' ')}),
+            numbers: () => ({input: line(), read: field.key === 'concentrations' ? readDecimals : readNumbers,
+                value: () => listOf(data[field.key]).join(' ')}),
             corners: () => ({
                 input: line(),
                 read: (value) => value.trim().split(/\s+/).map(readNumbers),

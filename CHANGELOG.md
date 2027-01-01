@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.4
+
+- Gels: a position with decimals, such as `175.5`, made all bands of the lane count as missing. It is rounded now.
+- Editing form: concentrations with a decimal comma, such as `0,5 1 2,5`, were read as other numbers. They stay what was typed.
+- Clinical cases: an order that the server did not answer showed a technical message such as "Failed to fetch". It is a plain
+  text now. The same applies to the examples of the editing form.
+- Moodle 4.5: after the question about the costs of a test was closed with Escape or the cross, the test could not be ordered any
+  more. In the editing form, the list showed another kind of task than the one below it.
+- Response history: an emptied answer was shown as "Saved: {$a}".
+- Interaction log: a server that did not reply stopped the log until the page was left. After the end of the session, a page in the
+  background no longer sends anything until somebody looks at it, because this could end a new login in another tab.
+- Import and restore: settings that the database cannot hold, in a file that somebody has edited, ended with an error of the
+  database. The usual settings are taken instead.
+
 ## 1.0.3
 
 - Clinical cases: a student who ordered a test after the session had ended was sent to the login page, and answers on the page that

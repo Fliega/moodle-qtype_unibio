@@ -1,0 +1,441 @@
+{
+    "gene": {
+        "view": {
+            "mode": "sequence",
+            "template": "TACGGCATGTTACGAATT",
+            "steps": [
+                {
+                    "id": "mrna_strand",
+                    "kind": "mrna",
+                    "label": "",
+                    "tiles": ["A", "U", "G", "C", "T"],
+                    "name": "mRNA (5′ to 3′)",
+                    "caption": "RNA 5′"
+                },
+                {
+                    "id": "polypeptide_chain",
+                    "kind": "polypeptide",
+                    "label": "",
+                    "tiles": [
+                        "Ala",
+                        "Arg",
+                        "Asn",
+                        "Asp",
+                        "Cys",
+                        "Gln",
+                        "Glu",
+                        "Gly",
+                        "His",
+                        "Ile",
+                        "Leu",
+                        "Lys",
+                        "Met",
+                        "Phe",
+                        "Pro",
+                        "Ser",
+                        "Thr",
+                        "Trp",
+                        "Tyr",
+                        "Val",
+                        "STOP"
+                    ],
+                    "name": "Amino acids",
+                    "caption": "Chain"
+                }
+            ],
+            "templatetrack": {"name": "Template DNA strand (3′ to 5′)", "caption": "DNA 3′"}
+        },
+        "stagelabel": "Template strand and your sequences",
+        "stagehelp": "Select a cell, then type a letter or use the tiles below. This replaces what is in the cell. Enter goes through the choices, and Delete removes a cell. To insert something in the middle, use the text field.",
+        "template": "TACGGCATGTTACGAATT",
+        "steps": [
+            {
+                "id": "mrna_strand",
+                "label": "mRNA (5′ to 3′)",
+                "tiles": ["A", "U", "G", "C", "T"],
+                "hint": "Bases only, for example AUGGCU",
+                "value": ""
+            },
+            {
+                "id": "polypeptide_chain",
+                "label": "Amino acids",
+                "tiles": [
+                    "Ala",
+                    "Arg",
+                    "Asn",
+                    "Asp",
+                    "Cys",
+                    "Gln",
+                    "Glu",
+                    "Gly",
+                    "His",
+                    "Ile",
+                    "Leu",
+                    "Lys",
+                    "Met",
+                    "Phe",
+                    "Pro",
+                    "Ser",
+                    "Thr",
+                    "Trp",
+                    "Tyr",
+                    "Val",
+                    "STOP"
+                ],
+                "hint": "Three-letter codes with STOP for the stop codon, for example Met-Ala-STOP",
+                "value": ""
+            }
+        ]
+    },
+    "plasmid": {
+        "view": {
+            "mode": "plasmid",
+            "name": "pDemo",
+            "length": 3000,
+            "regions": [
+                {"id": "r1", "start": 396, "end": null, "direction": null, "given": null, "name": "Region 1 (396 bp)"},
+                {"id": "r2", "start": 800, "end": 1400, "direction": null, "given": null, "name": "Region 2 (800 to 1400 bp)"},
+                {
+                    "id": "r3",
+                    "start": 1600,
+                    "end": 2460,
+                    "direction": "counterclockwise",
+                    "given": null,
+                    "name": "Region 3 (1600 to 2460 bp, counterclockwise)"
+                },
+                {
+                    "id": "r4",
+                    "start": 2800,
+                    "end": 200,
+                    "direction": "clockwise",
+                    "given": "lacZ",
+                    "name": "Region 4 (2800 to 200 bp, clockwise)"
+                }
+            ],
+            "labels": ["AmpR", "BamHI", "EcoRI", "TetR", "ori"],
+            "size": "3000 bp"
+        },
+        "stagelabel": "Map of the plasmid pDemo",
+        "stagehelp": "Select a region, then choose a label below. On a region, Enter goes through the labels, a letter picks the labels that start with it, and Delete removes the label.",
+        "regions": [
+            {
+                "id": "r1",
+                "name": "Region 1 (396 bp)",
+                "given": null,
+                "options": [
+                    {"label": "AmpR", "selected": false},
+                    {"label": "BamHI", "selected": false},
+                    {"label": "EcoRI", "selected": false},
+                    {"label": "TetR", "selected": false},
+                    {"label": "ori", "selected": false}
+                ]
+            },
+            {
+                "id": "r2",
+                "name": "Region 2 (800 to 1400 bp)",
+                "given": null,
+                "options": [
+                    {"label": "AmpR", "selected": false},
+                    {"label": "BamHI", "selected": false},
+                    {"label": "EcoRI", "selected": false},
+                    {"label": "TetR", "selected": false},
+                    {"label": "ori", "selected": false}
+                ]
+            },
+            {
+                "id": "r3",
+                "name": "Region 3 (1600 to 2460 bp, counterclockwise)",
+                "given": null,
+                "options": [
+                    {"label": "AmpR", "selected": false},
+                    {"label": "BamHI", "selected": false},
+                    {"label": "EcoRI", "selected": false},
+                    {"label": "TetR", "selected": false},
+                    {"label": "ori", "selected": false}
+                ]
+            },
+            {"id": "r4", "name": "Region 4 (2800 to 200 bp, clockwise)", "given": {"label": "lacZ"}, "options": []}
+        ],
+        "labels": ["AmpR", "BamHI", "EcoRI", "TetR", "ori"]
+    },
+    "anatomy": {
+        "view": {
+            "mode": "anatomy",
+            "layers": [{"number": 1, "name": "4x", "alt": ""}, {"number": 2, "name": "Glass 2", "alt": "Round tissue"}],
+            "labels": [
+                {"id": "l1", "name": "Bowman's capsule"},
+                {"id": "l2", "name": "Glomerulus"},
+                {"id": "l3", "name": "Loop of Henle"},
+                {"id": "l4", "name": "Proximal tubule"},
+                {"id": "l5", "name": "Ureter"}
+            ],
+            "count": 3
+        },
+        "stagelabel": "Images to label",
+        "stagehelp": "Choose a label, then click its position in the image. With the keyboard, Enter on a label puts it in the middle of the image; there, the arrow keys move it, with Shift in small steps, and Delete removes it.",
+        "several": true,
+        "layers": [{"number": 1, "name": "4x", "alt": ""}, {"number": 2, "name": "Glass 2", "alt": "Round tissue"}],
+        "labels": [
+            {"id": "l1", "name": "Bowman's capsule", "value": ""},
+            {"id": "l2", "name": "Glomerulus", "value": ""},
+            {"id": "l3", "name": "Loop of Henle", "value": ""},
+            {"id": "l4", "name": "Proximal tubule", "value": ""},
+            {"id": "l5", "name": "Ureter", "value": ""}
+        ],
+        "task": "Labels to place: 3 of 5",
+        "hint": "Number of the image and position in pixels from the left and from the top, for example 2: 450, 300"
+    },
+    "pathway": {
+        "view": {
+            "mode": "pathway",
+            "layers": [],
+            "width": 800,
+            "height": 600,
+            "nodes": [
+                {"label": "Aldosterone", "x": 420, "y": 400},
+                {"label": "Angiotensin II", "x": 420, "y": 120},
+                {"label": "Insulin", "x": 120, "y": 400},
+                {"label": "Renin", "x": 120, "y": 120}
+            ]
+        },
+        "stagelabel": "Pathway",
+        "stagehelp": "Select the node that acts, then the node it acts on. Enter selects a node, P changes the kind of connection, and Escape cancels. On a connection, P changes its kind and Delete removes it.",
+        "nodes": [
+            {"label": "Aldosterone", "x": 420, "y": 400},
+            {"label": "Angiotensin II", "x": 420, "y": 120},
+            {"label": "Insulin", "x": 120, "y": 400},
+            {"label": "Renin", "x": 120, "y": 120}
+        ],
+        "value": ""
+    },
+    "tree": {
+        "view": {
+            "mode": "tree",
+            "taxa": ["Gorilla gorilla", "Homo sapiens", "Macaca mulatta", "Pan troglodytes", "Pongo pygmaeus"],
+            "traits": ["African origin", "Prehensile tail", "Upright walking"],
+            "taxoncount": 4,
+            "traitcount": 2
+        },
+        "stagelabel": "Your tree",
+        "stagehelp": "Choose the taxa for the tree. Then select a branch and the branch it belongs next to; both become a group. To put a trait on the tree, choose the trait, then its branch. Enter selects a branch, Escape cancels, and Delete removes a taxon or dissolves a group.",
+        "taxa": [
+            {"name": "Gorilla gorilla"},
+            {"name": "Homo sapiens"},
+            {"name": "Macaca mulatta"},
+            {"name": "Pan troglodytes"},
+            {"name": "Pongo pygmaeus"}
+        ],
+        "taxontask": "Taxa to place: 4 of 5",
+        "value": "",
+        "hastraits": true,
+        "traits": [
+            {"id": "t1", "name": "African origin", "value": ""},
+            {"id": "t2", "name": "Prehensile tail", "value": ""},
+            {"id": "t3", "name": "Upright walking", "value": ""}
+        ],
+        "traittask": "Traits to place: 2 of 3"
+    },
+    "gel": {
+        "view": {
+            "mode": "gel",
+            "length": 500,
+            "maxbands": 20,
+            "lanes": [
+                {
+                    "id": "n1",
+                    "name": "Lane 1: Ladder",
+                    "title": "Ladder",
+                    "bands": [
+                        {"distance": 0, "size": 10000},
+                        {"distance": 75, "size": 5000},
+                        {"distance": 131, "size": 3000},
+                        {"distance": 250, "size": 1000},
+                        {"distance": 325, "size": 500},
+                        {"distance": 500, "size": 100}
+                    ]
+                },
+                {"id": "n2", "name": "Lane 2: EcoRI", "title": "EcoRI", "bands": null},
+                {"id": "n3", "name": "Lane 3: HindIII", "title": "HindIII", "bands": null}
+            ]
+        },
+        "stagelabel": "Gel with the wells at the top",
+        "stagehelp": "Click in a lane to add a band there. With the keyboard, Enter on a lane adds one in the middle. On a band, the up and down keys move it, with Shift in small steps, the left and right keys go to the other bands of the lane, and Delete removes it.",
+        "hint": "Distances from the wells, from 0 to 500, for example 120, 245. The scale is next to the gel.",
+        "lanes": [
+            {
+                "id": "n1",
+                "name": "Lane 1: Ladder",
+                "given": {
+                    "bands": "10000 bp (at 0), 5000 bp (at 75), 3000 bp (at 131), 1000 bp (at 250), 500 bp (at 325), 100 bp (at 500)"
+                },
+                "value": ""
+            },
+            {"id": "n2", "name": "Lane 2: EcoRI", "given": null, "value": ""},
+            {"id": "n3", "name": "Lane 3: HindIII", "given": null, "value": ""}
+        ]
+    },
+    "kinetics": {
+        "view": {
+            "mode": "kinetics",
+            "logarithmic": false,
+            "xlabel": "[S] (mM)",
+            "ylabel": "v (µM/s)",
+            "series": [
+                {"label": "No inhibitor", "points": [[0.5, 20], [1, 33.3], [2, 50], [4, 66.7], [8, 80], [16, 88.9]]},
+                {"label": "Inhibitor", "points": [[0.5, 7.69], [1, 14.3], [2, 25], [4, 40], [8, 57.1], [16, 72.7]]}
+            ],
+            "curve": null,
+            "quantities": [
+                {
+                    "id": "c1vmax",
+                    "name": "No inhibitor: Vmax",
+                    "title": "No inhibitor",
+                    "detail": "Vmax",
+                    "axis": "y",
+                    "series": 0,
+                    "level": null
+                },
+                {
+                    "id": "c1km",
+                    "name": "No inhibitor: Km",
+                    "title": "No inhibitor",
+                    "detail": "Km",
+                    "axis": "x",
+                    "series": 0,
+                    "level": null
+                },
+                {
+                    "id": "c2vmax",
+                    "name": "Inhibitor: Vmax",
+                    "title": "Inhibitor",
+                    "detail": "Vmax",
+                    "axis": "y",
+                    "series": 1,
+                    "level": null
+                },
+                {
+                    "id": "c2km",
+                    "name": "Inhibitor: Km",
+                    "title": "Inhibitor",
+                    "detail": "Km",
+                    "axis": "x",
+                    "series": 1,
+                    "level": null
+                }
+            ]
+        },
+        "stagelabel": "Diagram",
+        "stagehelp": "Choose Vmax or Km of a curve below the diagram, then click its position in the diagram. With the keyboard, the up and down keys change the chosen number, with Shift in small steps, and Delete removes it. The curve for your numbers is drawn when both are set; it should go through the points.",
+        "hint": "Numbers in the units of the diagram. Vmax is the rate the curve approaches, and Km the concentration at half of Vmax.",
+        "xlabel": "[S] (mM)",
+        "ylabel": "v (µM/s)",
+        "series": [{"label": "No inhibitor"}, {"label": "Inhibitor"}],
+        "rows": [
+            {"x": "0.5", "values": ["20", "7.69"]},
+            {"x": "1", "values": ["33.3", "14.3"]},
+            {"x": "2", "values": ["50", "25"]},
+            {"x": "4", "values": ["66.7", "40"]},
+            {"x": "8", "values": ["80", "57.1"]},
+            {"x": "16", "values": ["88.9", "72.7"]}
+        ],
+        "fields": [
+            {"id": "c1vmax", "name": "No inhibitor: Vmax", "value": ""},
+            {"id": "c1km", "name": "No inhibitor: Km", "value": ""},
+            {"id": "c2vmax", "name": "Inhibitor: Vmax", "value": ""},
+            {"id": "c2km", "name": "Inhibitor: Km", "value": ""}
+        ]
+    },
+    "elisa": {
+        "view": {
+            "mode": "kinetics",
+            "logarithmic": true,
+            "xlabel": "Concentration",
+            "ylabel": "Absorbance",
+            "series": [{"label": "Standards", "points": [[1, 0.079], [5, 0.237], [10, 0.44], [50, 1.438], [100, 1.888], [500, 2.387]]}],
+            "curve": [
+                [1, 0.0789],
+                [2.2901, 0.1267],
+                [5.2448, 0.2468],
+                [12.011, 0.5179],
+                [27.507, 1.0043],
+                [62.996, 1.6008],
+                [144.27, 2.0673],
+                [330.4, 2.3199]
+            ],
+            "quantities": [
+                {
+                    "id": "s1",
+                    "name": "Patient 1 (Absorbance: 0.938)",
+                    "title": "Patient 1",
+                    "detail": "0.938",
+                    "axis": "x",
+                    "series": 0,
+                    "level": 0.938
+                },
+                {
+                    "id": "s2",
+                    "name": "Patient 2 (Absorbance: 1.983)",
+                    "title": "Patient 2",
+                    "detail": "1.983",
+                    "axis": "x",
+                    "series": 0,
+                    "level": 1.983
+                }
+            ]
+        },
+        "stagelabel": "Diagram",
+        "stagehelp": "Choose a sample below the diagram, then click its concentration in the diagram. With the keyboard, the up and down keys change the chosen number, with Shift in small steps, and Delete removes it. The dashed line shows the absorbance of the sample.",
+        "hint": "Concentrations in the unit of the diagram.",
+        "xlabel": "Concentration",
+        "ylabel": "Absorbance",
+        "series": [{"label": "Standards"}],
+        "rows": [
+            {"x": "1", "values": ["0.079"]},
+            {"x": "5", "values": ["0.237"]},
+            {"x": "10", "values": ["0.44"]},
+            {"x": "50", "values": ["1.438"]},
+            {"x": "100", "values": ["1.888"]},
+            {"x": "500", "values": ["2.387"]}
+        ],
+        "fields": [
+            {"id": "s1", "name": "Patient 1 (Absorbance: 0.938)", "value": ""},
+            {"id": "s2", "name": "Patient 2 (Absorbance: 1.983)", "value": ""}
+        ]
+    },
+    "clinical": {
+        "view": {
+            "mode": "clinical",
+            "vignette": "34-year-old with fever every 48 hours.\nReturned from a journey last week.",
+            "tests": [
+                {"id": "a1", "name": "Chest X-ray", "cost": 0},
+                {"id": "a2", "name": "HIV ELISA", "cost": 0.1},
+                {"id": "a3", "name": "thick blood smear", "cost": 0.05}
+            ],
+            "diagnoses": {"d1": "Plasmodium falciparum", "d2": "Plasmodium vivax", "d3": "Trypanosoma brucei"}
+        },
+        "vignette": "34-year-old with fever every 48 hours.\nReturned from a journey last week.",
+        "tests": [
+            {"id": "a1", "name": "Chest X-ray", "cost": null, "price": "free", "result": null},
+            {
+                "id": "a2",
+                "name": "HIV ELISA",
+                "cost": "10",
+                "price": "costs 10% of the marks if it is not needed",
+                "result": null
+            },
+            {
+                "id": "a3",
+                "name": "thick blood smear",
+                "cost": "5",
+                "price": "costs 5% of the marks if it is not needed",
+                "result": null
+            }
+        ],
+        "ordered": "",
+        "diagnoses": [
+            {"id": "d1", "name": "Plasmodium falciparum", "selected": false},
+            {"id": "d2", "name": "Plasmodium vivax", "selected": false},
+            {"id": "d3", "name": "Trypanosoma brucei", "selected": false}
+        ]
+    }
+}

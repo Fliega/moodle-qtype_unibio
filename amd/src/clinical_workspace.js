@@ -20,14 +20,14 @@
  * so that the quiz saves the page and an answer after a new test counts as a new one.
  *
  * @module     qtype_unibio/clinical_workspace
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Notification from 'core/notification';
 import Pending from 'core/pending';
-import {callService} from 'qtype_unibio/request';
+import {confirm} from 'qtype_unibio/confirm';
+import {callService, showError} from 'qtype_unibio/request';
 import {text} from 'qtype_unibio/stage';
 
 /**
@@ -41,9 +41,7 @@ const isConfirmed = (button) => {
     if (!cost) {
         return Promise.resolve(true);
     }
-    return Notification.saveCancelPromise(text('ordertitle'), text('orderquestion', cost), text('order'))
-        .then(() => true)
-        .catch(() => false);
+    return confirm(text('ordertitle'), text('orderquestion', cost), text('order'));
 };
 
 /**
@@ -100,7 +98,7 @@ const order = async(root, button) => {
         field.dispatchEvent(new Event('change', {bubbles: true}));
     } catch (error) {
         button.disabled = false;
-        Notification.exception(error);
+        showError(error);
     }
     pending.resolve();
 };

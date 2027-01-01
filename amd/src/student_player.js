@@ -20,7 +20,7 @@
  * one hidden field with JSON. The quiz watches it and saves it automatically.
  *
  * @module     qtype_unibio/student_player
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -57,7 +57,8 @@ const STRINGS = [
     'band', 'bandgiven', 'bandremoved', 'bandsfull', 'branchjoined', 'branchlist', 'branchstart', 'branchwithtraits', 'cell',
     'cellempty', 'cellplaced', 'cellremoved', 'chooselabel', 'chooseregion', 'edge:activates', 'edge:inhibits',
     'edgecancelled', 'edgekind:activates', 'edgekind:inhibits', 'edgelist', 'edgeremoved', 'edgestart', 'joincancelled',
-    'joininside', 'labelchosen', 'laneempty', 'lanefilled', 'layershown', 'nodes', 'order', 'orderquestion', 'ordertitle',
+    'joininside', 'labelchosen', 'laneempty', 'lanefilled', 'layershown', 'noconnection', 'noconnectiontitle', 'nodes', 'order',
+    'orderquestion', 'ordertitle',
     'pinat', 'pinremoved', 'place:above', 'place:below', 'place:between', 'place:level', 'place:none', 'quantityempty',
     'quantityset', 'regionempty', 'regionlabelled', 'taxonadded', 'taxongroup', 'traitchosen', 'traitplaced',
     'treeunchanged', 'wholetree', 'wholetreekept', 'zoomed',

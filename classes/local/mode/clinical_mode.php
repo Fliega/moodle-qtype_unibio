@@ -29,7 +29,7 @@ use qtype_unibio\local\part;
  * Clinical cases: students order tests, read the results and choose a diagnosis.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

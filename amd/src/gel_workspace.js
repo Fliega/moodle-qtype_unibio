@@ -17,7 +17,7 @@
  * Draws a gel with the bands the student puts into its lanes.
  *
  * @module     qtype_unibio/gel_workspace
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -192,10 +192,11 @@ class Gel {
             return bands.map(({distance}) => distance);
         }
         const {value} = this.fields[index];
-        if (!/^[\d\s,;]+$/.test(value)) {
+        if (!/^[\d\s,;.]+$/.test(value)) {
             return [];
         }
-        const distances = (value.match(/\d+/g) ?? []).map(Number).filter((distance) => distance <= this.view.length);
+        const distances = (value.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
+            .filter((distance) => distance <= this.view.length).map(Math.round);
         return [...new Set(distances)].sort((a, b) => a - b).slice(0, this.view.maxbands);
     }
 

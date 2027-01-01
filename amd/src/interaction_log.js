@@ -22,7 +22,7 @@
  * student away from the quiz.
  *
  * @module     qtype_unibio/interaction_log
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -51,8 +51,15 @@ const TEMPORARY = ['servicerequireslogin', 'requireloginerror', 'invalidsesskey'
 /** Queues by their name in the tab storage. */
 const queues = new Map();
 
+/** Errors that say that the login has ended. */
+const LOGGED_OUT = ['servicerequireslogin', 'requireloginerror', 'invalidsesskey'];
+
+/** Longest wait for a reply, in milliseconds. */
+const TIMEOUT = 50000;
+
 let sending = false;
 let started = false;
+let isLoggedOut = false;
 
 /**
  * Store a queue, or delete it when it is empty and its page is gone.
@@ -88,6 +95,9 @@ const closeBatches = () => {
  * @param {Object[]} results Results of the server in the same order; it stops after an error.
  */
 const settle = (sent, results) => {
+    // An error that concerns the whole request comes without a list.
+    const codes = [results].flat().map((result) => result?.exception?.errorcode ?? result?.errorcode);
+    isLoggedOut = codes.some((code) => LOGGED_OUT.includes(code));
     if (!Array.isArray(results)) {
         return;
     }
@@ -112,6 +122,11 @@ const send = async(leaving) => {
     if (sending && !leaving) {
         return;
     }
+    // While somebody logs in again in another tab, a request with the old session would end the new one: Moodle answers it
+    // with a cookie of an empty session. So a page that nobody sees waits.
+    if (isLoggedOut && (leaving || document.hidden)) {
+        return;
+    }
     closeBatches();
     const sent = [...queues].flatMap(([name, {batches}]) => batches.map((batch) => ({name, batch}))).slice(0, MAX_BATCHES);
     if (!sent.length) {
@@ -122,18 +137,22 @@ const send = async(leaving) => {
         return {index, methodname: METHOD, args: {usageid, slot, page, sent: Date.now(), ...batch}};
     }));
     sending = true;
+    const abort = new AbortController();
+    const timer = window.setTimeout(() => abort.abort(), TIMEOUT);
     try {
         const response = await fetch(`${Config.wwwroot}/lib/ajax/service.php?sesskey=${Config.sesskey}&info=${METHOD}`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body,
             keepalive: leaving && body.length < MAX_KEEPALIVE,
+            signal: abort.signal,
         });
         settle(sent, await response.json());
     } catch (error) {
         // No connection. The batches stay in the queue.
         Log.debug(error);
     }
+    window.clearTimeout(timer);
     sending = false;
 };
 
@@ -170,6 +189,11 @@ export const start = () => {
     names().filter((name) => name.startsWith('log/')).forEach((name) => queues.set(name, read(name)));
     window.setInterval(() => send(false), INTERVAL);
     window.addEventListener('pagehide', () => send(true));
+    document.addEventListener('visibilitychange', () => {
+        if (isLoggedOut && !document.hidden) {
+            send(false);
+        }
+    });
     if (queues.size) {
         send(false);
     }

@@ -17,19 +17,19 @@
  * The visual editor of a question. It reads and writes the JSON fields of the form, which stay the only place a task is kept.
  *
  * @module     qtype_unibio/editor
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import {eventTypes} from 'core_form/events';
 import Log from 'core/log';
-import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {getStrings} from 'core/str';
+import {confirm} from 'qtype_unibio/confirm';
 import {Canvas} from 'qtype_unibio/editor_canvas';
 import {Fields, make} from 'qtype_unibio/editor_fields';
-import {callService} from 'qtype_unibio/request';
+import {callService, showError} from 'qtype_unibio/request';
 import {text} from 'qtype_unibio/stage';
 import {init as startPlayer} from 'qtype_unibio/student_player';
 
@@ -43,7 +43,8 @@ const STRINGS = [
     'editor:imagefrom', 'editor:invalidjson', 'editor:json', 'editor:more', 'editor:movedown', 'editor:moveup', 'editor:newick',
     'editor:newtaxon', 'editor:node', 'editor:previewfailed', 'editor:problems', 'editor:radius', 'editor:ready', 'editor:remove',
     'editor:removetaxa', 'editor:replace', 'editor:replacequestion', 'editor:replacetitle',
-    'editor:treeerror', 'editor:unnamed', 'editor:visual', 'taxongroup', 'zoomed',
+    'editor:treeerror', 'editor:unnamed', 'editor:visual', 'noconnection', 'noconnectiontitle', 'taxongroup',
+    'zoomed',
 ];
 
 /**
@@ -217,7 +218,7 @@ class Editor {
             return Promise.resolve(true);
         }
         const texts = ['editor:replacetitle', 'editor:replacequestion', 'editor:replace'].map((key) => text(key));
-        return Notification.saveCancelPromise(...texts, {triggerElement: trigger}).then(() => true).catch(() => false);
+        return confirm(...texts, trigger);
     }
 
     /**
@@ -258,7 +259,7 @@ class Editor {
                 field.value = title;
             }
         } catch (error) {
-            Notification.exception(error);
+            showError(error);
         }
         pending.resolve();
     }

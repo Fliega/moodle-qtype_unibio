@@ -18,7 +18,7 @@
  * English strings of the biology question type.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -396,6 +396,8 @@ $string['negativepenalty'] = 'Deduction for wrong additions';
 $string['negativepenalty_help'] = 'For anatomy, pathways, trees and gels: what a connection that does not exist, or a label, taxon, trait or band that belongs nowhere, costs. 0 means nothing, and 1 as much as an average right one earns. The grade never goes below 0. With 0, students get full marks for connecting everything with everything. In clinical cases, this setting has no effect, because each test has its own cost.';
 $string['nobands'] = 'no bands';
 $string['nobranch'] = 'Your tree has no branch that leads to exactly these taxa.';
+$string['noconnection'] = 'No answer came from the server. Check your connection and try again.';
+$string['noconnectiontitle'] = 'No connection';
 $string['nodes'] = 'Nodes';
 $string['obfuscateimage'] = 'Tilt images slightly';
 $string['obfuscateimage_help'] = 'Each attempt shows the images turned by up to 1.5 degrees and with slightly different margins. This makes it harder to find an image on the web or to compare positions with others, but does not prevent it. Nothing is cut off, and positions are converted, so grading does not change.';

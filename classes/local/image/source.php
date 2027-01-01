@@ -25,7 +25,7 @@ namespace qtype_unibio\local\image;
  * positions always refer to the turned image. Without the exif extension of PHP, the note cannot be read.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

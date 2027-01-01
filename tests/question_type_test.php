@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace qtype_unibio;
 
+use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\json;
 use qtype_unibio\local\starter;
 
@@ -26,7 +27,7 @@ use qtype_unibio\local\starter;
  * Tests of saving, loading, importing and exporting questions.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_unibio
@@ -84,6 +85,84 @@ final class question_type_test extends \advanced_testcase {
             $this->assertEquals($original->options->$field, $imported->$field, $field);
         }
         $this->assertSame('RNA has U instead of T.', $imported->hint[0]['text']);
+    }
+
+    /**
+     * Write a question into a file, change the file, and read and save it as an import does.
+     *
+     * @param string $which Example of the test helper.
+     * @param array $data Settings that differ.
+     * @param array $changes Texts in the file to replace.
+     * @return int Id of the new question.
+     */
+    private function import(string $which, array $data, array $changes = []): int {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/question/format/xml/format.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $context = \context_module::instance($quiz->cmid);
+        $category = $generator->create_question_category(['contextid' => $context->id]);
+        $record = $generator->create_question('unibio', $which, ['category' => $category->id] + $data);
+        $original = \question_bank::load_question_data($record->id);
+        $original->contextid = $context->id;
+        $xml = (new \qformat_xml())->writequestion($original);
+        foreach ($changes as $from => $to) {
+            $this->assertStringContainsString($from, $xml);
+            $xml = str_replace($from, $to, $xml);
+        }
+        $file = make_request_directory() . '/questions.xml';
+        file_put_contents($file, "<quiz>$xml</quiz>");
+        $format = new \qformat_xml();
+        $format->setCategory($DB->get_record('question_categories', ['id' => $category->id]));
+        $format->setContexts([$context]);
+        $format->setCourse($course);
+        $format->setFilename($file);
+        $format->setRealfilename('questions.xml');
+        $format->setMatchgrades('error');
+        $format->setCatfromfile(false);
+        $format->setContextfromfile(false);
+        $format->setStoponerror(true);
+        $format->set_display_progress(false);
+        $this->assertTrue($format->importpreprocess());
+        $this->assertTrue($format->importprocess());
+        $this->assertTrue($format->importpostprocess());
+        $id = (int)$DB->get_field('question', 'MAX(id)', ['qtype' => 'unibio']);
+        $this->assertGreaterThan((int)$record->id, $id);
+        return $id;
+    }
+
+    public function test_import_keeps_signs_and_images(): void {
+        $definition = \qtype_unibio_test_helper::anatomy();
+        $definition['distractor_labels'] = ['A & B', 'p<0.05', 'Loop > "Henle"', '<b>Ann</b>', 'Zürich 図'];
+        $id = $this->import('anatomy', ['definition' => json::encode($definition)]);
+        $question = \question_bank::load_question($id);
+        $imported = json::decode($question->definition);
+        $this->assertSame($definition['distractor_labels'], $imported['distractor_labels']);
+        $this->assertCount(2, array_filter(image_files::hashes($question, $imported)));
+    }
+
+    public function test_import_with_settings_the_database_cannot_hold(): void {
+        $id = $this->import('gene', [], [
+            '<canvaswidth>800</canvaswidth>' => '<canvaswidth>1e30</canvaswidth>',
+            '<canvasheight>600</canvasheight>' => '<canvasheight>wide</canvasheight>',
+            '<cascadegrading>1</cascadegrading>' => '<cascadegrading>99999999999</cascadegrading>',
+            '<obfuscateimage>1</obfuscateimage>' => '<obfuscateimage>no</obfuscateimage>',
+            '<interactionlog>0</interactionlog>' => '<interactionlog>yes</interactionlog>',
+        ]);
+        $options = \question_bank::load_question_data($id)->options;
+        $this->assertEquals(
+            [800, 600, 1, 0, 1],
+            [
+                $options->canvaswidth,
+                $options->canvasheight,
+                $options->cascadegrading,
+                $options->obfuscateimage,
+                $options->interactionlog,
+            ]
+        );
     }
 
     public function test_xml_without_settings_gets_defaults(): void {

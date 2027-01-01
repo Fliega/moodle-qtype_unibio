@@ -24,7 +24,7 @@ namespace qtype_unibio\local\genetics;
  * The right answers are worked out from the template strand, so they also exist for random variants.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

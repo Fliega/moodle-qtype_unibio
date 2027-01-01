@@ -38,7 +38,7 @@ require_once($CFG->dirroot . '/question/type/unibio/tests/helper.php');
  * Tests of the gels.
  *
  * @package    qtype_unibio
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_unibio\local\gel\gel_check
@@ -137,6 +137,17 @@ final class gel_mode_test extends \advanced_testcase {
         $this->assertSame([], $mode->clean_answer($definition, []));
         $many = $clean(['n2' => implode(' ', range(1, 400))]);
         $this->assertCount(gel_task::MAX_BANDS, explode(', ', $many['lanes']['n2']));
+    }
+
+    public function test_measured_positions_can_have_decimals(): void {
+        $task = new gel_task(\qtype_unibio_test_helper::gel());
+        $this->assertSame([94, 186], $task->read_bands('186.4, 93.5'));
+        $this->assertSame([94], $task->read_bands('94.2 94 93.8'));
+        // A comma separates two bands.
+        $this->assertSame([5, 175], $task->read_bands('175,5'));
+        $this->assertSame([500], $task->read_bands('500, 500.4, 501, 99999999999999999999'));
+        $this->assertSame([], $task->read_bands('.'));
+        $this->assertSame([], $task->read_bands('94 bp'));
     }
 
     public function test_student_view_has_no_answers(): void {

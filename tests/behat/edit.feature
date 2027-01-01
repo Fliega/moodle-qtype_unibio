@@ -27,6 +27,7 @@ Feature: Edit biology questions in the visual editor
       | Test questions   | unibio | My kidney  | anatomy  |
       | Test questions   | unibio | My pathway | pathway  |
       | Test questions   | unibio | My tree    | tree     |
+      | Test questions   | unibio | My enzyme  | kinetics |
 
   Scenario: Start from a template with a drawing
     When I am on the "Course 1" "core_question > course question bank" page logged in as "teacher"
@@ -126,3 +127,22 @@ Feature: Edit biology questions in the visual editor
     And I press "Add taxon"
     Then I should see "The preview could not be loaded."
     And the field "Question name" matches value "Apes"
+
+  Scenario: Write concentrations with a decimal comma
+    When I am on the "My enzyme" "core_question > edit" page logged in as "teacher"
+    Then the field "Concentrations concentrations" matches value "0.5 1 2 4 8 16"
+    When I set the field "Concentrations concentrations" to "0,5 1 2,5 4 8 16"
+    Then I should see "2.5" in the ".qtubio-preview .qtubio-table" "css_element"
+    When I set the field "Question name" to "My enzyme, changed"
+    And I press "id_submitbutton"
+    And I am on the "My enzyme, changed" "core_question > edit" page
+    Then the field "Concentrations concentrations" matches value "0.5 1 2.5 4 8 16"
+
+  Scenario: Another kind of task is only chosen after a clear yes
+    When I am on the "My tree" "core_question > edit" page logged in as "teacher"
+    And I set the field "Name of a new taxon" to "Hylobates lar"
+    And I press "Add taxon"
+    And I set the field "Kind of task" to "Gel"
+    And I click on "Close" "button" in the "Replace the task?" "dialogue"
+    Then the field "Kind of task" matches value "Tree"
+    And the field "Right tree" matches value "(((Pan_troglodytes,Homo_sapiens),Gorilla_gorilla),Pongo_pygmaeus,Hylobates lar);"
