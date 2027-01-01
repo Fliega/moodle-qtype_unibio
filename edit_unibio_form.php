@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use qtype_unibio\local\attempt_access;
 use qtype_unibio\local\definition_check;
 use qtype_unibio\local\image\image_files;
 use qtype_unibio\local\image\painter;
@@ -77,12 +78,14 @@ class qtype_unibio_edit_form extends question_edit_form {
         foreach (watermark::ITEMS as $item) {
             $boxes[] = $mform->createElement('advcheckbox', $item, '', get_string('watermark:' . $item, 'qtype_unibio'));
         }
-        $link = html_writer::link(
-            new moodle_url('/question/type/unibio/trace.php'),
-            get_string('trace', 'qtype_unibio'),
-            ['target' => '_blank']
-        );
-        $boxes[] = $mform->createElement('static', 'trace', '', $link);
+        if (attempt_access::can_search()) {
+            $link = html_writer::link(
+                new moodle_url('/question/type/unibio/trace.php'),
+                get_string('trace', 'qtype_unibio'),
+                ['target' => '_blank']
+            );
+            $boxes[] = $mform->createElement('static', 'trace', '', $link);
+        }
         $mform->addGroup($boxes, 'watermark', get_string('watermark', 'qtype_unibio'), ' ');
         $mform->addHelpButton('watermark', 'watermark', 'qtype_unibio');
         $mform->setDefault('watermark', watermark::checkboxes($this->get_default_value('watermark', '')));

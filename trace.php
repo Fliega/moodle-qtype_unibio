@@ -23,6 +23,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_unibio\local\attempt_access;
 use qtype_unibio\local\image\attempt_code;
 
 require_once(__DIR__ . '/../../../config.php');
@@ -34,6 +35,7 @@ require_login();
 if (isguestuser()) {
     throw new require_login_exception('Guests cannot look up attempts.');
 }
+attempt_access::require_search();
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url('/question/type/unibio/trace.php');
 $PAGE->set_pagelayout('standard');

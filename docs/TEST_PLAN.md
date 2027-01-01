@@ -195,6 +195,10 @@ Cases marked (automatic) are also covered by a unit, JavaScript or browser test.
 
 - [ ] TP-80 Open the address of an interaction log as a student, as a tutor of another group, outside the course and
   without a login. Nobody sees it. (partly automatic)
+- [ ] TP-88 Open `/question/type/unibio/trace.php` as a student, as somebody without any course and as a teacher whose only
+  enrolment is suspended: no permission. Guests are asked to log in. Somebody who may see the grades of a single quiz gets the
+  page. Open the question form with a role that may write questions but see no grades: the link to the page is missing.
+  (partly automatic)
 - [ ] TP-81 Order a test or send a log for the attempt of somebody else. Both are refused. (automatic)
 - [ ] TP-82 Order a test after the quiz has closed. Refused. (automatic)
 - [ ] TP-83 Send `[`, `null`, 70,000 brackets or a list instead of a text as the answer of each kind of task. The page can still be
